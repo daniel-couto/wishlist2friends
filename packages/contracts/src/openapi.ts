@@ -53,9 +53,11 @@ const authErrors = { '401': problem('Not signed in') };
  * Single source of truth for the HTTP contract. The api validates with the same Zod schemas,
  * and a contract test checks every route listed here is served by the api.
  */
-export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
+export function buildOpenApiDocument(
+  version: '3.1.0' | '3.0.3' = '3.1.0',
+): ReturnType<typeof createDocument> {
   return createDocument({
-    openapi: '3.1.0',
+    openapi: version,
     info: { title: 'Wishlist2Friends API', version: '0.1.0' },
     servers: [{ url: '/' }],
     paths: {
