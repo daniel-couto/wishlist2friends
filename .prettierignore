@@ -4,6 +4,7 @@ dist
 coverage
 apps/android
 packages/contracts/openapi.json
+packages/contracts/openapi-3.0.json
 apps/api/drizzle
 apps/web/next-env.d.ts
 apps/web/test-results

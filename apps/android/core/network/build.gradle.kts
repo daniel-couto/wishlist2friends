@@ -14,7 +14,7 @@ val generatedDir = layout.buildDirectory.dir("generated/openapi")
 val generateApiClient = tasks.named<GenerateTask>("openApiGenerate") {
     generatorName.set("kotlin")
     inputSpec.set(rootProject.layout.projectDirectory.file("../../packages/contracts/openapi-3.0.json").asFile.path)
-    outputDir.set(generatedDir.map { it.asFile.path })
+    outputDir.set(generatedDir)
     packageName.set("app.wishlist2friends.core.network.generated")
     library.set("jvm-retrofit2")
     // Dates stay strings: the app only displays them, and this avoids java.time serializers.
@@ -40,7 +40,7 @@ val generateApiClient = tasks.named<GenerateTask>("openApiGenerate") {
 
 sourceSets {
     main {
-        kotlin.srcDir(generateApiClient.map { "${it.outputDir.get()}/src/main/kotlin" })
+        kotlin.srcDir(generateApiClient.map { it.outputDir.get().dir("src/main/kotlin") })
     }
 }
 
