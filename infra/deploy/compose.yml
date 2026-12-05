@@ -1,0 +1,71 @@
+# Production stack for the self-hosted notebook (ADR-0011).
+# Usage on the server, from the repository root:
+#   cp infra/deploy/.env.example infra/deploy/.env   # then fill in secrets
+#   docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --build
+# Nothing listens on the LAN or the internet: public traffic reaches the api only through
+# the outbound Cloudflare Tunnel connection.
+name: w2f
+
+x-api-image: &api-image
+  build:
+    context: ../..
+    dockerfile: apps/api/Dockerfile
+  image: w2f-api:local
+  restart: unless-stopped
+  environment: &api-env
+    NODE_ENV: production
+    LOG_LEVEL: info
+    DATABASE_URL: postgres://w2f:${POSTGRES_PASSWORD}@postgres:5432/w2f
+    ADMIN_TOKEN: ${ADMIN_TOKEN}
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: w2f
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: w2f
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U w2f -d w2f']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    <<: *api-image
+    restart: 'no'
+    command: ['node', 'dist/shared/db/migrate.js']
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *api-image
+    environment:
+      <<: *api-env
+      ROLE: api
+      PORT: 3001
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *api-image
+    environment:
+      <<: *api-env
+      ROLE: worker
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    restart: unless-stopped
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

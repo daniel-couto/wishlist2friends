@@ -1,0 +1,22 @@
+# Architecture Decision Records
+
+Short records of decisions that are expensive to reverse. Format: context, decision, alternatives, consequences.
+Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Chute]` educated guess.
+
+| #                                              | Title                                                             | Status                              |
+| ---------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------- |
+| [0001](0001-record-architecture-decisions.md)  | Record architecture decisions                                     | Accepted                            |
+| [0002](0002-monorepo-pnpm-turborepo.md)        | Monorepo with pnpm workspaces and Turborepo                       | Accepted                            |
+| [0003](0003-runtime-and-typescript-version.md) | Node 26 LTS and TypeScript 6.0                                    | Accepted                            |
+| [0004](0004-lint-and-format.md)                | ESLint (type-aware) + Prettier                                    | Accepted                            |
+| [0005](0005-backend-architecture.md)           | NestJS + Fastify, hexagonal modules checked by dependency-cruiser | Accepted                            |
+| [0006](0006-api-and-worker-single-image.md)    | api and worker as one image with two roles                        | Accepted                            |
+| [0007](0007-orm-drizzle.md)                    | Drizzle ORM behind repositories                                   | Accepted                            |
+| [0008](0008-jobs-pg-boss.md)                   | Background jobs with pg-boss on Postgres                          | Accepted                            |
+| [0009](0009-contract-zod-openapi.md)           | Zod schemas as the HTTP contract; OpenAPI generated from them     | Accepted                            |
+| [0010](0010-authentication.md)                 | Authentication approach                                           | Proposed (decided in Phase 1)       |
+| [0011](0011-hosting-self-hosted-notebook.md)   | Hosting on the maintainer's notebook behind Cloudflare Tunnel     | Accepted                            |
+| [0012](0012-testing-strategy.md)               | Testing strategy                                                  | Accepted                            |
+| [0013](0013-logging-and-health.md)             | Structured logging, correlation ids, health checks                | Accepted                            |
+| [0014](0014-postgres.md)                       | PostgreSQL 19 as the only datastore                               | Accepted                            |
+| [0015](0015-domain-events-outbox.md)           | Domain events through a transactional outbox                      | Accepted (implemented in Phase 1-2) |
