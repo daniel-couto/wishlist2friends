@@ -7,10 +7,12 @@ import {
   pgEnum,
   pgTable,
   primaryKey,
+  real,
   text,
   timestamp,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { offers } from '../../catalog/infrastructure/catalog.schema.js';
 import { users } from '../../identity/infrastructure/identity.schema.js';
 
 export const visibilityEnum = pgEnum('wishlist_visibility', ['private', 'friends', 'link']);
@@ -36,6 +38,8 @@ export const wishlists = pgTable(
     shareToken: text('share_token').unique('wishlists_share_token_unique'),
     allowIndexing: boolean('allow_indexing').notNull().default(false),
     revealReservationsToOwner: boolean('reveal_reservations_to_owner').notNull().default(false),
+    suspendedAt: timestamp('suspended_at', { withTimezone: true }),
+    suspensionReason: text('suspension_reason'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
@@ -64,12 +68,20 @@ export const wishlistItems = pgTable(
     priority: priorityEnum('priority').notNull(),
     desiredQuantity: integer('desired_quantity').notNull(),
     note: text('note'),
+    /** Link to the global catalog (ADR-0020); null for items without a store link. */
+    offerId: uuid('offer_id').references(() => offers.id, { onDelete: 'set null' }),
+    matchMethod: text('match_method'),
+    matchConfidence: real('match_confidence'),
+    /** E-mail the owner when any offer of this product costs at most this much. */
+    priceAlertBelowCents: integer('price_alert_below_cents'),
+    lastAlertedPriceCents: integer('last_alerted_price_cents'),
     position: integer('position').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
   (t) => [
     index('wishlist_items_wishlist_idx').on(t.wishlistId, t.position),
+    index('wishlist_items_offer_idx').on(t.offerId),
     check('wishlist_items_quantity_check', sql`${t.desiredQuantity} between 1 and 99`),
     check(
       'wishlist_items_price_check',
@@ -96,5 +108,28 @@ export const reservations = pgTable(
     primaryKey({ columns: [t.itemId, t.userId] }),
     index('reservations_user_idx').on(t.userId),
     check('reservations_quantity_check', sql`${t.quantity} between 1 and 99`),
+  ],
+);
+
+export const reportReasonEnum = pgEnum('report_reason', ['fraud', 'offensive', 'spam', 'other']);
+
+/** Reports of abusive lists or pools; the reporter is kept only to limit abuse of reporting. */
+export const wishlistReports = pgTable(
+  'wishlist_reports',
+  {
+    id: uuid('id').primaryKey(),
+    wishlistId: uuid('wishlist_id')
+      .notNull()
+      .references(() => wishlists.id, { onDelete: 'cascade' }),
+    reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    reason: reportReasonEnum('reason').notNull(),
+    details: text('details'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('wishlist_reports_open_idx')
+      .on(t.createdAt)
+      .where(sql`${t.resolvedAt} is null`),
   ],
 );

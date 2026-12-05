@@ -1,10 +1,8 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { SharedWishlistSchema } from '@w2f/contracts';
-import { Price } from '@/components/items/price';
-import { ReserveControls } from '@/components/items/reserve-controls';
-import { Alert } from '@/components/ui/alert';
+import { PoolViewListSchema, SharedWishlistSchema } from '@w2f/contracts';
+import { SharedListView } from '@/components/shared/shared-list-view';
 import { getCurrentUser } from '@/lib/session';
 import { serverGet } from '@/lib/server-api';
 import { t } from '@/i18n';
@@ -30,89 +28,20 @@ export async function generateMetadata({ params }: PageProps<'/l/[token]'>): Pro
 
 async function SharedList({ params }: { params: PageProps<'/l/[token]'>['params'] }) {
   const { token } = await params;
-  const [list, user] = await Promise.all([loadShared(token), getCurrentUser()]);
+  const [list, pools, user] = await Promise.all([
+    loadShared(token),
+    serverGet(`/v1/shared/${token}/pools`, PoolViewListSchema, { onUnauthorized: 'null' }),
+    getCurrentUser(),
+  ]);
   if (!list) notFound();
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="text-sm text-muted">{t.shared.by(list.ownerName)}</p>
-        <h1 className="text-2xl font-bold break-words">{list.title}</h1>
-        {list.description ? <p className="mt-1 text-muted">{list.description}</p> : null}
-      </div>
-      {list.viewerIsOwner ? (
-        <Alert tone="info">{t.shared.ownerNotice}</Alert>
-      ) : (
-        <p className="text-sm text-muted">{t.shared.secretHint}</p>
-      )}
-      {list.items.length === 0 ? (
-        <p className="text-muted">{t.shared.empty}</p>
-      ) : (
-        <ul className="space-y-3" aria-label="Itens da lista">
-          {list.items.map((item) => {
-            const remaining = Math.max(0, item.desiredQuantity - item.reservedQuantity);
-            return (
-              <li
-                key={item.id}
-                className="flex gap-4 rounded-xl border border-border bg-surface p-4"
-              >
-                {item.imageProxyUrl ? (
-                  <img
-                    src={item.imageProxyUrl}
-                    alt=""
-                    loading="lazy"
-                    className="size-20 shrink-0 rounded-lg object-contain"
-                  />
-                ) : (
-                  <div className="size-20 shrink-0 rounded-lg bg-background" aria-hidden="true" />
-                )}
-                <div className="min-w-0 flex-1 space-y-2">
-                  <h2 className="font-semibold break-words">{item.title}</h2>
-                  <Price
-                    cents={item.priceCents}
-                    currency={item.currency}
-                    source={item.priceSource}
-                    capturedAt={item.priceCapturedAt}
-                  />
-                  {item.note ? <p className="text-sm">{item.note}</p> : null}
-                  {item.url ? (
-                    <a
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer nofollow"
-                      className="inline-block text-sm underline"
-                    >
-                      {t.item.openStore}
-                      <span className="sr-only"> (abre em nova aba)</span>
-                    </a>
-                  ) : null}
-                  {list.viewerIsOwner ? null : (
-                    <>
-                      <p className="text-sm font-medium">
-                        {item.myReservedQuantity > 0
-                          ? t.shared.youReserved(item.myReservedQuantity)
-                          : remaining === 0
-                            ? t.shared.fullyReserved
-                            : t.shared.remaining(remaining)}
-                      </p>
-                      {remaining > 0 || item.myReservedQuantity > 0 ? (
-                        <ReserveControls
-                          token={token}
-                          itemId={item.id}
-                          desired={item.desiredQuantity}
-                          reserved={item.reservedQuantity}
-                          mine={item.myReservedQuantity}
-                          signedIn={user != null}
-                        />
-                      ) : null}
-                    </>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
+    <SharedListView
+      list={list}
+      pools={pools?.items ?? []}
+      basePath={`/v1/shared/${token}`}
+      returnTo={`/l/${token}`}
+      signedIn={user != null}
+    />
   );
 }
 

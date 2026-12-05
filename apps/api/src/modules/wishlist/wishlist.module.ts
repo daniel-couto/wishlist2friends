@@ -9,7 +9,31 @@ import {
   type IdGenerator,
   type TokenGenerator,
 } from '../../shared/kernel/clock.js';
+import { ENV, type Env } from '../../config/env.js';
+import { MAILER, type Mailer } from '../../shared/mail/mailer.js';
+import { CatalogModule } from '../catalog/catalog.module.js';
+import { LinkToCatalog } from '../catalog/catalog.public.js';
+import { SocialModule } from '../social/social.module.js';
+import { Friendships } from '../social/social.public.js';
+import { ListAccessResolver } from './application/list-access.js';
+import { Moderation } from './application/moderation.js';
+import { FriendshipCheckerAdapter } from './infrastructure/social-adapter.js';
+import { FriendWishlistsController } from './interface/http/friend-wishlists.controller.js';
+import { ModerationAdminController } from './interface/http/moderation-admin.controller.js';
+import { PriceAlerts } from './application/price-alerts.js';
 import {
+  CATALOG_LINKER,
+  CATALOG_READER,
+  FRIENDSHIP_CHECKER,
+  REPORT_REPOSITORY,
+  type FriendshipChecker,
+  type ReportRepository,
+  PRICE_ALERT_CANDIDATES,
+  USER_CONTACT,
+  type CatalogLinker,
+  type CatalogReader,
+  type PriceAlertCandidates,
+  type UserContact,
   RESERVATION_REPOSITORY,
   USER_DIRECTORY,
   WISHLIST_ITEM_REPOSITORY,
@@ -23,6 +47,13 @@ import { ReservationCommands } from './application/reservation-commands.js';
 import { WishlistCommands } from './application/wishlist-commands.js';
 import { WishlistQueries } from './application/wishlist-queries.js';
 import {
+  CatalogLinkerAdapter,
+  DrizzleCatalogReader,
+  DrizzlePriceAlertCandidates,
+  DrizzleUserContact,
+} from './infrastructure/catalog-adapters.js';
+import {
+  DrizzleReportRepository,
   DrizzleReservationRepository,
   DrizzleUserDirectory,
   DrizzleWishlistItemRepository,
@@ -32,8 +63,73 @@ import { SharedWishlistController } from './interface/http/shared.controller.js'
 import { WishlistsController } from './interface/http/wishlists.controller.js';
 
 @Module({
-  controllers: [WishlistsController, SharedWishlistController],
+  imports: [CatalogModule, SocialModule],
+  controllers: [
+    WishlistsController,
+    SharedWishlistController,
+    FriendWishlistsController,
+    ModerationAdminController,
+  ],
   providers: [
+    {
+      provide: FRIENDSHIP_CHECKER,
+      inject: [Friendships],
+      useFactory: (f: Friendships): FriendshipChecker => new FriendshipCheckerAdapter(f),
+    },
+    {
+      provide: ListAccessResolver,
+      inject: [WISHLIST_REPOSITORY, WISHLIST_ITEM_REPOSITORY, FRIENDSHIP_CHECKER],
+      useFactory: (l: WishlistRepository, i: WishlistItemRepository, f: FriendshipChecker) =>
+        new ListAccessResolver(l, i, f),
+    },
+    {
+      provide: REPORT_REPOSITORY,
+      inject: [DATABASE],
+      useFactory: (db: Database): ReportRepository => new DrizzleReportRepository(db),
+    },
+    {
+      provide: Moderation,
+      inject: [ListAccessResolver, WISHLIST_REPOSITORY, REPORT_REPOSITORY, CLOCK, ID_GENERATOR],
+      useFactory: (
+        a: ListAccessResolver,
+        l: WishlistRepository,
+        r: ReportRepository,
+        c: Clock,
+        ids: IdGenerator,
+      ) => new Moderation(a, l, r, c, ids),
+    },
+    {
+      provide: CATALOG_LINKER,
+      inject: [LinkToCatalog],
+      useFactory: (link: LinkToCatalog): CatalogLinker => new CatalogLinkerAdapter(link),
+    },
+    {
+      provide: CATALOG_READER,
+      inject: [DATABASE],
+      useFactory: (db: Database): CatalogReader => new DrizzleCatalogReader(db),
+    },
+    {
+      provide: PRICE_ALERT_CANDIDATES,
+      inject: [DATABASE],
+      useFactory: (db: Database): PriceAlertCandidates => new DrizzlePriceAlertCandidates(db),
+    },
+    {
+      provide: USER_CONTACT,
+      inject: [DATABASE],
+      useFactory: (db: Database): UserContact => new DrizzleUserContact(db),
+    },
+    {
+      provide: PriceAlerts,
+      inject: [PRICE_ALERT_CANDIDATES, WISHLIST_ITEM_REPOSITORY, USER_CONTACT, MAILER, CLOCK, ENV],
+      useFactory: (
+        c: PriceAlertCandidates,
+        i: WishlistItemRepository,
+        u: UserContact,
+        m: Mailer,
+        clock: Clock,
+        env: Env,
+      ) => new PriceAlerts(c, i, u, m, clock, env.PUBLIC_BASE_URL),
+    },
     {
       provide: WISHLIST_REPOSITORY,
       inject: [DATABASE],
@@ -60,14 +156,22 @@ import { WishlistsController } from './interface/http/wishlists.controller.js';
     },
     {
       provide: WishlistCommands,
-      inject: [WISHLIST_REPOSITORY, WISHLIST_ITEM_REPOSITORY, CLOCK, ID_GENERATOR, TOKEN_GENERATOR],
+      inject: [
+        WISHLIST_REPOSITORY,
+        WISHLIST_ITEM_REPOSITORY,
+        CLOCK,
+        ID_GENERATOR,
+        TOKEN_GENERATOR,
+        CATALOG_LINKER,
+      ],
       useFactory: (
         l: WishlistRepository,
         i: WishlistItemRepository,
         c: Clock,
         ids: IdGenerator,
         t: TokenGenerator,
-      ) => new WishlistCommands(l, i, c, ids, t),
+        catalog: CatalogLinker,
+      ) => new WishlistCommands(l, i, c, ids, t, catalog),
     },
     {
       provide: WishlistQueries,
@@ -76,25 +180,33 @@ import { WishlistsController } from './interface/http/wishlists.controller.js';
         WISHLIST_ITEM_REPOSITORY,
         RESERVATION_REPOSITORY,
         USER_DIRECTORY,
+        CATALOG_READER,
+        ListAccessResolver,
+        FRIENDSHIP_CHECKER,
       ],
       useFactory: (
         l: WishlistRepository,
         i: WishlistItemRepository,
         r: ReservationRepository,
         u: UserDirectory,
-      ) => new WishlistQueries(l, i, r, u),
+        catalog: CatalogReader,
+        access: ListAccessResolver,
+        friends: FriendshipChecker,
+      ) => new WishlistQueries(l, i, r, u, catalog, access, friends),
     },
     {
       provide: ReservationCommands,
-      inject: [WISHLIST_REPOSITORY, WISHLIST_ITEM_REPOSITORY, RESERVATION_REPOSITORY, CLOCK],
-      useFactory: (
-        l: WishlistRepository,
-        i: WishlistItemRepository,
-        r: ReservationRepository,
-        c: Clock,
-      ) => new ReservationCommands(l, i, r, c),
+      inject: [ListAccessResolver, RESERVATION_REPOSITORY, CLOCK],
+      useFactory: (a: ListAccessResolver, r: ReservationRepository, c: Clock) =>
+        new ReservationCommands(a, r, c),
     },
   ],
-  exports: [RESERVATION_REPOSITORY, WISHLIST_REPOSITORY, WISHLIST_ITEM_REPOSITORY],
+  exports: [
+    RESERVATION_REPOSITORY,
+    WISHLIST_REPOSITORY,
+    WISHLIST_ITEM_REPOSITORY,
+    PriceAlerts,
+    ListAccessResolver,
+  ],
 })
 export class WishlistModule {}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="product_add_title">Adicionar à lista</string>
+    <string name="product_reading">Lendo a página da loja…</string>
+    <string name="product_preview_failed">Não conseguimos ler a página agora. O item será adicionado mesmo assim.</string>
+    <string name="product_choose_list">Em qual lista?</string>
+    <string name="product_no_lists">Você ainda não tem listas. Crie uma em “Minhas listas”.</string>
+    <string name="product_add">Adicionar</string>
+    <string name="product_cancel">Cancelar</string>
+    <string name="product_done">Pronto</string>
+    <string name="product_queued">Adicionado. Se estiver sem conexão, o item será enviado assim que a internet voltar.</string>
+    <string name="product_share_no_link">Não encontramos um link no que foi compartilhado.</string>
+</resources>

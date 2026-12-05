@@ -1,6 +1,6 @@
 # 0010. Authentication with Better Auth
 
-Date: 2026-12-05 · Status: Accepted (Phase 1); Android token flow decided in Phase 4
+Date: 2026-12-05 · Status: Accepted (Phase 1); Android token flow in ADR-0025
 
 **Context.** Login with e-mail/password and Google; browser sessions in `HttpOnly`, `Secure`, `SameSite` cookies; Argon2id for passwords; e-mail verification; LGPD account deletion. Android (Phase 4) needs short-lived tokens with rotating refresh.
 

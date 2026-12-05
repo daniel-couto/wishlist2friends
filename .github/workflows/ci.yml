@@ -28,7 +28,7 @@ jobs:
       - run: pnpm format:check
       - run: pnpm build
       - name: OpenAPI contract is committed and up to date
-        run: git diff --exit-code -- packages/contracts/openapi.json
+        run: git diff --exit-code -- packages/contracts/openapi.json packages/contracts/openapi-3.0.json
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm arch:check

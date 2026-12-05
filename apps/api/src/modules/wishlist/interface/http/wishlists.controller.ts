@@ -30,7 +30,7 @@ import { IMAGE_SIGNER, type ImageUrlSigner } from '../../../../shared/net/image-
 import { AuthGuard, User, type CurrentUser } from '../../../identity/interface/http/auth.guard.js';
 import { WishlistCommands } from '../../application/wishlist-commands.js';
 import { WishlistQueries } from '../../application/wishlist-queries.js';
-import { toItemDto, toWishlistDto } from './mappers.js';
+import { toItemDto, toOfferDto, toWishlistDto } from './mappers.js';
 import { toProblem } from './problems.js';
 
 const uuid = new ParseUUIDPipe({ version: '4', errorHttpStatusCode: 404 });
@@ -66,9 +66,10 @@ export class WishlistsController {
     if (!r.ok) throw toProblem(r.error);
     return {
       wishlist: toWishlistDto(r.value.wishlist, r.value.items.length),
-      items: r.value.items.map(({ item, reservedQuantity }) => ({
+      items: r.value.items.map(({ item, reservedQuantity, offers }) => ({
         ...toItemDto(item, this.signer),
         reservedQuantity,
+        offers: offers.map(toOfferDto),
       })),
     };
   }

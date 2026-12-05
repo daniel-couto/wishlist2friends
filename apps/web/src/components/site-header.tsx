@@ -28,6 +28,9 @@ async function UserNav() {
       <Link href="/listas" className={navLink}>
         {t.nav.myLists}
       </Link>
+      <Link href="/amigos" className={navLink}>
+        {t.nav.friends}
+      </Link>
       <Link href="/conta" className={navLink}>
         {t.nav.account}
       </Link>

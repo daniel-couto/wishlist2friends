@@ -6,18 +6,37 @@ Confidence tags: `[Certeza]` checked, `[Provável]` expected to work, to confirm
 
 ## What you need first
 
-| Item                                           | Cost                    | Status        |
-| ---------------------------------------------- | ----------------------- | ------------- |
-| A domain with DNS on Cloudflare                | ≈ R$40/year (`.com.br`) | to buy        |
-| Cloudflare account (Tunnel, DNS, R2)           | free                    | you have one  |
-| E-mail sending (SMTP) for verification e-mails | free tier (see below)   | **to choose** |
-| UptimeRobot and Healthchecks.io accounts       | free                    | to create     |
-| Google OAuth client (optional)                 | free                    | optional      |
+| Item                                           | Cost                    | Status         |
+| ---------------------------------------------- | ----------------------- | -------------- |
+| A domain with DNS on Cloudflare                | ≈ R$40/year (`.com.br`) | to buy         |
+| Cloudflare account (Tunnel, DNS, R2)           | free                    | you have one   |
+| E-mail sending (SMTP) for verification e-mails | Brevo free tier         | chosen (Brevo) |
+| UptimeRobot and Healthchecks.io accounts       | free                    | to create      |
+| Google OAuth client (optional)                 | free                    | optional       |
 
 Sign-up requires e-mail confirmation, so **the site cannot open to the public without SMTP**.
-Free tiers seen on 2026-12-05 [Provável, check the provider's page before signing up]: Brevo about
-300 e-mails/day; Resend 100/day and 3,000/month; Mailjet 200/day. All need DNS records (SPF/DKIM)
-on your domain, which Cloudflare DNS makes easy.
+Provider: **Brevo** (chosen 2026-12-05; free tier about 300 e-mails/day [Provável, check
+brevo.com/pricing]). Set it up once the domain exists:
+
+1. Create a Brevo account and, under **Senders, domains & dedicated IPs → Domains**, add your
+   domain. Brevo shows the DNS records (DKIM, DMARC, a verification code); add them in Cloudflare
+   DNS and wait for Brevo to mark the domain as authenticated.
+2. Add the sender `no-reply@<your-domain>` under **Senders**.
+3. Under **SMTP & API → SMTP**, generate an **SMTP key** (not an API key). Brevo shows a login
+   such as `1234abc@smtp-brevo.com`.
+4. In `infra/deploy/.env` (step 4):
+
+   ```
+   SMTP_URL=smtp://<login with @ written as %40>:<smtp key>@smtp-relay.brevo.com:587
+   MAIL_FROM=Wishlist2Friends <no-reply@your-domain>
+   ```
+
+   Port 587 starts plain and upgrades with STARTTLS (Brevo's Node example uses
+   `smtp-relay.brevo.com:587`, `secure: false`). The `@` inside the login must be URL-encoded, or
+   the URL breaks.
+
+5. Test: create an account on the site and check that the confirmation e-mail arrives (and is not
+   in spam).
 
 ## 1. WSL 2 and Docker (once)
 

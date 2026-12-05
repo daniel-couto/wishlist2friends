@@ -7,11 +7,18 @@ import {
   Inject,
   Param,
   ParseUUIDPipe,
+  Post,
   Put,
   Res,
   UseGuards,
 } from '@nestjs/common';
-import { ReserveRequestSchema, type ReserveRequest, type SharedWishlist } from '@w2f/contracts';
+import {
+  ReportRequestSchema,
+  ReserveRequestSchema,
+  type ReportRequest,
+  type ReserveRequest,
+  type SharedWishlist,
+} from '@w2f/contracts';
 import type { FastifyReply } from 'fastify';
 import { ZodValidationPipe } from '../../../../shared/http/zod-validation.pipe.js';
 import { IMAGE_SIGNER, type ImageUrlSigner } from '../../../../shared/net/image-signer.js';
@@ -23,7 +30,9 @@ import {
 } from '../../../identity/interface/http/auth.guard.js';
 import { ReservationCommands } from '../../application/reservation-commands.js';
 import { WishlistQueries } from '../../application/wishlist-queries.js';
-import { toSharedItemDto } from './mappers.js';
+import { toSharedWishlistDto } from './mappers.js';
+import { Moderation } from '../../application/moderation.js';
+import { reportLimiter, tooManyReports } from './report-limiter.js';
 import { toProblem } from './problems.js';
 
 const uuid = new ParseUUIDPipe({ version: '4', errorHttpStatusCode: 404 });
@@ -35,6 +44,7 @@ export class SharedWishlistController {
   constructor(
     private readonly queries: WishlistQueries,
     private readonly reservations: ReservationCommands,
+    private readonly moderation: Moderation,
     @Inject(IMAGE_SIGNER) private readonly signer: ImageUrlSigner,
   ) {}
 
@@ -46,22 +56,14 @@ export class SharedWishlistController {
     @Res({ passthrough: true }) reply: FastifyReply,
   ): Promise<SharedWishlist> {
     if (!TOKEN.test(token)) throw toProblem({ kind: 'not_found' });
-    const r = await this.queries.getShared(token, user?.id ?? null);
+    const r = await this.queries.getView({ kind: 'link', token }, user?.id ?? null);
     if (!r.ok) throw toProblem(r.error);
-    const s = r.value.wishlist.snapshot();
     // Reservation numbers change per viewer: never cache in shared caches.
     void reply.header('cache-control', 'private, no-store');
-    if (!s.allowIndexing) void reply.header('x-robots-tag', 'noindex, nofollow');
-    return {
-      title: s.title,
-      description: s.description,
-      ownerName: r.value.ownerName,
-      allowIndexing: s.allowIndexing,
-      viewerIsOwner: r.value.viewerIsOwner,
-      items: r.value.items.map((x) =>
-        toSharedItemDto(x.item, this.signer, x.reservedQuantity, x.myReservedQuantity),
-      ),
-    };
+    if (!r.value.wishlist.snapshot().allowIndexing) {
+      void reply.header('x-robots-tag', 'noindex, nofollow');
+    }
+    return toSharedWishlistDto(r.value, this.signer);
   }
 
   @Put('items/:itemId/reservation')
@@ -74,7 +76,12 @@ export class SharedWishlistController {
     @Body(new ZodValidationPipe(ReserveRequestSchema)) body: ReserveRequest,
   ): Promise<void> {
     if (!TOKEN.test(token)) throw toProblem({ kind: 'not_found' });
-    const r = await this.reservations.reserve(token, itemId, user.id, body.quantity);
+    const r = await this.reservations.reserve(
+      { kind: 'link', token },
+      itemId,
+      user.id,
+      body.quantity,
+    );
     if (!r.ok) throw toProblem(r.error);
   }
 
@@ -87,7 +94,26 @@ export class SharedWishlistController {
     @User() user: CurrentUser,
   ): Promise<void> {
     if (!TOKEN.test(token)) throw toProblem({ kind: 'not_found' });
-    const r = await this.reservations.cancel(token, itemId, user.id);
+    const r = await this.reservations.cancel({ kind: 'link', token }, itemId, user.id);
+    if (!r.ok) throw toProblem(r.error);
+  }
+
+  @Post('report')
+  @UseGuards(AuthGuard)
+  @HttpCode(204)
+  async report(
+    @Param('token') token: string,
+    @User() user: CurrentUser,
+    @Body(new ZodValidationPipe(ReportRequestSchema)) body: ReportRequest,
+  ): Promise<void> {
+    if (!TOKEN.test(token)) throw toProblem({ kind: 'not_found' });
+    if (!reportLimiter.hit(user.id)) throw tooManyReports();
+    const r = await this.moderation.report(
+      { kind: 'link', token },
+      user.id,
+      body.reason,
+      body.details ?? null,
+    );
     if (!r.ok) throw toProblem(r.error);
   }
 }

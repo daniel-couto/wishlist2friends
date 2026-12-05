@@ -1,0 +1,440 @@
+import { type z } from 'zod';
+import { ProblemSchema } from './common.js';
+import {
+  CreatePoolRequestSchema,
+  DeclareContributionRequestSchema,
+  ContributionSchema,
+  MyPaymentDetailsSchema,
+  OwnerPoolListSchema,
+  OwnerPoolSchema,
+  PaymentDetailsRequestSchema,
+  PoolViewListSchema,
+  UpdatePoolRequestSchema,
+} from './pools.js';
+import {
+  AcceptInviteResponseSchema,
+  AdminReportListSchema,
+  FriendInviteSchema,
+  FriendListSchema,
+  FriendWishlistsSchema,
+  InvitePreviewSchema,
+  ReportRequestSchema,
+  SuspendRequestSchema,
+} from './social.js';
+import {
+  MobileRefreshRequestSchema,
+  MobileSignInRequestSchema,
+  MobileTokenPairSchema,
+} from './mobile.js';
+import { ReserveRequestSchema, SharedWishlistSchema } from './wishlists.js';
+
+const problem = (description: string) => ({
+  description,
+  content: { 'application/problem+json': { schema: ProblemSchema } },
+});
+const json = <T extends z.ZodType>(description: string, schema: T) => ({
+  description,
+  content: { 'application/json': { schema } },
+});
+const body = <T extends z.ZodType>(schema: T) => ({ content: { 'application/json': { schema } } });
+const noContent = (description: string) => ({ description });
+const session: Record<string, string[]>[] = [{ sessionCookie: [] }, { bearerAuth: [] }];
+const admin = [{ adminToken: [] }];
+const uuidParam = (name: string) => ({
+  in: 'path' as const,
+  name,
+  required: true,
+  schema: { type: 'string' as const, format: 'uuid' },
+});
+const tokenParam = {
+  in: 'path' as const,
+  name: 'token',
+  required: true,
+  schema: { type: 'string' as const },
+};
+const authErrors = { '401': problem('Not signed in') };
+const adminErrors = { '401': problem('Missing or invalid admin token') };
+
+/** Friendships, friend access to lists, reports and moderation (Phase 3). */
+export function socialPaths() {
+  return {
+    '/v1/friends': {
+      get: {
+        operationId: 'listFriends',
+        tags: ['friends'],
+        security: session,
+        responses: { '200': json('My friends', FriendListSchema), ...authErrors },
+      },
+    },
+    '/v1/friends/invites': {
+      post: {
+        operationId: 'createFriendInvite',
+        tags: ['friends'],
+        security: session,
+        responses: {
+          '201': json('Single-use invite, valid for 7 days', FriendInviteSchema),
+          ...authErrors,
+          '429': problem('Too many invites'),
+        },
+      },
+    },
+    '/v1/friends/invites/{token}': {
+      get: {
+        operationId: 'previewFriendInvite',
+        tags: ['friends'],
+        security: session,
+        parameters: [tokenParam],
+        responses: {
+          '200': json('Who invited you', InvitePreviewSchema),
+          ...authErrors,
+          '404': problem('Unknown invite'),
+        },
+      },
+    },
+    '/v1/friends/invites/{token}/accept': {
+      post: {
+        operationId: 'acceptFriendInvite',
+        tags: ['friends'],
+        security: session,
+        parameters: [tokenParam],
+        responses: {
+          '200': json('Now friends', AcceptInviteResponseSchema),
+          ...authErrors,
+          '404': problem('Unknown invite'),
+          '409': problem('Expired, already used, or your own invite'),
+        },
+      },
+    },
+    '/v1/friends/{userId}': {
+      delete: {
+        operationId: 'removeFriend',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('userId')],
+        responses: { '204': noContent('Removed (or were not friends)'), ...authErrors },
+      },
+    },
+    '/v1/friends/{userId}/wishlists': {
+      get: {
+        operationId: 'listFriendWishlists',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('userId')],
+        responses: {
+          '200': json('Lists shared with friends', FriendWishlistsSchema),
+          ...authErrors,
+          '404': problem('Not a friend'),
+        },
+      },
+    },
+    '/v1/friend-wishlists/{id}': {
+      get: {
+        operationId: 'getFriendWishlist',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('id')],
+        responses: {
+          '200': json('Friend view', SharedWishlistSchema),
+          ...authErrors,
+          '404': problem('Not found or not shared with you'),
+        },
+      },
+    },
+    '/v1/friend-wishlists/{id}/items/{itemId}/reservation': {
+      put: {
+        operationId: 'reserveFriendItem',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('id'), uuidParam('itemId')],
+        requestBody: body(ReserveRequestSchema),
+        responses: {
+          '204': noContent('Reserved'),
+          ...authErrors,
+          '404': problem('Not found'),
+          '409': problem('Already reserved by others'),
+        },
+      },
+      delete: {
+        operationId: 'cancelFriendReservation',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('id'), uuidParam('itemId')],
+        responses: { '204': noContent('Cancelled'), ...authErrors, '404': problem('Not found') },
+      },
+    },
+    '/v1/friend-wishlists/{id}/report': {
+      post: {
+        operationId: 'reportFriendWishlist',
+        tags: ['moderation'],
+        security: session,
+        parameters: [uuidParam('id')],
+        requestBody: body(ReportRequestSchema),
+        responses: {
+          '204': noContent('Reported'),
+          ...authErrors,
+          '404': problem('Not found'),
+          '429': problem('Too many reports'),
+        },
+      },
+    },
+    '/v1/shared/{token}/report': {
+      post: {
+        operationId: 'reportSharedWishlist',
+        tags: ['moderation'],
+        security: session,
+        parameters: [tokenParam],
+        requestBody: body(ReportRequestSchema),
+        responses: {
+          '204': noContent('Reported'),
+          ...authErrors,
+          '404': problem('Not found'),
+          '429': problem('Too many reports'),
+        },
+      },
+    },
+    '/v1/admin/reports': {
+      get: {
+        operationId: 'listOpenReports',
+        tags: ['admin'],
+        security: admin,
+        responses: {
+          '200': json('Open reports, newest first', AdminReportListSchema),
+          ...adminErrors,
+        },
+      },
+    },
+    '/v1/admin/wishlists/{id}/suspend': {
+      post: {
+        operationId: 'suspendWishlist',
+        tags: ['admin'],
+        security: admin,
+        parameters: [uuidParam('id')],
+        requestBody: body(SuspendRequestSchema),
+        responses: {
+          '204': noContent('Suspended; its open reports are resolved'),
+          ...adminErrors,
+          '404': problem('Unknown list'),
+        },
+      },
+    },
+    '/v1/admin/wishlists/{id}/unsuspend': {
+      post: {
+        operationId: 'unsuspendWishlist',
+        tags: ['admin'],
+        security: admin,
+        parameters: [uuidParam('id')],
+        responses: {
+          '204': noContent('Visible again'),
+          ...adminErrors,
+          '404': problem('Unknown list'),
+        },
+      },
+    },
+  };
+}
+
+const contributionErrors = {
+  ...authErrors,
+  '404': problem('Not found'),
+  '409': problem('Pool closed, or own pool'),
+  '429': problem('Too many declarations'),
+};
+
+/** Pix details and pools ("vaquinhas"); the app never moves money (Phase 3, ADR-0024). */
+export function poolPaths() {
+  return {
+    '/v1/me/payment-details': {
+      get: {
+        operationId: 'getMyPaymentDetails',
+        tags: ['pools'],
+        security: session,
+        responses: {
+          '200': json('My Pix details and change history', MyPaymentDetailsSchema),
+          ...authErrors,
+        },
+      },
+      put: {
+        operationId: 'setMyPaymentDetails',
+        tags: ['pools'],
+        security: session,
+        requestBody: body(PaymentDetailsRequestSchema),
+        responses: {
+          '200': json('Saved; an e-mail tells the owner', MyPaymentDetailsSchema),
+          '400': problem('Invalid key'),
+          ...authErrors,
+          '403': problem('reauth_required: sign in again first'),
+        },
+      },
+      delete: {
+        operationId: 'removeMyPaymentDetails',
+        tags: ['pools'],
+        security: session,
+        responses: { '204': noContent('Removed at once'), ...authErrors },
+      },
+    },
+    '/v1/wishlists/{id}/pools': {
+      get: {
+        operationId: 'listMyPools',
+        tags: ['pools'],
+        security: session,
+        parameters: [uuidParam('id')],
+        responses: {
+          '200': json('Pools of my list', OwnerPoolListSchema),
+          ...authErrors,
+          '404': problem('Not found'),
+        },
+      },
+    },
+    '/v1/wishlists/{id}/items/{itemId}/pool': {
+      post: {
+        operationId: 'createPool',
+        tags: ['pools'],
+        security: session,
+        parameters: [uuidParam('id'), uuidParam('itemId')],
+        requestBody: body(CreatePoolRequestSchema),
+        responses: {
+          '201': json('Created', OwnerPoolSchema),
+          ...authErrors,
+          '404': problem('Not found'),
+          '409': problem('Pool exists, or Pix details missing'),
+        },
+      },
+    },
+    '/v1/pools/{poolId}': {
+      patch: {
+        operationId: 'updatePool',
+        tags: ['pools'],
+        security: session,
+        parameters: [uuidParam('poolId')],
+        requestBody: body(UpdatePoolRequestSchema),
+        responses: {
+          '200': json('Updated', OwnerPoolSchema),
+          ...authErrors,
+          '404': problem('Not found'),
+        },
+      },
+    },
+    '/v1/pools/{poolId}/contributions/{contributionId}': {
+      delete: {
+        operationId: 'withdrawContribution',
+        tags: ['pools'],
+        security: session,
+        parameters: [uuidParam('poolId'), uuidParam('contributionId')],
+        responses: {
+          '204': noContent('Withdrawn'),
+          ...authErrors,
+          '404': problem('Not found'),
+          '409': problem('Already confirmed by the owner'),
+        },
+      },
+    },
+    '/v1/pools/{poolId}/contributions/{contributionId}/confirm': {
+      post: {
+        operationId: 'confirmContribution',
+        tags: ['pools'],
+        security: session,
+        parameters: [uuidParam('poolId'), uuidParam('contributionId')],
+        responses: {
+          '200': json('Updated pool', OwnerPoolSchema),
+          ...authErrors,
+          '404': problem('Not found'),
+        },
+      },
+    },
+    '/v1/pools/{poolId}/contributions/{contributionId}/reject': {
+      post: {
+        operationId: 'rejectContribution',
+        tags: ['pools'],
+        security: session,
+        parameters: [uuidParam('poolId'), uuidParam('contributionId')],
+        responses: {
+          '200': json('Updated pool', OwnerPoolSchema),
+          ...authErrors,
+          '404': problem('Not found'),
+        },
+      },
+    },
+    '/v1/shared/{token}/pools': {
+      get: {
+        operationId: 'listSharedPools',
+        tags: ['shared'],
+        parameters: [tokenParam],
+        responses: {
+          '200': json('Pools of the list', PoolViewListSchema),
+          '404': problem('Not found'),
+        },
+      },
+    },
+    '/v1/shared/{token}/pools/{poolId}/contributions': {
+      post: {
+        operationId: 'declareSharedContribution',
+        tags: ['shared'],
+        security: session,
+        parameters: [tokenParam, uuidParam('poolId')],
+        requestBody: body(DeclareContributionRequestSchema),
+        responses: { '201': json('Declared', ContributionSchema), ...contributionErrors },
+      },
+    },
+    '/v1/friend-wishlists/{id}/pools': {
+      get: {
+        operationId: 'listFriendPools',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('id')],
+        responses: {
+          '200': json('Pools of the list', PoolViewListSchema),
+          ...authErrors,
+          '404': problem('Not found'),
+        },
+      },
+    },
+    '/v1/friend-wishlists/{id}/pools/{poolId}/contributions': {
+      post: {
+        operationId: 'declareFriendContribution',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('id'), uuidParam('poolId')],
+        requestBody: body(DeclareContributionRequestSchema),
+        responses: { '201': json('Declared', ContributionSchema), ...contributionErrors },
+      },
+    },
+  };
+}
+
+/** Token flow for the Android app (Phase 4, ADR-0025). */
+export function mobilePaths() {
+  return {
+    '/v1/mobile/sign-in': {
+      post: {
+        operationId: 'mobileSignIn',
+        tags: ['mobile'],
+        requestBody: body(MobileSignInRequestSchema),
+        responses: {
+          '200': json('Signed in', MobileTokenPairSchema),
+          '401': problem('Wrong e-mail or password'),
+          '403': problem('E-mail not verified'),
+          '429': problem('Too many attempts'),
+        },
+      },
+    },
+    '/v1/mobile/token': {
+      post: {
+        operationId: 'mobileRefresh',
+        tags: ['mobile'],
+        requestBody: body(MobileRefreshRequestSchema),
+        responses: {
+          '200': json('New pair; the old refresh token is spent', MobileTokenPairSchema),
+          '401': problem('Invalid, expired or reused refresh token: sign in again'),
+        },
+      },
+    },
+    '/v1/mobile/sign-out': {
+      post: {
+        operationId: 'mobileSignOut',
+        tags: ['mobile'],
+        requestBody: body(MobileRefreshRequestSchema),
+        responses: { '204': noContent('Signed out on this device') },
+      },
+    },
+  };
+}

@@ -1,12 +1,16 @@
 import { createDocument } from 'zod-openapi';
 import { HealthSchema, ProblemSchema } from './common.js';
 import { MeSchema } from './me.js';
+import { mobilePaths, poolPaths, socialPaths } from './openapi-phase3.js';
 import { RegisterStoreRequestSchema, StoreListSchema, StoreSchema } from './stores.js';
 import {
   AddItemRequestSchema,
   CreateWishlistRequestSchema,
   ExtractRequestSchema,
+  MergeProductsRequestSchema,
+  PriceHistorySchema,
   ProductPreviewSchema,
+  ProductRefSchema,
   ReserveRequestSchema,
   SharedWishlistSchema,
   UpdateItemRequestSchema,
@@ -29,7 +33,8 @@ const json = <T extends z.ZodType>(description: string, schema: T) => ({
 });
 const body = <T extends z.ZodType>(schema: T) => ({ content: { 'application/json': { schema } } });
 const noContent = (description: string) => ({ description });
-const session = [{ sessionCookie: [] }];
+// Either the web cookie or the Android access token (ADR-0025).
+const session: Record<string, string[]>[] = [{ sessionCookie: [] }, { bearerAuth: [] }];
 const uuidParam = (name: string) => ({
   in: 'path' as const,
   name,
@@ -48,9 +53,11 @@ const authErrors = { '401': problem('Not signed in') };
  * Single source of truth for the HTTP contract. The api validates with the same Zod schemas,
  * and a contract test checks every route listed here is served by the api.
  */
-export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
+export function buildOpenApiDocument(
+  version: '3.1.0' | '3.0.3' = '3.1.0',
+): ReturnType<typeof createDocument> {
   return createDocument({
-    openapi: '3.1.0',
+    openapi: version,
     info: { title: 'Wishlist2Friends API', version: '0.1.0' },
     servers: [{ url: '/' }],
     paths: {
@@ -110,6 +117,45 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             '422': problem('Store does not allow automated reading'),
             '429': problem('Too many requests'),
             '502': problem('Store page unreachable'),
+          },
+        },
+      },
+      '/v1/offers/{offerId}/price-history': {
+        get: {
+          operationId: 'getPriceHistory',
+          tags: ['catalog'],
+          parameters: [uuidParam('offerId')],
+          responses: {
+            '200': json('Price history of the offer', PriceHistorySchema),
+            '404': problem('Unknown offer'),
+          },
+        },
+      },
+      '/v1/admin/products/{productId}/merge': {
+        post: {
+          operationId: 'mergeProducts',
+          tags: ['admin'],
+          security: [{ adminToken: [] }],
+          parameters: [uuidParam('productId')],
+          requestBody: body(MergeProductsRequestSchema),
+          responses: {
+            '200': json('Surviving product', ProductRefSchema),
+            '400': problem('Same product'),
+            '401': problem('Missing or invalid admin token'),
+            '404': problem('Unknown product'),
+          },
+        },
+      },
+      '/v1/admin/offers/{offerId}/split': {
+        post: {
+          operationId: 'splitOffer',
+          tags: ['admin'],
+          security: [{ adminToken: [] }],
+          parameters: [uuidParam('offerId')],
+          responses: {
+            '200': json('New product holding the offer', ProductRefSchema),
+            '401': problem('Missing or invalid admin token'),
+            '404': problem('Unknown offer'),
           },
         },
       },
@@ -264,6 +310,9 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           responses: { '204': noContent('Cancelled'), ...authErrors, '404': problem('Not found') },
         },
       },
+      ...socialPaths(),
+      ...poolPaths(),
+      ...mobilePaths(),
       '/v1/me': {
         get: {
           operationId: 'getMe',
@@ -288,6 +337,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
       securitySchemes: {
         adminToken: { type: 'apiKey', in: 'header', name: 'x-admin-token' },
         sessionCookie: { type: 'apiKey', in: 'cookie', name: 'w2f.session_token' },
+        bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
       },
     },
   });

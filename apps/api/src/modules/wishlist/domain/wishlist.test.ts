@@ -80,3 +80,31 @@ describe('Wishlist', () => {
     expect(w.isViewableByLink(old)).toBe(false);
   });
 });
+
+describe('friend access and suspension', () => {
+  const make = (visibility: 'private' | 'friends' | 'link') =>
+    Wishlist.create({
+      id: 'w1',
+      ownerId: 'ana',
+      title: 'Natal',
+      visibility,
+      now: new Date('2026-12-05T00:00:00Z'),
+      newShareToken: () => 'tok_aaaaaaaaaaaaaaaa',
+    });
+
+  it('friends see friends and link lists, never private ones', () => {
+    expect(make('friends').isViewableByFriend(true)).toBe(true);
+    expect(make('link').isViewableByFriend(true)).toBe(true);
+    expect(make('private').isViewableByFriend(true)).toBe(false);
+    expect(make('friends').isViewableByFriend(false)).toBe(false);
+  });
+
+  it('a suspended list is hidden from friends and the link until unsuspended', () => {
+    const w = make('link');
+    w.suspend('fraude', new Date('2026-12-06T00:00:00Z'));
+    expect(w.isViewableByLink('tok_aaaaaaaaaaaaaaaa')).toBe(false);
+    expect(w.isViewableByFriend(true)).toBe(false);
+    w.unsuspend(new Date('2026-12-07T00:00:00Z'));
+    expect(w.isViewableByLink('tok_aaaaaaaaaaaaaaaa')).toBe(true);
+  });
+});

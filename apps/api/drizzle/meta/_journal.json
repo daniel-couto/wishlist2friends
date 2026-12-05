@@ -29,6 +29,27 @@
       "when": 1796483838567,
       "tag": "0003_wishlists",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796485769214,
+      "tag": "0004_catalog_offers_prices",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796493824240,
+      "tag": "0005_social_pools_moderation",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796495034731,
+      "tag": "0006_mobile_refresh_tokens",
+      "breakpoints": true
     }
   ]
 }
