@@ -41,6 +41,9 @@ export default defineConfig({
         BETTER_AUTH_SECRET: 'e2e-better-auth-secret-e2e-better-auth',
         IMAGE_SIGNING_SECRET: 'e2e-image-signing-secret-e2e-image-sign',
         MAIL_TRANSPORT: 'console',
+        // Each test browser sends its own client IP here (e2e/support.ts), so per-IP auth rate
+        // limits apply per simulated person instead of to the whole suite.
+        CLIENT_IP_HEADER: 'x-e2e-client-ip',
       },
     },
     {

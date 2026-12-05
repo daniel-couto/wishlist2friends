@@ -9,9 +9,17 @@ export interface WishlistProps {
   shareToken: string | null;
   allowIndexing: boolean;
   revealReservationsToOwner: boolean;
+  /** Set by moderation after a report: friends and the link stop seeing the list (prompt §7). */
+  suspendedAt: Date | null;
+  suspensionReason: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
+
+/** How a non-owner reaches a list: its share link, or friendship with the owner. */
+export type ListAccess =
+  | { readonly kind: 'link'; readonly token: string }
+  | { readonly kind: 'friend'; readonly wishlistId: string; readonly viewerId: string };
 
 /**
  * Aggregate root for a list. Items live in their own repository (they are edited one at a time
@@ -39,6 +47,8 @@ export class Wishlist {
       shareToken: input.visibility === 'link' ? input.newShareToken() : null,
       allowIndexing: false, // privacy by default (prompt §8)
       revealReservationsToOwner: false, // keep the surprise by default (prompt §1.4)
+      suspendedAt: null,
+      suspensionReason: null,
       createdAt: input.now,
       updatedAt: input.now,
     });
@@ -68,13 +78,31 @@ export class Wishlist {
     return this.props.ownerId === userId;
   }
 
-  /** Who may open the list through its share link. Friends visibility arrives with friendships (Phase 3). */
+  get suspended(): boolean {
+    return this.props.suspendedAt !== null;
+  }
+
+  /** Who may open the list through its share link. */
   isViewableByLink(token: string): boolean {
     return (
+      !this.suspended &&
       this.props.visibility === 'link' &&
       this.props.shareToken !== null &&
       this.props.shareToken === token
     );
+  }
+
+  /** Friends see lists shared with friends and lists shared by link (link is the wider audience). */
+  isViewableByFriend(isFriend: boolean): boolean {
+    return isFriend && !this.suspended && this.props.visibility !== 'private';
+  }
+
+  suspend(reason: string, now: Date): void {
+    this.props = { ...this.props, suspendedAt: now, suspensionReason: reason, updatedAt: now };
+  }
+
+  unsuspend(now: Date): void {
+    this.props = { ...this.props, suspendedAt: null, suspensionReason: null, updatedAt: now };
   }
 
   update(

@@ -2,7 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { WishlistDetail } from '@w2f/contracts';
+import type { OwnerPool as OwnerPoolDto, WishlistDetail } from '@w2f/contracts';
+import { OwnerPool } from '@/components/pools/owner-pool';
 import { Button } from '@/components/ui/button';
 import { clientFetch, errorMessage } from '@/lib/client-api';
 import { formatMoney, t } from '@/i18n';
@@ -13,7 +14,15 @@ import { Price } from './price';
 
 type Item = WishlistDetail['items'][number];
 
-export function OwnerItem({ item }: { item: Item }) {
+export function OwnerItem({
+  item,
+  pool,
+  hasPix,
+}: {
+  item: Item;
+  pool: OwnerPoolDto | null;
+  hasPix: boolean;
+}) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +90,13 @@ export function OwnerItem({ item }: { item: Item }) {
         ) : null}
         <OffersList offers={item.offers} />
         {item.offerId ? <PriceHistory offerId={item.offerId} /> : null}
+        <OwnerPool
+          wishlistId={item.wishlistId}
+          itemId={item.id}
+          pool={pool}
+          hasPix={hasPix}
+          suggestedCents={item.currency === 'BRL' ? item.priceCents : null}
+        />
         {error ? (
           <p role="alert" className="text-sm text-danger">
             {error}

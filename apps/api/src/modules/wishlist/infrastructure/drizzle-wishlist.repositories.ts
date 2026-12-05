@@ -1,16 +1,18 @@
-import { and, count, eq, inArray, max, sql, sum } from 'drizzle-orm';
+import { and, count, desc, eq, inArray, isNull, max, ne, sql, sum } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
 import { users } from '../../identity/infrastructure/identity.schema.js';
 import { decideReservation, type ReservationDecision } from '../domain/reservation-policy.js';
 import { WishlistItem } from '../domain/wishlist-item.js';
 import { Wishlist } from '../domain/wishlist.js';
 import type {
+  OpenReport,
+  ReportRepository,
   ReservationRepository,
   UserDirectory,
   WishlistItemRepository,
   WishlistRepository,
 } from '../application/ports/repositories.js';
-import { reservations, wishlistItems, wishlists } from './wishlist.schema.js';
+import { reservations, wishlistItems, wishlistReports, wishlists } from './wishlist.schema.js';
 
 export class DrizzleWishlistRepository implements WishlistRepository {
   constructor(private readonly db: Database) {}
@@ -40,6 +42,25 @@ export class DrizzleWishlistRepository implements WishlistRepository {
     return rows.map((r) => ({ wishlist: Wishlist.restore(r.w), itemCount: Number(r.itemCount) }));
   }
 
+  async listSharedWithFriends(
+    ownerId: string,
+  ): Promise<{ wishlist: Wishlist; itemCount: number }[]> {
+    const rows = await this.db
+      .select({ w: wishlists, itemCount: count(wishlistItems.id) })
+      .from(wishlists)
+      .leftJoin(wishlistItems, eq(wishlistItems.wishlistId, wishlists.id))
+      .where(
+        and(
+          eq(wishlists.ownerId, ownerId),
+          ne(wishlists.visibility, 'private'),
+          isNull(wishlists.suspendedAt),
+        ),
+      )
+      .groupBy(wishlists.id)
+      .orderBy(desc(wishlists.updatedAt));
+    return rows.map((r) => ({ wishlist: Wishlist.restore(r.w), itemCount: Number(r.itemCount) }));
+  }
+
   async countItems(wishlistId: string): Promise<number> {
     const [row] = await this.db
       .select({ n: count() })
@@ -62,6 +83,8 @@ export class DrizzleWishlistRepository implements WishlistRepository {
           shareToken: s.shareToken,
           allowIndexing: s.allowIndexing,
           revealReservationsToOwner: s.revealReservationsToOwner,
+          suspendedAt: s.suspendedAt,
+          suspensionReason: s.suspensionReason,
           updatedAt: s.updatedAt,
         },
       });
@@ -216,5 +239,39 @@ export class DrizzleUserDirectory implements UserDirectory {
       .where(eq(users.id, userId))
       .limit(1);
     return row?.name ?? null;
+  }
+}
+
+export class DrizzleReportRepository implements ReportRepository {
+  constructor(private readonly db: Database) {}
+
+  async add(report: Parameters<ReportRepository['add']>[0]): Promise<void> {
+    await this.db.insert(wishlistReports).values(report);
+  }
+
+  async listOpen(limit: number): Promise<OpenReport[]> {
+    const rows = await this.db
+      .select({
+        id: wishlistReports.id,
+        wishlistId: wishlistReports.wishlistId,
+        wishlistTitle: wishlists.title,
+        reason: wishlistReports.reason,
+        details: wishlistReports.details,
+        createdAt: wishlistReports.createdAt,
+        suspendedAt: wishlists.suspendedAt,
+      })
+      .from(wishlistReports)
+      .innerJoin(wishlists, eq(wishlists.id, wishlistReports.wishlistId))
+      .where(isNull(wishlistReports.resolvedAt))
+      .orderBy(desc(wishlistReports.createdAt))
+      .limit(limit);
+    return rows.map(({ suspendedAt, ...r }) => ({ ...r, wishlistSuspended: suspendedAt !== null }));
+  }
+
+  async resolveForWishlist(wishlistId: string, now: Date): Promise<void> {
+    await this.db
+      .update(wishlistReports)
+      .set({ resolvedAt: now })
+      .where(and(eq(wishlistReports.wishlistId, wishlistId), isNull(wishlistReports.resolvedAt)));
   }
 }

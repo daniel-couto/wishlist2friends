@@ -23,6 +23,37 @@ export interface PersonalData {
     quantity: number;
     createdAt: Date;
   }[];
+  friends: { name: string; since: Date }[];
+  paymentDetails: {
+    keyType: string;
+    key: string;
+    beneficiaryName: string;
+    city: string;
+    updatedAt: Date;
+  } | null;
+  paymentDetailChanges: { changedAt: Date; action: string; keyType: string; maskedKey: string }[];
+  /** Pools on the user's items, with every declaration received (names as the owner sees them). */
+  poolsOwned: {
+    itemTitle: string;
+    targetCents: number;
+    status: string;
+    contributions: {
+      amountCents: number;
+      message: string | null;
+      status: string;
+      declaredAt: Date;
+    }[];
+  }[];
+  /** Declarations the user made on friends' pools. */
+  contributionsMade: {
+    itemTitle: string;
+    amountCents: number;
+    message: string | null;
+    anonymous: boolean;
+    status: string;
+    declaredAt: Date;
+  }[];
+  reportsMade: { wishlistTitle: string; reason: string; createdAt: Date }[];
 }
 
 export interface PersonalDataSource {

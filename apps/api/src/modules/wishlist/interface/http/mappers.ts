@@ -1,5 +1,6 @@
 import type {
   MatchMethod,
+  SharedWishlist,
   OfferSummary as OfferSummaryDto,
   SharedItem,
   Wishlist as WishlistDto,
@@ -7,6 +8,7 @@ import type {
 } from '@w2f/contracts';
 import type { ImageUrlSigner } from '../../../../shared/net/image-signer.js';
 import type { OfferSummary } from '../../application/ports/repositories.js';
+import type { SharedView } from '../../application/wishlist-queries.js';
 import type { WishlistItem } from '../../domain/wishlist-item.js';
 import type { Wishlist } from '../../domain/wishlist.js';
 
@@ -21,6 +23,7 @@ export function toWishlistDto(w: Wishlist, itemCount: number): WishlistDto {
     allowIndexing: s.allowIndexing,
     revealReservationsToOwner: s.revealReservationsToOwner,
     itemCount,
+    suspended: s.suspendedAt !== null,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),
   };
@@ -74,4 +77,18 @@ export function toSharedItemDto(
 
 export function toOfferDto(o: OfferSummary): OfferSummaryDto {
   return { ...o, lastCheckedAt: o.lastCheckedAt?.toISOString() ?? null };
+}
+
+export function toSharedWishlistDto(view: SharedView, signer: ImageUrlSigner): SharedWishlist {
+  const s = view.wishlist.snapshot();
+  return {
+    title: s.title,
+    description: s.description,
+    ownerName: view.ownerName,
+    allowIndexing: s.allowIndexing,
+    viewerIsOwner: view.viewerIsOwner,
+    items: view.items.map((x) =>
+      toSharedItemDto(x.item, signer, x.reservedQuantity, x.myReservedQuantity, x.offers),
+    ),
+  };
 }

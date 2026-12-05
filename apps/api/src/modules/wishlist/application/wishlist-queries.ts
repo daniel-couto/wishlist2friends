@@ -1,10 +1,12 @@
 import { err, ok, type Result } from '@w2f/domain';
 import { reservedQuantityVisibleToOwner } from '../domain/reservation-policy.js';
 import type { WishlistItem } from '../domain/wishlist-item.js';
-import type { Wishlist } from '../domain/wishlist.js';
+import type { ListAccess, Wishlist } from '../domain/wishlist.js';
+import type { ListAccessResolver } from './list-access.js';
 import { notFound, type WishlistError } from './errors.js';
 import type {
   CatalogReader,
+  FriendshipChecker,
   OfferSummary,
   ReservationRepository,
   UserDirectory,
@@ -40,6 +42,8 @@ export class WishlistQueries {
     private readonly reservations: ReservationRepository,
     private readonly users: UserDirectory,
     private readonly catalog: CatalogReader,
+    private readonly access: ListAccessResolver,
+    private readonly friends: FriendshipChecker,
   ) {}
 
   private offersOf(items: WishlistItem[]): Promise<Map<string, OfferSummary[]>> {
@@ -86,15 +90,15 @@ export class WishlistQueries {
   }
 
   /**
-   * Friend view through the share link. Anonymous viewers see totals (to avoid duplicate gifts);
+   * Friend view (share link or friendship). Anonymous viewers see totals (to avoid duplicate gifts);
    * signed-in viewers also see their own reservation. The owner opening their own link sees zeros.
    */
-  async getShared(
-    shareToken: string,
+  async getView(
+    access: ListAccess,
     viewerId: string | null,
   ): Promise<Result<SharedView, WishlistError>> {
-    const wishlist = await this.lists.findByShareToken(shareToken);
-    if (!wishlist?.isViewableByLink(shareToken)) return err(notFound);
+    const wishlist = await this.access.resolve(access);
+    if (!wishlist) return err(notFound);
     const viewerIsOwner = viewerId !== null && wishlist.isOwnedBy(viewerId);
     const items = await this.items.listByWishlist(wishlist.id);
     const ids = items.map((i) => i.id);
@@ -116,6 +120,20 @@ export class WishlistQueries {
         myReservedQuantity: mine.get(item.id) ?? 0,
         offers: WishlistQueries.offersFor(item, offers),
       })),
+    });
+  }
+
+  /** A friend's lists the viewer may open; "not found" when they are not friends. */
+  async listFriendLists(
+    viewerId: string,
+    friendId: string,
+  ): Promise<
+    Result<{ ownerName: string; lists: { wishlist: Wishlist; itemCount: number }[] }, WishlistError>
+  > {
+    if (!(await this.friends.areFriends(viewerId, friendId))) return err(notFound);
+    return ok({
+      ownerName: (await this.users.displayName(friendId)) ?? '',
+      lists: await this.lists.listSharedWithFriends(friendId),
     });
   }
 }

@@ -1,0 +1,89 @@
+import { z } from 'zod';
+
+export const FriendInviteSchema = z
+  .object({
+    token: z.string().describe('Goes in the invite link; shown only once'),
+    expiresAt: z.iso.datetime(),
+  })
+  .meta({ id: 'FriendInvite' });
+
+export const InviteRefusalSchema = z
+  .enum(['invite_expired', 'invite_used', 'own_invite'])
+  .meta({ id: 'InviteRefusal' });
+
+export const InvitePreviewSchema = z
+  .object({
+    inviterName: z.string(),
+    expiresAt: z.iso.datetime(),
+    refusal: InviteRefusalSchema.nullable().describe('Why the viewer cannot accept, if so'),
+    alreadyFriends: z.boolean(),
+  })
+  .meta({ id: 'InvitePreview' });
+
+export const AcceptInviteResponseSchema = z
+  .object({ friendId: z.uuid() })
+  .meta({ id: 'AcceptInviteResponse' });
+
+export const FriendSchema = z
+  .object({ userId: z.uuid(), name: z.string(), since: z.iso.datetime() })
+  .meta({ id: 'Friend' });
+
+export const FriendListSchema = z
+  .object({ items: z.array(FriendSchema) })
+  .meta({ id: 'FriendList' });
+
+export const FriendWishlistSummarySchema = z
+  .object({
+    id: z.uuid(),
+    title: z.string(),
+    description: z.string().nullable(),
+    itemCount: z.number().int(),
+    updatedAt: z.iso.datetime(),
+  })
+  .meta({ id: 'FriendWishlistSummary' });
+
+export const FriendWishlistsSchema = z
+  .object({ ownerName: z.string(), items: z.array(FriendWishlistSummarySchema) })
+  .describe('Lists a friend shares with friends (visibility "friends" or "link")')
+  .meta({ id: 'FriendWishlists' });
+
+export const ReportReasonSchema = z
+  .enum(['fraud', 'offensive', 'spam', 'other'])
+  .meta({ id: 'ReportReason' });
+
+export const ReportRequestSchema = z
+  .object({
+    reason: ReportReasonSchema,
+    details: z.string().trim().max(1000).nullish(),
+  })
+  .meta({ id: 'ReportRequest' });
+
+export const AdminReportSchema = z
+  .object({
+    id: z.uuid(),
+    wishlistId: z.uuid(),
+    wishlistTitle: z.string(),
+    reason: ReportReasonSchema,
+    details: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+    wishlistSuspended: z.boolean(),
+  })
+  .meta({ id: 'AdminReport' });
+
+export const AdminReportListSchema = z
+  .object({ items: z.array(AdminReportSchema) })
+  .meta({ id: 'AdminReportList' });
+
+export const SuspendRequestSchema = z
+  .object({ reason: z.string().trim().min(1).max(500) })
+  .meta({ id: 'SuspendRequest' });
+
+export type FriendInvite = z.infer<typeof FriendInviteSchema>;
+export type InvitePreview = z.infer<typeof InvitePreviewSchema>;
+export type InviteRefusal = z.infer<typeof InviteRefusalSchema>;
+export type Friend = z.infer<typeof FriendSchema>;
+export type FriendList = z.infer<typeof FriendListSchema>;
+export type FriendWishlists = z.infer<typeof FriendWishlistsSchema>;
+export type ReportRequest = z.infer<typeof ReportRequestSchema>;
+export type AdminReportList = z.infer<typeof AdminReportListSchema>;
+export type SuspendRequest = z.infer<typeof SuspendRequestSchema>;

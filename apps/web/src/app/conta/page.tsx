@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { AccountActions } from '@/components/account-actions';
 import { Card } from '@/components/ui/card';
@@ -17,6 +18,11 @@ async function Account() {
         <dt className="pt-2 text-sm text-muted">{t.auth.email}</dt>
         <dd className="font-medium">{user.email}</dd>
       </dl>
+      <p className="mb-6">
+        <Link href="/conta/pix" className="font-semibold underline">
+          {t.pix.accountLink}
+        </Link>
+      </p>
       <AccountActions />
     </Card>
   );

@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const VisibilitySchema = z
   .enum(['private', 'friends', 'link'])
   .describe(
-    'private: only the owner; friends: accepted friends (Phase 3); link: anyone with the share link',
+    'private: only the owner; friends: accepted friends; link: friends and anyone with the share link',
   )
   .meta({ id: 'Visibility' });
 
@@ -33,6 +33,9 @@ export const WishlistSchema = z
       .boolean()
       .describe('Owner sees how many units were reserved (never by whom)'),
     itemCount: z.number().int(),
+    suspended: z
+      .boolean()
+      .describe('Hidden from friends and the share link by moderation after a report'),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   })

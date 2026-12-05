@@ -38,6 +38,8 @@ export const wishlists = pgTable(
     shareToken: text('share_token').unique('wishlists_share_token_unique'),
     allowIndexing: boolean('allow_indexing').notNull().default(false),
     revealReservationsToOwner: boolean('reveal_reservations_to_owner').notNull().default(false),
+    suspendedAt: timestamp('suspended_at', { withTimezone: true }),
+    suspensionReason: text('suspension_reason'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
@@ -106,5 +108,28 @@ export const reservations = pgTable(
     primaryKey({ columns: [t.itemId, t.userId] }),
     index('reservations_user_idx').on(t.userId),
     check('reservations_quantity_check', sql`${t.quantity} between 1 and 99`),
+  ],
+);
+
+export const reportReasonEnum = pgEnum('report_reason', ['fraud', 'offensive', 'spam', 'other']);
+
+/** Reports of abusive lists or pools; the reporter is kept only to limit abuse of reporting. */
+export const wishlistReports = pgTable(
+  'wishlist_reports',
+  {
+    id: uuid('id').primaryKey(),
+    wishlistId: uuid('wishlist_id')
+      .notNull()
+      .references(() => wishlists.id, { onDelete: 'cascade' }),
+    reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    reason: reportReasonEnum('reason').notNull(),
+    details: text('details'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    resolvedAt: timestamp('resolved_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('wishlist_reports_open_idx')
+      .on(t.createdAt)
+      .where(sql`${t.resolvedAt} is null`),
   ],
 );

@@ -15,6 +15,7 @@
     "@w2f/contracts": "workspace:*",
     "@w2f/domain": "workspace:*",
     "next": "16.5.0",
+    "qrcode-generator": "2.0.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",

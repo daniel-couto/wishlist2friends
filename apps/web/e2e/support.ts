@@ -29,7 +29,19 @@ async function markVerified(email: string): Promise<void> {
   }
 }
 
+let clientCounter = 0;
+const clientIps = new WeakMap<Page, string>();
+
+/** Gives the page its own simulated client IP (see CLIENT_IP_HEADER in playwright.config.ts). */
+async function asDistinctClient(page: Page): Promise<void> {
+  if (clientIps.has(page)) return;
+  const ip = `198.51.100.${(clientCounter++ % 250) + 1}`;
+  clientIps.set(page, ip);
+  await page.setExtraHTTPHeaders({ 'x-e2e-client-ip': ip });
+}
+
 export async function signUp(page: Page, user: TestUser): Promise<void> {
+  await asDistinctClient(page);
   await page.goto('/criar-conta');
   await page.getByLabel('Seu nome').fill(user.name);
   await page.getByLabel('E-mail').fill(user.email);
@@ -40,6 +52,7 @@ export async function signUp(page: Page, user: TestUser): Promise<void> {
 }
 
 export async function signIn(page: Page, user: TestUser, next?: string): Promise<void> {
+  await asDistinctClient(page);
   await page.goto(next ? `/entrar?next=${encodeURIComponent(next)}` : '/entrar');
   await page.getByLabel('E-mail').fill(user.email);
   await page.getByLabel('Senha').fill(user.password);

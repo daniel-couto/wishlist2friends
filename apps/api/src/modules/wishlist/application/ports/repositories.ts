@@ -6,6 +6,8 @@ export interface WishlistRepository {
   findById(id: string): Promise<Wishlist | null>;
   findByShareToken(token: string): Promise<Wishlist | null>;
   listByOwner(ownerId: string): Promise<{ wishlist: Wishlist; itemCount: number }[]>;
+  /** The owner's lists a friend may open (visibility friends or link, not suspended). */
+  listSharedWithFriends(ownerId: string): Promise<{ wishlist: Wishlist; itemCount: number }[]>;
   countItems(wishlistId: string): Promise<number>;
   save(wishlist: Wishlist): Promise<void>;
   delete(id: string): Promise<void>;
@@ -103,3 +105,35 @@ export const CATALOG_LINKER = Symbol('CatalogLinker');
 export const CATALOG_READER = Symbol('CatalogReader');
 export const PRICE_ALERT_CANDIDATES = Symbol('PriceAlertCandidates');
 export const USER_CONTACT = Symbol('UserContact');
+
+/** Friendship lookups (implemented by the social module). */
+export interface FriendshipChecker {
+  areFriends(a: string, b: string): Promise<boolean>;
+}
+export const FRIENDSHIP_CHECKER = Symbol('FriendshipChecker');
+
+export type ReportReason = 'fraud' | 'offensive' | 'spam' | 'other';
+
+export interface OpenReport {
+  id: string;
+  wishlistId: string;
+  wishlistTitle: string;
+  reason: ReportReason;
+  details: string | null;
+  createdAt: Date;
+  wishlistSuspended: boolean;
+}
+
+export interface ReportRepository {
+  add(report: {
+    id: string;
+    wishlistId: string;
+    reporterId: string;
+    reason: ReportReason;
+    details: string | null;
+    createdAt: Date;
+  }): Promise<void>;
+  listOpen(limit: number): Promise<OpenReport[]>;
+  resolveForWishlist(wishlistId: string, now: Date): Promise<void>;
+}
+export const REPORT_REPOSITORY = Symbol('ReportRepository');
