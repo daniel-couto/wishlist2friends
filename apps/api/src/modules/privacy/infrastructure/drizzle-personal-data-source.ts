@@ -1,9 +1,17 @@
-import { eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
 import { accounts, sessions, users } from '../../identity/infrastructure/identity.schema.js';
 import {
+  paymentDetailChanges,
+  paymentDetails,
+  poolContributions,
+  pools,
+} from '../../pool/infrastructure/pool.schema.js';
+import { friendships } from '../../social/infrastructure/social.schema.js';
+import {
   reservations,
   wishlistItems,
+  wishlistReports,
   wishlists,
 } from '../../wishlist/infrastructure/wishlist.schema.js';
 import type {
@@ -56,6 +64,85 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       .innerJoin(wishlists, eq(wishlists.id, wishlistItems.wishlistId))
       .where(eq(reservations.userId, userId));
 
+    const friendRows = await this.db
+      .select({ name: users.name, since: friendships.createdAt })
+      .from(friendships)
+      .innerJoin(
+        users,
+        or(
+          and(eq(friendships.userA, userId), eq(users.id, friendships.userB)),
+          and(eq(friendships.userB, userId), eq(users.id, friendships.userA)),
+        ),
+      );
+    const [details] = await this.db
+      .select({
+        keyType: paymentDetails.keyType,
+        key: paymentDetails.key,
+        beneficiaryName: paymentDetails.beneficiaryName,
+        city: paymentDetails.city,
+        updatedAt: paymentDetails.updatedAt,
+      })
+      .from(paymentDetails)
+      .where(eq(paymentDetails.userId, userId));
+    const changes = await this.db
+      .select({
+        changedAt: paymentDetailChanges.changedAt,
+        action: paymentDetailChanges.action,
+        keyType: paymentDetailChanges.keyType,
+        maskedKey: paymentDetailChanges.maskedKey,
+      })
+      .from(paymentDetailChanges)
+      .where(eq(paymentDetailChanges.userId, userId));
+    const owned = await this.db
+      .select({
+        id: pools.id,
+        itemTitle: wishlistItems.title,
+        targetCents: pools.targetCents,
+        status: pools.status,
+      })
+      .from(pools)
+      .innerJoin(wishlistItems, eq(wishlistItems.id, pools.itemId))
+      .where(eq(pools.ownerId, userId));
+    const received = owned.length
+      ? await this.db
+          .select({
+            poolId: poolContributions.poolId,
+            amountCents: poolContributions.amountCents,
+            message: poolContributions.message,
+            status: poolContributions.status,
+            declaredAt: poolContributions.declaredAt,
+          })
+          .from(poolContributions)
+          .where(
+            inArray(
+              poolContributions.poolId,
+              owned.map((p) => p.id),
+            ),
+          )
+      : [];
+    const contributed = await this.db
+      .select({
+        itemTitle: wishlistItems.title,
+        amountCents: poolContributions.amountCents,
+        message: poolContributions.message,
+        anonymous: poolContributions.anonymous,
+        status: poolContributions.status,
+        declaredAt: poolContributions.declaredAt,
+      })
+      .from(poolContributions)
+      .innerJoin(pools, eq(pools.id, poolContributions.poolId))
+      .innerJoin(wishlistItems, eq(wishlistItems.id, pools.itemId))
+      .where(eq(poolContributions.contributorId, userId));
+    const reports = await this.db
+      .select({
+        wishlistTitle: wishlists.title,
+        reason: wishlistReports.reason,
+        createdAt: wishlistReports.createdAt,
+      })
+      .from(wishlistReports)
+      .innerJoin(wishlists, eq(wishlists.id, wishlistReports.wishlistId))
+      .where(eq(wishlistReports.reporterId, userId));
+
     return {
       profile: {
         id: user.id,
@@ -77,6 +164,15 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
           .map(({ wishlistId: _w, ...rest }) => rest),
       })),
       reservationsMade: made,
+      friends: friendRows,
+      paymentDetails: details ?? null,
+      paymentDetailChanges: changes,
+      poolsOwned: owned.map(({ id, ...p }) => ({
+        ...p,
+        contributions: received.filter((c) => c.poolId === id).map(({ poolId: _p, ...c }) => c),
+      })),
+      contributionsMade: contributed,
+      reportsMade: reports,
     };
   }
 }

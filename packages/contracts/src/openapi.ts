@@ -1,6 +1,7 @@
 import { createDocument } from 'zod-openapi';
 import { HealthSchema, ProblemSchema } from './common.js';
 import { MeSchema } from './me.js';
+import { poolPaths, socialPaths } from './openapi-phase3.js';
 import { RegisterStoreRequestSchema, StoreListSchema, StoreSchema } from './stores.js';
 import {
   AddItemRequestSchema,
@@ -306,6 +307,8 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
           responses: { '204': noContent('Cancelled'), ...authErrors, '404': problem('Not found') },
         },
       },
+      ...socialPaths(),
+      ...poolPaths(),
       '/v1/me': {
         get: {
           operationId: 'getMe',

@@ -16,6 +16,8 @@ export interface CurrentUser {
   readonly email: string;
   readonly name: string;
   readonly emailVerified: boolean;
+  /** When the current sign-in happened; sensitive changes need a recent one (re-authentication). */
+  readonly sessionCreatedAt: Date;
 }
 
 type RequestWithUser = FastifyRequest & { currentUser?: CurrentUser };
@@ -27,7 +29,7 @@ export async function resolveCurrentUser(
   const session = await auth.api.getSession({ headers: fromNodeHeaders(request.headers) });
   if (!session) return null;
   const { id, email, name, emailVerified } = session.user;
-  return { id, email, name, emailVerified };
+  return { id, email, name, emailVerified, sessionCreatedAt: new Date(session.session.createdAt) };
 }
 
 /** Requires a valid session (cookie, or bearer token for future mobile clients). */

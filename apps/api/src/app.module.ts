@@ -4,6 +4,8 @@ import { LoggerModule } from 'nestjs-pino';
 import type { Env } from './config/env.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
+import { PoolModule } from './modules/pool/pool.module.js';
+import { SocialModule } from './modules/social/social.module.js';
 import { PrivacyModule } from './modules/privacy/privacy.module.js';
 import { WishlistModule } from './modules/wishlist/wishlist.module.js';
 import { ImagesController } from './shared/net/images.controller.js';
@@ -24,7 +26,9 @@ export class AppModule {
         NetModule,
         IdentityModule,
         CatalogModule,
+        SocialModule,
         WishlistModule,
+        PoolModule,
         PrivacyModule,
       ],
       controllers: [HealthController, ImagesController],
