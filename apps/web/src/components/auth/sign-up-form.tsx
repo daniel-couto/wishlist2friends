@@ -1,0 +1,85 @@
+'use client';
+
+import Link from 'next/link';
+import { useState, type FormEvent } from 'react';
+import { Alert } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { TextField } from '@/components/ui/field';
+import { clientFetch, errorMessage } from '@/lib/client-api';
+import { formText } from '@/lib/form';
+import { t } from '@/i18n';
+import { GoogleButton } from './google-button';
+
+export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
+  const [error, setError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const email = formText(form, 'email');
+    setPending(true);
+    setError(null);
+    try {
+      await clientFetch('/api/auth/sign-up/email', {
+        method: 'POST',
+        body: {
+          name: form.get('name'),
+          email,
+          password: form.get('password'),
+          callbackURL: '/listas',
+        },
+      });
+      setSentTo(email);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  if (sentTo) {
+    return (
+      <Alert tone="success">
+        <strong className="block">{t.auth.checkEmailTitle}</strong>
+        {t.auth.checkEmailBody(sentTo)}
+      </Alert>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      {error ? <Alert>{error}</Alert> : null}
+      <form onSubmit={onSubmit} className="space-y-4">
+        <TextField label={t.auth.name} name="name" autoComplete="name" required maxLength={100} />
+        <TextField label={t.auth.email} name="email" type="email" autoComplete="email" required />
+        <TextField
+          label={t.auth.password}
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          required
+          minLength={10}
+          maxLength={128}
+          hint={t.auth.passwordHint}
+        />
+        <Button type="submit" className="w-full" disabled={pending}>
+          {t.auth.signUpSubmit}
+        </Button>
+      </form>
+      {googleEnabled ? (
+        <>
+          <p className="text-center text-sm text-muted">{t.auth.or}</p>
+          <GoogleButton next="/listas" onError={setError} />
+        </>
+      ) : null}
+      <p className="text-sm">
+        {t.auth.haveAccount}{' '}
+        <Link href="/entrar" className="font-semibold underline">
+          {t.auth.signInTitle}
+        </Link>
+      </p>
+    </div>
+  );
+}

@@ -209,3 +209,7 @@ export type SharedWishlist = z.infer<typeof SharedWishlistSchema>;
 export type ReserveRequest = z.infer<typeof ReserveRequestSchema>;
 export type ExtractRequest = z.infer<typeof ExtractRequestSchema>;
 export type ProductPreview = z.infer<typeof ProductPreviewSchema>;
+export type Visibility = z.infer<typeof VisibilitySchema>;
+export type Priority = z.infer<typeof PrioritySchema>;
+export type Availability = z.infer<typeof AvailabilitySchema>;
+export type ExtractionSource = z.infer<typeof ExtractionSourceSchema>;
