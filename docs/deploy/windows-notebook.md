@@ -107,22 +107,46 @@ The `migrate` service applies database migrations before `api` and `worker` star
 
 - **UptimeRobot** (free): new HTTP(s) monitor on `https://<your-domain>/health`, every 5 minutes, alert to your e-mail. That one request passes through the tunnel, the web service, the api and Postgres, and it answers 503 when the database is down.
 - **Healthchecks.io** (free): create a check with period 5 minutes and grace 10 minutes; paste its ping URL in `HEALTHCHECK_PING_URL` and restart the stack. It alerts when the worker, its job queue or Postgres stops.
+- **Healthchecks.io, second check for backups** (optional, same free account): period 1 day, grace 2 hours. Its ping URL goes in the backup cron line below (`W2F_BACKUP_PING_URL`), so you hear about a night without a backup.
 
 Both run outside your house, so a power or internet failure still sends the e-mail.
 
 ## 6. Backups to Cloudflare R2
 
+Dumps are encrypted on the notebook before upload (rclone `crypt`), so Cloudflare only stores
+ciphertext.
+
 1. Cloudflare > R2 > create bucket `w2f-backups`; create an R2 API token with read/write on it.
-2. Inside Ubuntu: `sudo apt install rclone`, then `rclone config` → new remote `r2`, type S3, provider Cloudflare, with the token's key, secret and endpoint.
-3. Test: `infra/deploy/backup.sh`.
-4. Schedule: `crontab -e` and add `15 3 * * * $HOME/wishlist2friends/infra/deploy/backup.sh >> $HOME/w2f-backup.log 2>&1`.
+2. Inside Ubuntu: `sudo apt install rclone`, then `rclone config`:
+   - new remote `r2`, type S3, provider Cloudflare, with the token's key, secret and endpoint;
+   - new remote `r2-crypt`, type `crypt`, remote `r2:w2f-backups`, filename encryption `standard`,
+     and let rclone generate both passwords.
+3. **Save both crypt passwords in your password manager now.** Without them no backup can be
+   restored. They are stored in `~/.config/rclone/rclone.conf`, which a broken notebook takes with it.
+4. Test: `infra/deploy/backup.sh`, then `rclone ls r2-crypt:` (readable names) and
+   `rclone ls r2:w2f-backups` (scrambled names).
+5. Schedule: `crontab -e` and add these two lines:
+
+   ```cron
+   15 3 * * * W2F_BACKUP_PING_URL=<backup check ping URL> $HOME/wishlist2friends/infra/deploy/backup.sh >> $HOME/w2f-backup.log 2>&1
+   30 4 * * 1 cd $HOME/wishlist2friends && docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --force-recreate --no-deps api worker web >> $HOME/w2f-recreate.log 2>&1
+   ```
+
+   The second line recreates the app containers every Monday at 04:30 (a few seconds offline).
+   That drops their request logs, which hold IP addresses, so they never outlive the 30 days the
+   privacy policy promises.
 
 Backups older than 30 days are deleted, so an account erased on request is gone from backups within 30 days.
 
 Restore (test it once):
 
 ```bash
-rclone copy r2:w2f-backups/<file>.dump /tmp/
+rclone copy r2-crypt:<file>.dump /tmp/
 docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env exec -T postgres \
   pg_restore -U w2f -d w2f --clean --if-exists < /tmp/<file>.dump
 ```
+
+## 7. Reading logs and spotting trouble
+
+See [docs/operations/observability.md](../operations/observability.md): what is logged, the
+commands to filter it, and what each alert means.
