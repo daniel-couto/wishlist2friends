@@ -30,6 +30,8 @@ export function AddItem({ wishlistId }: { wishlistId: string }) {
   const router = useRouter();
   const [draft, setDraft] = useState<ItemDraft | null>(null);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [match, setMatch] = useState<ProductPreview['catalogMatch']>(null);
+  const [confirmed, setConfirmed] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [url, setUrl] = useState('');
   const [fetching, setFetching] = useState(false);
@@ -47,12 +49,15 @@ export function AddItem({ wishlistId }: { wishlistId: string }) {
       });
       setDraft(draftFromPreview(preview));
       setPreviewImage(preview.imageProxyUrl);
+      setMatch(preview.catalogMatch);
+      setConfirmed(null);
       setFormKey((k) => k + 1);
     } catch (err) {
       setError(errorMessage(err));
       // Extraction is best-effort: fall back to a manual form that keeps the link.
       setDraft({ ...emptyDraft, url: /^https?:\/\//i.test(url) ? url : null });
       setPreviewImage(null);
+      setMatch(null);
       setFormKey((k) => k + 1);
     } finally {
       setFetching(false);
@@ -62,6 +67,8 @@ export function AddItem({ wishlistId }: { wishlistId: string }) {
   function reset() {
     setDraft(null);
     setPreviewImage(null);
+    setMatch(null);
+    setConfirmed(null);
     setUrl('');
     setError(null);
   }
@@ -104,6 +111,46 @@ export function AddItem({ wishlistId }: { wishlistId: string }) {
           {draft.title ? <p className="text-sm text-muted">{t.item.previewHelp}</p> : null}
           {previewImage ? (
             <img src={previewImage} alt="" className="h-32 w-32 rounded-lg object-contain" />
+          ) : null}
+          {match?.needsConfirmation ? (
+            <fieldset className="space-y-2 rounded-lg border border-border p-3">
+              <legend className="px-1 text-sm font-semibold">{t.catalog.suggestionTitle}</legend>
+              <div className="flex items-center gap-3">
+                {match.imageProxyUrl ? (
+                  <img
+                    src={match.imageProxyUrl}
+                    alt=""
+                    className="size-14 rounded object-contain"
+                  />
+                ) : null}
+                <p className="text-sm">{match.title}</p>
+              </div>
+              <p className="text-sm">{t.catalog.suggestionQuestion}</p>
+              <div className="flex flex-wrap gap-4">
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="same-product"
+                    className="size-5 accent-accent"
+                    checked={confirmed === true}
+                    onChange={() => setConfirmed(true)}
+                  />
+                  {t.catalog.yes}
+                </label>
+                <label className="flex min-h-11 items-center gap-2 text-sm">
+                  <input
+                    type="radio"
+                    name="same-product"
+                    className="size-5 accent-accent"
+                    checked={confirmed === false}
+                    onChange={() => setConfirmed(false)}
+                  />
+                  {t.catalog.no}
+                </label>
+              </div>
+            </fieldset>
+          ) : match ? (
+            <p className="text-sm text-muted">{t.catalog.known}</p>
           ) : null}
           <ItemForm
             key={formKey}

@@ -24,6 +24,7 @@ export interface ItemDraft {
   note: string | null;
   /** Where the price came from when it was not typed by the user. */
   priceSource: ExtractionSource | null;
+  priceAlertBelowCents: number | null;
 }
 
 export const emptyDraft: ItemDraft = {
@@ -40,6 +41,7 @@ export const emptyDraft: ItemDraft = {
   desiredQuantity: 1,
   note: null,
   priceSource: null,
+  priceAlertBelowCents: null,
 };
 
 function centsToText(cents: number | null): string {
@@ -69,6 +71,7 @@ export function ItemForm({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [priceError, setPriceError] = useState<string | undefined>();
+  const [alertError, setAlertError] = useState<string | undefined>();
   const [pending, setPending] = useState(false);
 
   async function handle(event: FormEvent<HTMLFormElement>) {
@@ -77,10 +80,17 @@ export function ItemForm({
     const priceText = orNull(form.get('price'));
     const priceCents = priceText ? decimalTextToCents(priceText) : null;
     if (priceText && (priceCents == null || priceCents < 0)) {
-      setPriceError('Use números, por exemplo 1.299,90');
+      setPriceError(t.item.priceFormat);
       return;
     }
     setPriceError(undefined);
+    const alertText = orNull(form.get('priceAlert'));
+    const alertCents = alertText ? decimalTextToCents(alertText) : null;
+    if (alertText && (alertCents == null || alertCents <= 0)) {
+      setAlertError(t.item.priceFormat);
+      return;
+    }
+    setAlertError(undefined);
     const priceChanged = priceCents !== initial.priceCents;
     const request: AddItemRequest = {
       title: formText(form, 'title').trim(),
@@ -95,6 +105,7 @@ export function ItemForm({
       priority: formText(form, 'priority') as Priority,
       desiredQuantity: Number(form.get('desiredQuantity')),
       note: orNull(form.get('note')),
+      priceAlertBelowCents: alertCents,
       ...(priceCents == null
         ? {}
         : { priceSource: priceChanged || !initial.priceSource ? 'manual' : initial.priceSource }),
@@ -161,6 +172,14 @@ export function ItemForm({
         name="note"
         maxLength={500}
         defaultValue={initial.note ?? ''}
+      />
+      <TextField
+        label={t.item.priceAlert}
+        name="priceAlert"
+        inputMode="decimal"
+        hint={t.item.priceAlertHint}
+        error={alertError}
+        defaultValue={centsToText(initial.priceAlertBelowCents)}
       />
       <details className="rounded-lg border border-border p-3">
         <summary className="cursor-pointer text-sm font-medium">Mais detalhes</summary>
