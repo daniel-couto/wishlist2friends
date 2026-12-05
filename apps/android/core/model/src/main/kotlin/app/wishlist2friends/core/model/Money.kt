@@ -1,9 +1,9 @@
 package app.wishlist2friends.core.model
 
-import kotlinx.serialization.Serializable
 import java.text.NumberFormat
 import java.util.Currency
 import java.util.Locale
+import kotlinx.serialization.Serializable
 
 /** An amount in the currency's minor unit (centavos for BRL), as the API sends it. */
 @Serializable

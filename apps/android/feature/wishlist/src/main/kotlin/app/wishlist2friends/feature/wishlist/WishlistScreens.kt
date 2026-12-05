@@ -100,7 +100,13 @@ fun MyListsScreen(
         }
     }
     if (creating) {
-        CreateListDialog(onDismiss = { creating = false }, onCreate = { onCreate(it); creating = false })
+        CreateListDialog(
+            onDismiss = { creating = false },
+            onCreate = {
+                onCreate(it)
+                creating = false
+            },
+        )
     }
 }
 

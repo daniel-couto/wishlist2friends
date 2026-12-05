@@ -24,8 +24,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
-import app.wishlist2friends.core.model.AppError
 import app.wishlist2friends.core.designsystem.errorMessage
+import app.wishlist2friends.core.model.AppError
 import kotlinx.serialization.Serializable
 
 @Serializable

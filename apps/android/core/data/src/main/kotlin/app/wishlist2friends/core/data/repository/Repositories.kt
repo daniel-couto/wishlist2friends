@@ -1,7 +1,7 @@
 package app.wishlist2friends.core.data.repository
 
-import app.wishlist2friends.core.model.FriendInvite
 import app.wishlist2friends.core.model.Friend
+import app.wishlist2friends.core.model.FriendInvite
 import app.wishlist2friends.core.model.FriendWishlist
 import app.wishlist2friends.core.model.FriendWishlists
 import app.wishlist2friends.core.model.Me

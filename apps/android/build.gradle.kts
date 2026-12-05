@@ -51,9 +51,12 @@ tasks.register<JavaExec>("detekt") {
     classpath = detekt
     mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
     args(
-        "--input", listOf("app", "core", "feature").joinToString(",") { layout.projectDirectory.dir(it).asFile.path },
-        "--excludes", "**/build/**",
-        "--config", layout.projectDirectory.file("config/detekt.yml").asFile.path,
+        "--input",
+        listOf("app", "core", "feature").joinToString(",") { layout.projectDirectory.dir(it).asFile.path },
+        "--excludes",
+        "**/build/**",
+        "--config",
+        layout.projectDirectory.file("config/detekt.yml").asFile.path,
         "--build-upon-default-config",
     )
 }

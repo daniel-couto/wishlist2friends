@@ -4,9 +4,9 @@ import app.wishlist2friends.core.model.AppError
 import app.wishlist2friends.core.model.AppException
 import app.wishlist2friends.core.network.NetworkJson
 import app.wishlist2friends.core.network.generated.models.Problem
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import retrofit2.Response
-import java.io.IOException
 
 /** Runs one API call and turns HTTP and network failures into AppError, so screens never see Retrofit. */
 internal suspend fun <T> apiCall(call: suspend () -> Response<T>): Result<T> = try {

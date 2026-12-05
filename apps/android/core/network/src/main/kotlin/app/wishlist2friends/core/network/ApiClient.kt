@@ -6,6 +6,7 @@ import app.wishlist2friends.core.network.generated.apis.FriendsApi
 import app.wishlist2friends.core.network.generated.apis.MobileApi
 import app.wishlist2friends.core.network.generated.apis.PoolsApi
 import app.wishlist2friends.core.network.generated.apis.WishlistsApi
+import java.util.concurrent.TimeUnit
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -14,7 +15,6 @@ import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
-import java.util.concurrent.TimeUnit
 
 /** Lenient on purpose: a newer server may add fields the installed app does not know yet. */
 val NetworkJson = Json {

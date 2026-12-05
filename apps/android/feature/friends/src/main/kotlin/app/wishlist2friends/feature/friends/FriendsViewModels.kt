@@ -14,13 +14,13 @@ import app.wishlist2friends.core.model.FriendWishlists
 import app.wishlist2friends.core.model.Loadable
 import app.wishlist2friends.core.model.toAppError
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class FriendsViewModel @Inject constructor(private val repository: FriendsRepository) : ViewModel() {
@@ -44,7 +44,10 @@ class FriendsViewModel @Inject constructor(private val repository: FriendsReposi
     fun invite() {
         viewModelScope.launch {
             repository.createInvite()
-                .onSuccess { _inviteError.value = null; _inviteLinks.emit(it.link) }
+                .onSuccess {
+                    _inviteError.value = null
+                    _inviteLinks.emit(it.link)
+                }
                 .onFailure { _inviteError.value = it.toAppError() }
         }
     }
@@ -109,4 +112,3 @@ class FriendWishlistViewModel @Inject constructor(
         }
     }
 }
-

@@ -16,16 +16,16 @@ import app.wishlist2friends.core.model.Visibility
 import app.wishlist2friends.core.model.Wishlist
 import app.wishlist2friends.core.model.WishlistDetail
 import app.wishlist2friends.core.model.WishlistItem
-import app.wishlist2friends.core.network.generated.models.ContributionStatus as ApiContributionStatus
-import app.wishlist2friends.core.network.generated.models.PoolStatus as ApiPoolStatus
-import app.wishlist2friends.core.network.generated.models.Priority as ApiPriority
-import app.wishlist2friends.core.network.generated.models.Visibility as ApiVisibility
 import app.wishlist2friends.core.network.generated.models.Contribution as ApiContribution
+import app.wishlist2friends.core.network.generated.models.ContributionStatus as ApiContributionStatus
 import app.wishlist2friends.core.network.generated.models.Friend as ApiFriend
 import app.wishlist2friends.core.network.generated.models.FriendWishlists as ApiFriendWishlists
+import app.wishlist2friends.core.network.generated.models.PoolStatus as ApiPoolStatus
 import app.wishlist2friends.core.network.generated.models.PoolView as ApiPoolView
+import app.wishlist2friends.core.network.generated.models.Priority as ApiPriority
 import app.wishlist2friends.core.network.generated.models.ProductPreview as ApiProductPreview
 import app.wishlist2friends.core.network.generated.models.SharedWishlist as ApiSharedWishlist
+import app.wishlist2friends.core.network.generated.models.Visibility as ApiVisibility
 import app.wishlist2friends.core.network.generated.models.Wishlist as ApiWishlist
 import app.wishlist2friends.core.network.generated.models.WishlistDetail as ApiWishlistDetail
 

@@ -12,13 +12,13 @@ import app.wishlist2friends.core.model.Money
 import app.wishlist2friends.core.model.Pool
 import app.wishlist2friends.core.model.toAppError
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class DeclareForm(
     val amount: String = "",

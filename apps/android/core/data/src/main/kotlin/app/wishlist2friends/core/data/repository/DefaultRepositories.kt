@@ -1,5 +1,6 @@
 package app.wishlist2friends.core.data.repository
 
+import androidx.work.WorkManager
 import app.wishlist2friends.core.data.auth.EncryptedTokenStore
 import app.wishlist2friends.core.data.cache.SnapshotStore
 import app.wishlist2friends.core.data.work.AddItemWorker
@@ -20,7 +21,8 @@ import app.wishlist2friends.core.network.generated.models.ExtractRequest
 import app.wishlist2friends.core.network.generated.models.MobileRefreshRequest
 import app.wishlist2friends.core.network.generated.models.MobileSignInRequest
 import app.wishlist2friends.core.network.generated.models.ReserveRequest
-import androidx.work.WorkManager
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -28,8 +30,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.builtins.ListSerializer
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /** Cache keys. Each one is a screen's worth of data. */
 private object Keys {

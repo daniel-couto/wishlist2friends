@@ -121,4 +121,3 @@ class FakePoolRepository : FakeBase(), PoolRepository {
 
     override suspend fun withdraw(listId: String, poolId: String, contributionId: String) = outcome { }
 }
-

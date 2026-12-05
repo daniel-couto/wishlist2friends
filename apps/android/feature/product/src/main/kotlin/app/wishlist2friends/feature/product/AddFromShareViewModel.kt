@@ -11,12 +11,12 @@ import app.wishlist2friends.core.model.ProductPreview
 import app.wishlist2friends.core.model.Wishlist
 import app.wishlist2friends.core.model.toAppError
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class AddFromShareState(
     val url: String,

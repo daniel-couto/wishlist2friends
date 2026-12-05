@@ -12,11 +12,11 @@ import app.wishlist2friends.core.model.Wishlist
 import app.wishlist2friends.core.model.WishlistDetail
 import app.wishlist2friends.core.model.toAppError
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel
 class MyListsViewModel @Inject constructor(private val repository: WishlistRepository) : ViewModel() {
