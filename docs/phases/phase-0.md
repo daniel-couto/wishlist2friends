@@ -3,6 +3,7 @@
 Date: 2026-12-05
 
 ## Done
+
 - Monorepo pnpm 12 + Turborepo 2; Node 26 LTS; TypeScript 6.0 strict (`noUncheckedIndexedAccess`).
 - ESLint 10 type-aware + Prettier; dependency-cruiser architecture rules (verified to fail on a deliberate violation).
 - `packages/domain`: Result, Money (integer cents), Gtin (GS1 check digit, GTIN-14), Email — with property tests (fast-check).
@@ -14,6 +15,7 @@ Date: 2026-12-05
 - ADRs 0001–0015.
 
 ## Assumptions and uncertainties
+
 - [Provável] TypeScript 7 unsupported by typescript-eslint (from its peer range, not an announcement).
 - [Provável] Cloudflare named tunnels are free; a domain on Cloudflare DNS is needed.
 - [Provável] Money assumes 2 minor digits for every currency handled.
@@ -21,9 +23,11 @@ Date: 2026-12-05
 - CI has not run on GitHub yet (repository not created). Everything ran locally with the same commands.
 
 ## Open risks / next steps
+
 - Repository must be created by the maintainer; then push and confirm CI green on GitHub.
 - Off-site backup for the self-hosted database (before public launch).
 - Phase 1: confirm Better Auth against its docs (ADR-0010), web app (Next.js), wishlists, URL extraction with SSRF protection, reservations.
 
 ## Commands
+
 See README "Commands".
