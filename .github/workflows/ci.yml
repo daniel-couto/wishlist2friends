@@ -48,6 +48,48 @@ jobs:
       - run: pnpm build
       - run: pnpm test:integration
 
+  e2e:
+    name: End-to-end tests (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: w2f
+          POSTGRES_PASSWORD: w2f
+          POSTGRES_DB: w2f
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U w2f -d w2f" --health-interval 5s --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://w2f:w2f@localhost:5432/w2f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Migrate database
+        run: node apps/api/dist/shared/db/migrate.js
+        env:
+          # Only DATABASE_URL is used; the rest satisfies config validation (throwaway values).
+          ADMIN_TOKEN: ci-only-admin-token-ci-only-admin-token
+          BETTER_AUTH_SECRET: ci-only-auth-secret-ci-only-auth-secret
+          IMAGE_SIGNING_SECRET: ci-only-image-secret-ci-only-image-sec
+      - name: Install Chromium
+        run: pnpm --filter @w2f/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @w2f/web test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
   security:
     name: Dependency audit and secret scan
     runs-on: ubuntu-latest

@@ -1,0 +1,215 @@
+import { z } from 'zod';
+
+export const VisibilitySchema = z
+  .enum(['private', 'friends', 'link'])
+  .describe(
+    'private: only the owner; friends: accepted friends (Phase 3); link: anyone with the share link',
+  )
+  .meta({ id: 'Visibility' });
+
+export const PrioritySchema = z.enum(['low', 'medium', 'high']).meta({ id: 'Priority' });
+export const AvailabilitySchema = z
+  .enum(['in_stock', 'out_of_stock', 'preorder', 'unknown'])
+  .meta({ id: 'Availability' });
+export const ExtractionSourceSchema = z
+  .enum(['store_api', 'json_ld', 'open_graph', 'html_meta', 'manual'])
+  .meta({ id: 'ExtractionSource' });
+
+const httpUrl = z.url({ protocol: /^https?$/ }).max(2048);
+const currency = z
+  .string()
+  .regex(/^[A-Z]{3}$/)
+  .describe('ISO 4217');
+
+export const WishlistSchema = z
+  .object({
+    id: z.uuid(),
+    title: z.string(),
+    description: z.string().nullable(),
+    visibility: VisibilitySchema,
+    shareToken: z.string().nullable().describe('Present when visibility is "link"'),
+    allowIndexing: z.boolean().describe('Search engines may index the public page (default false)'),
+    revealReservationsToOwner: z
+      .boolean()
+      .describe('Owner sees how many units were reserved (never by whom)'),
+    itemCount: z.number().int(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+  })
+  .meta({ id: 'Wishlist' });
+
+export const CreateWishlistRequestSchema = z
+  .object({
+    title: z.string().trim().min(1).max(100),
+    description: z.string().trim().max(500).optional(),
+    visibility: VisibilitySchema.default('private'),
+  })
+  .meta({ id: 'CreateWishlistRequest' });
+
+export const UpdateWishlistRequestSchema = z
+  .object({
+    title: z.string().trim().min(1).max(100).optional(),
+    description: z.string().trim().max(500).nullable().optional(),
+    visibility: VisibilitySchema.optional(),
+    allowIndexing: z.boolean().optional(),
+    revealReservationsToOwner: z.boolean().optional(),
+  })
+  .meta({ id: 'UpdateWishlistRequest' });
+
+const itemFields = {
+  title: z.string().trim().min(1).max(200),
+  url: httpUrl.nullable(),
+  imageUrl: httpUrl.nullable(),
+  priceCents: z.number().int().min(0).max(1_000_000_000).nullable(),
+  currency: currency.nullable(),
+  brand: z.string().trim().max(100).nullable(),
+  gtin: z.string().trim().max(14).nullable(),
+  mpn: z.string().trim().max(100).nullable(),
+  sku: z.string().trim().max(100).nullable(),
+  priority: PrioritySchema,
+  desiredQuantity: z.number().int().min(1).max(99),
+  note: z.string().trim().max(500).nullable().describe('Color, size, voltage...'),
+};
+
+export const WishlistItemSchema = z
+  .object({
+    id: z.uuid(),
+    wishlistId: z.uuid(),
+    ...itemFields,
+    imageProxyUrl: z
+      .string()
+      .nullable()
+      .describe('Same-origin URL for the image, served through the api proxy'),
+    storeDomain: z.string().nullable(),
+    priceSource: ExtractionSourceSchema.nullable(),
+    priceCapturedAt: z.iso.datetime().nullable(),
+    position: z.number().int(),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime(),
+  })
+  .meta({ id: 'WishlistItem' });
+
+export const AddItemRequestSchema = z
+  .object({
+    title: itemFields.title,
+    url: itemFields.url.optional(),
+    imageUrl: itemFields.imageUrl.optional(),
+    priceCents: itemFields.priceCents.optional(),
+    currency: itemFields.currency.optional(),
+    brand: itemFields.brand.optional(),
+    gtin: itemFields.gtin.optional(),
+    mpn: itemFields.mpn.optional(),
+    sku: itemFields.sku.optional(),
+    priority: PrioritySchema.default('medium'),
+    desiredQuantity: itemFields.desiredQuantity.default(1),
+    note: itemFields.note.optional(),
+    priceSource: ExtractionSourceSchema.optional().describe(
+      'Where the price came from; "manual" when typed by the user',
+    ),
+  })
+  .refine((v) => v.priceCents == null || v.currency != null, {
+    path: ['currency'],
+    message: 'currency is required with a price',
+  })
+  .meta({ id: 'AddItemRequest' });
+
+export const UpdateItemRequestSchema = z
+  .object({
+    title: itemFields.title.optional(),
+    url: itemFields.url.optional(),
+    imageUrl: itemFields.imageUrl.optional(),
+    priceCents: itemFields.priceCents.optional(),
+    currency: itemFields.currency.optional(),
+    brand: itemFields.brand.optional(),
+    gtin: itemFields.gtin.optional(),
+    mpn: itemFields.mpn.optional(),
+    sku: itemFields.sku.optional(),
+    priority: PrioritySchema.optional(),
+    desiredQuantity: itemFields.desiredQuantity.optional(),
+    note: itemFields.note.optional(),
+  })
+  .meta({ id: 'UpdateItemRequest' });
+
+export const WishlistDetailSchema = z
+  .object({
+    wishlist: WishlistSchema,
+    items: z.array(WishlistItemSchema.extend({ reservedQuantity: z.number().int().nullable() })),
+  })
+  .describe('Owner view. reservedQuantity is null unless revealReservationsToOwner is true.')
+  .meta({ id: 'WishlistDetail' });
+
+export const WishlistListSchema = z
+  .object({ items: z.array(WishlistSchema) })
+  .meta({ id: 'WishlistList' });
+
+export const SharedItemSchema = WishlistItemSchema.omit({ wishlistId: true })
+  .extend({
+    reservedQuantity: z.number().int().describe('Units reserved by everyone'),
+    myReservedQuantity: z
+      .number()
+      .int()
+      .describe('Units reserved by the viewer (0 when anonymous)'),
+  })
+  .meta({ id: 'SharedItem' });
+
+export const SharedWishlistSchema = z
+  .object({
+    title: z.string(),
+    description: z.string().nullable(),
+    ownerName: z.string(),
+    allowIndexing: z.boolean(),
+    viewerIsOwner: z.boolean(),
+    items: z.array(SharedItemSchema),
+  })
+  .describe(
+    'Friend view of a shared list. When the viewer is the owner, reservation numbers are hidden (zeros).',
+  )
+  .meta({ id: 'SharedWishlist' });
+
+export const ReserveRequestSchema = z
+  .object({ quantity: z.number().int().min(1).max(99).default(1) })
+  .meta({ id: 'ReserveRequest' });
+
+export const ExtractRequestSchema = z
+  .object({ url: z.string().trim().min(1).max(2048) })
+  .meta({ id: 'ExtractRequest' });
+
+const field = <T extends z.ZodType>(schema: T) =>
+  z.object({ value: schema, source: ExtractionSourceSchema }).nullable();
+
+export const ProductPreviewSchema = z
+  .object({
+    url: z.string(),
+    storeDomain: z.string(),
+    extractedAt: z.iso.datetime(),
+    title: field(z.string()),
+    imageUrl: field(z.string()),
+    imageProxyUrl: z.string().nullable(),
+    brand: field(z.string()),
+    priceCents: field(z.number().int()),
+    currency: field(z.string()),
+    availability: field(AvailabilitySchema),
+    gtin: field(z.string()),
+    mpn: field(z.string()),
+    sku: field(z.string()),
+  })
+  .describe('Facts read from the page. The user reviews and edits them before adding the item.')
+  .meta({ id: 'ProductPreview' });
+
+export type Wishlist = z.infer<typeof WishlistSchema>;
+export type CreateWishlistRequest = z.infer<typeof CreateWishlistRequestSchema>;
+export type UpdateWishlistRequest = z.infer<typeof UpdateWishlistRequestSchema>;
+export type WishlistItem = z.infer<typeof WishlistItemSchema>;
+export type AddItemRequest = z.infer<typeof AddItemRequestSchema>;
+export type UpdateItemRequest = z.infer<typeof UpdateItemRequestSchema>;
+export type WishlistDetail = z.infer<typeof WishlistDetailSchema>;
+export type WishlistList = z.infer<typeof WishlistListSchema>;
+export type SharedItem = z.infer<typeof SharedItemSchema>;
+export type SharedWishlist = z.infer<typeof SharedWishlistSchema>;
+export type ReserveRequest = z.infer<typeof ReserveRequestSchema>;
+export type ExtractRequest = z.infer<typeof ExtractRequestSchema>;
+export type ProductPreview = z.infer<typeof ProductPreviewSchema>;
+export type Visibility = z.infer<typeof VisibilitySchema>;
+export type Priority = z.infer<typeof PrioritySchema>;
+export type Availability = z.infer<typeof AvailabilitySchema>;
+export type ExtractionSource = z.infer<typeof ExtractionSourceSchema>;

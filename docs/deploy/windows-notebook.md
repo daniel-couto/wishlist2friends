@@ -1,0 +1,109 @@
+# Deploying on the Windows notebook
+
+Production runs on the maintainer's Windows notebook: Docker inside WSL 2, public traffic through
+Cloudflare Tunnel, nothing listening on the home network (ADR-0011, ADR-0019).
+Confidence tags: `[Certeza]` checked, `[Provável]` expected to work, to confirm on the machine.
+
+## What you need first
+
+| Item                                           | Cost                    | Status        |
+| ---------------------------------------------- | ----------------------- | ------------- |
+| A domain with DNS on Cloudflare                | ≈ R$40/year (`.com.br`) | to buy        |
+| Cloudflare account (Tunnel, DNS, R2)           | free                    | you have one  |
+| E-mail sending (SMTP) for verification e-mails | free tier (see below)   | **to choose** |
+| UptimeRobot and Healthchecks.io accounts       | free                    | to create     |
+| Google OAuth client (optional)                 | free                    | optional      |
+
+Sign-up requires e-mail confirmation, so **the site cannot open to the public without SMTP**.
+Free tiers seen on 2026-12-05 [Provável, check the provider's page before signing up]: Brevo about
+300 e-mails/day; Resend 100/day and 3,000/month; Mailjet 200/day. All need DNS records (SPF/DKIM)
+on your domain, which Cloudflare DNS makes easy.
+
+## 1. WSL 2 and Docker (once)
+
+In PowerShell as administrator:
+
+```powershell
+wsl --install -d Ubuntu
+```
+
+Restart, open "Ubuntu", create the Linux user. Then, inside Ubuntu:
+
+```bash
+# Docker Engine from Docker's apt repository: https://docs.docker.com/engine/install/ubuntu/
+# After installing:
+sudo usermod -aG docker "$USER"
+# Let systemd start Docker with the distro:
+printf '[boot]\nsystemd=true\n' | sudo tee /etc/wsl.conf
+```
+
+Close Ubuntu and run `wsl --shutdown` in PowerShell, then open Ubuntu again and check `docker run --rm hello-world`.
+
+Keep the repository **inside** the Linux filesystem (for example `~/wishlist2friends`), not under `/mnt/c` or `/mnt/d`:
+
+```bash
+git clone https://github.com/daniel-couto/wishlist2friends.git ~/wishlist2friends
+```
+
+## 2. Keep it running without you
+
+1. **Power** (Settings > System > Power): when plugged in, screen off is fine, but **sleep: never**. Control Panel > Power Options > "Choose what closing the lid does" > plugged in: **Do nothing**.
+2. **Start WSL at boot.** Task Scheduler > Create Task:
+   - General: your user, "Run whether user is logged on or not".
+   - Trigger: "At startup", delay 1 minute.
+   - Action: program `C:\Windows\System32\wsl.exe`, arguments `-d Ubuntu -- sleep infinity`.
+   - Settings: uncheck "Stop the task if it runs longer than…".
+
+   The open `sleep` keeps the distro (and Docker under systemd) alive after you log off [Provável].
+
+3. **Windows Update**: set active hours and let it restart outside them. After any restart, the task above starts WSL, Docker starts the containers (`restart: unless-stopped`) and the site comes back alone.
+4. **Disk encryption**: turn on BitLocker or Device Encryption if available.
+
+## 3. Cloudflare Tunnel
+
+Cloudflare Zero Trust > Networks > Tunnels > Create a tunnel (cloudflared). Copy the token.
+Public hostname: your domain (for example `wishlist.example.com`) → service `http://web:3000`.
+Do **not** route anything to `api`: the web service proxies `/v1` and `/api/auth` to it.
+
+## 4. Configure and start
+
+```bash
+cd ~/wishlist2friends
+cp infra/deploy/.env.example infra/deploy/.env
+nano infra/deploy/.env            # fill in; random secrets: openssl rand -hex 32
+docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --build
+docker compose -f infra/deploy/compose.yml ps
+```
+
+Updating to a new version:
+
+```bash
+git pull
+docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --build
+```
+
+The `migrate` service applies database migrations before `api` and `worker` start.
+
+## 5. Alerts when the site is down
+
+- **UptimeRobot** (free): new HTTP(s) monitor on `https://<your-domain>/health`, every 5 minutes, alert to your e-mail. That one request passes through the tunnel, the web service, the api and Postgres, and it answers 503 when the database is down.
+- **Healthchecks.io** (free): create a check with period 5 minutes and grace 10 minutes; paste its ping URL in `HEALTHCHECK_PING_URL` and restart the stack. It alerts when the worker, its job queue or Postgres stops.
+
+Both run outside your house, so a power or internet failure still sends the e-mail.
+
+## 6. Backups to Cloudflare R2
+
+1. Cloudflare > R2 > create bucket `w2f-backups`; create an R2 API token with read/write on it.
+2. Inside Ubuntu: `sudo apt install rclone`, then `rclone config` → new remote `r2`, type S3, provider Cloudflare, with the token's key, secret and endpoint.
+3. Test: `infra/deploy/backup.sh`.
+4. Schedule: `crontab -e` and add `15 3 * * * $HOME/wishlist2friends/infra/deploy/backup.sh >> $HOME/w2f-backup.log 2>&1`.
+
+Backups older than 30 days are deleted, so an account erased on request is gone from backups within 30 days.
+
+Restore (test it once):
+
+```bash
+rclone copy r2:w2f-backups/<file>.dump /tmp/
+docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env exec -T postgres \
+  pg_restore -U w2f -d w2f --clean --if-exists < /tmp/<file>.dump
+```

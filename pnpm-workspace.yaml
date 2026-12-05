@@ -2,6 +2,8 @@ packages:
   - 'apps/*'
   - 'packages/*'
 allowBuilds:
+  sharp: false
+  unrs-resolver: false
   '@swc/core': true
   cpu-features: false
   esbuild: true

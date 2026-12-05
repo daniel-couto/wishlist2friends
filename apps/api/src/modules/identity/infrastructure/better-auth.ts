@@ -1,0 +1,113 @@
+import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { betterAuth } from 'better-auth';
+import type { Env } from '../../../config/env.js';
+import type { Database } from '../../../shared/db/database.js';
+import type { Mailer } from '../../../shared/mail/mailer.js';
+import { accounts, sessions, users, verifications } from './identity.schema.js';
+import { hashPassword, verifyPassword } from './password-hasher.js';
+
+/**
+ * Better Auth wiring (ADR-0010). Better Auth is an infrastructure adapter: the rest of the app
+ * only sees the authenticated user id through AuthGuard / @CurrentUser().
+ *
+ * Mounted at /api/auth/* on the api; the browser reaches it through the web origin
+ * (Next.js rewrite), so cookies are first-party, HttpOnly, Secure (in production) and SameSite=Lax.
+ */
+export function createAuth(env: Env, db: Database, mailer: Mailer) {
+  const googleClientIds = [env.GOOGLE_CLIENT_ID, ...(env.GOOGLE_EXTRA_CLIENT_IDS?.split(',') ?? [])]
+    .map((id) => id?.trim())
+    .filter((id): id is string => Boolean(id));
+
+  return betterAuth({
+    appName: 'Wishlist2Friends',
+    baseURL: env.PUBLIC_BASE_URL,
+    basePath: '/api/auth',
+    secret: env.BETTER_AUTH_SECRET,
+    trustedOrigins: [env.PUBLIC_BASE_URL],
+    telemetry: { enabled: false },
+    database: drizzleAdapter(db, {
+      provider: 'pg',
+      usePlural: true,
+      schema: { users, sessions, accounts, verifications },
+    }),
+    advanced: {
+      database: { generateId: false }, // Postgres generates uuid ids (defaultRandom)
+      useSecureCookies: env.NODE_ENV === 'production',
+      cookiePrefix: 'w2f',
+      // Only a header our own edge sets (and overwrites) is trustworthy for rate limiting.
+      ipAddress: { ipAddressHeaders: [env.CLIENT_IP_HEADER] },
+    },
+    session: {
+      expiresIn: 60 * 60 * 24 * 30, // 30 days
+      updateAge: 60 * 60 * 24, // sliding renewal at most once a day
+      freshAge: 60 * 10, // sensitive actions (e.g. Pix key change) need a sign-in from the last 10 minutes
+    },
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 30,
+      customRules: {
+        '/sign-in/email': { window: 60, max: 5 },
+        '/sign-up/email': { window: 60, max: 5 },
+        '/request-password-reset': { window: 300, max: 3 },
+        '/send-verification-email': { window: 300, max: 3 },
+      },
+    },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 10,
+      maxPasswordLength: 128,
+      requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true,
+      password: { hash: hashPassword, verify: verifyPassword },
+      sendResetPassword: async ({ user, url }) => {
+        // Not awaited by the caller path that matters for timing; see Better Auth docs.
+        void mailer.send({
+          to: user.email,
+          subject: 'Redefinir sua senha no Wishlist2Friends',
+          text: `Olá!\n\nPara criar uma nova senha, abra o link abaixo (vale por 1 hora):\n${url}\n\nSe não foi você, ignore este e-mail.`,
+        });
+        return Promise.resolve();
+      },
+    },
+    user: {
+      // LGPD erasure: the user confirms through an e-mailed link; FKs cascade to every owned row.
+      deleteUser: {
+        enabled: true,
+        sendDeleteAccountVerification: async ({ user, url }) => {
+          void mailer.send({
+            to: user.email,
+            subject: 'Confirme a exclusão da sua conta no Wishlist2Friends',
+            text: `Olá, ${user.name}.\n\nPara excluir definitivamente sua conta e todas as suas listas, abra o link:\n${url}\n\nSe não foi você, ignore este e-mail e troque sua senha.`,
+          });
+          return Promise.resolve();
+        },
+      },
+    },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url }) => {
+        void mailer.send({
+          to: user.email,
+          subject: 'Confirme seu e-mail no Wishlist2Friends',
+          text: `Olá, ${user.name}!\n\nConfirme seu e-mail abrindo o link abaixo:\n${url}\n\nSe você não criou uma conta, ignore este e-mail.`,
+        });
+        return Promise.resolve();
+      },
+    },
+    socialProviders:
+      googleClientIds.length > 0 && env.GOOGLE_CLIENT_SECRET
+        ? {
+            google: {
+              clientId: googleClientIds,
+              clientSecret: env.GOOGLE_CLIENT_SECRET,
+              prompt: 'select_account',
+            },
+          }
+        : {},
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+export const AUTH = Symbol('Auth');

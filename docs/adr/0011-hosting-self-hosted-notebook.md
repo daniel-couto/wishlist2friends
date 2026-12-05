@@ -20,8 +20,19 @@ The free-cloud mix breaks the periodic price jobs (no free worker, instances sle
 **Risks and mitigations.**
 
 - Home power or internet outage takes the app down → acceptable for a free app; a no-break/UPS helps. Status is visible through `/health`.
-- Disk failure or theft → nightly `pg_dump` copied off-site (to do before public launch; Cloudflare R2 free tier is a candidate [Chute until verified]).
+- Disk failure or theft → nightly `pg_dump` copied off-site to Cloudflare R2 (free tier: 10 GB-month, free egress [Certeza: developers.cloudflare.com/r2/pricing]). To implement before public launch.
 - Notebook security → full-disk encryption, automatic OS updates, dedicated user, Docker only; Postgres is not published on any port.
 - Growth → the same compose file moves to a ~US$5/month VPS without code changes.
 
 **Alternatives.** Free cloud mix (above); cheap VPS (stable, fixed monthly cost).
+
+## Addendum 2026-12-05: Cloudflare-only hosting evaluated and rejected
+
+The maintainer asked whether the app and database could run on Cloudflare's free plan. Findings
+(details and sources in the project analysis `cloudflare-hosting-analysis.md`):
+Workers Free allows 10 ms CPU and 128 MB per request [Certeza], which an Argon2id hash alone exceeds [Provável];
+Containers are not available on the Free plan [Certeza]; D1 is SQLite (no `pg_trgm`, `unaccent`, pg-boss) [Certeza];
+Hyperdrive only connects to an external Postgres [Certeza].
+**Decision (maintainer, 2026-12-05):** keep the notebook, and use Cloudflare's free services around it:
+DNS, Tunnel, CDN caching of public pages and proxied images, WAF/DDoS protection, and R2 for backups.
+Fallback if the notebook becomes a problem: Workers Paid (US$ 5/month) with Containers running the same image.
