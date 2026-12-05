@@ -1,0 +1,277 @@
+/**
+ * Privacy policy, terms of use and the account deletion page, as data so each locale is one file
+ * and the pages stay plain renderers (ADR-0029). The operator's name and contact e-mail are not
+ * written here: they come from the server's environment at request time (`LegalContext`).
+ *
+ * Keep this file in step with docs/privacy/data-map.md and docs/privacy/play-data-safety.md.
+ */
+
+export type LegalContext = {
+  /** Who runs the service (the controller under LGPD art. 5, VI). */
+  operator: string;
+  /** The channel for data subjects (LGPD art. 18 and Resolução CD/ANPD nº 2/2022, art. 11 § 1º). */
+  contactEmail: string;
+};
+
+export type LegalSection = {
+  heading: string;
+  paragraphs?: string[];
+  items?: string[];
+};
+
+export type LegalDocument = {
+  title: string;
+  description: string;
+  updatedAt: string;
+  sections: LegalSection[];
+};
+
+/** Bump when the text changes in substance, and tell users by e-mail when it matters (terms § 11). */
+const updatedAt = '2026-12-05';
+
+export const legalPtBR = {
+  footer: {
+    label: 'Rodapé',
+    privacy: 'Privacidade',
+    terms: 'Termos de uso',
+    deleteAccount: 'Excluir conta',
+  },
+  updatedAt: (date: string) => `Última atualização: ${date}`,
+  contactLabel: 'Contato',
+  signUpNotice: {
+    before: 'Ao criar a conta, você concorda com os ',
+    terms: 'termos de uso',
+    middle: ' e declara ter lido a ',
+    privacy: 'política de privacidade',
+    after: '.',
+  },
+  deletion: {
+    signedInAction: 'Você está conectado. Use o botão abaixo para receber o e-mail de confirmação.',
+    signInAction: 'Entrar para excluir a conta',
+    noAccess: (email: string) =>
+      `Não consegue entrar? Escreva para ${email} a partir do e-mail cadastrado pedindo a exclusão. Respondemos em até 15 dias.`,
+  },
+
+  privacy: (ctx: LegalContext): LegalDocument => ({
+    title: 'Política de privacidade',
+    description:
+      'Quais dados o Wishlist2Friends guarda, por quê, por quanto tempo e como você os controla.',
+    updatedAt,
+    sections: [
+      {
+        heading: '1. Quem cuida dos seus dados',
+        paragraphs: [
+          `O Wishlist2Friends (site e app Android) é mantido por ${ctx.operator}, que é o controlador dos dados pessoais tratados aqui, nos termos da Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).`,
+          `Para qualquer assunto de privacidade, inclusive pedidos sobre os seus direitos, escreva para ${ctx.contactEmail}. Como agente de tratamento de pequeno porte, o serviço não indica um encarregado (Resolução CD/ANPD nº 2/2022, art. 11); este e-mail é o canal de comunicação com você.`,
+        ],
+      },
+      {
+        heading: '2. O que guardamos',
+        items: [
+          'Conta: nome, e-mail, se o e-mail foi confirmado e, se você entrar com o Google, o identificador da sua conta Google e a foto de perfil. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
+          'O que você cria: listas, itens, links e preços, reservas que você faz, convites e amizades, denúncias que você envia.',
+          'Vaquinha: se você cadastrar dados Pix, guardamos a chave (que pode ser CPF, telefone ou e-mail), o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
+          'Dados técnicos: sessões (endereço IP, navegador ou app, validade) e registros de acesso ao servidor (IP, navegador, endereço da página, horário).',
+          'No celular, o app guarda os tokens de acesso criptografados com o Android Keystore e uma cópia das telas que você abriu, para funcionar sem conexão. Esses dados são apagados quando você sai da conta ou desinstala o app e ficam fora do backup do Android.',
+        ],
+        paragraphs: [
+          'Não coletamos localização, contatos, fotos do aparelho, identificadores de publicidade nem dados de navegação em outros sites. Não usamos cookies de análise ou de publicidade: o único cookie é o de sessão, necessário para você continuar conectado.',
+        ],
+      },
+      {
+        heading: '3. Para que usamos e com qual base legal',
+        items: [
+          'Prestar o serviço (contas, listas, reservas, amizades, vaquinhas, alertas de queda de preço por e-mail): execução de contrato (LGPD art. 7º, V).',
+          'Exibir seus dados Pix nas suas vaquinhas: consentimento (art. 7º, I), que você revoga a qualquer momento removendo os dados em Conta > Pix.',
+          'Segurança, prevenção de fraude (por exemplo, o histórico de trocas da chave Pix), moderação de denúncias e registros de acesso: legítimo interesse (art. 7º, IX).',
+          'Enviar e-mails da conta (confirmação, redefinição de senha, exclusão, alertas de preço). Não enviamos propaganda.',
+        ],
+      },
+      {
+        heading: '4. Quem vê o quê',
+        items: [
+          'Suas listas aparecem para seus amigos e, se você ativar, para quem tiver o link da lista.',
+          'Seus amigos veem quais itens já foram reservados. Você, dono da lista, não vê quem reservou.',
+          'Seus dados Pix aparecem para quem abre uma vaquinha sua, para que possam pagar diretamente a você.',
+          'Contribuições marcadas como anônimas não mostram o nome de quem contribuiu, nem para o dono da vaquinha. O comprovante do banco ainda pode mostrar o nome de quem pagou.',
+        ],
+      },
+      {
+        heading: '5. Com quem compartilhamos',
+        paragraphs: [
+          'Não vendemos nem alugamos dados. Usamos apenas os fornecedores necessários para o serviço funcionar, que tratam os dados em nosso nome:',
+        ],
+        items: [
+          'Cloudflare: proteção e entrega do site (o tráfego passa pela rede dela) e armazenamento das cópias de segurança.',
+          'Brevo: envio dos e-mails da conta.',
+          'Google: somente se você escolher entrar com o Google.',
+          'Lojas: quando você cola um link, nosso servidor acessa a página da loja para ler nome, foto e preço. Nenhum dado seu é enviado à loja.',
+        ],
+      },
+      {
+        heading: '6. Transferência internacional',
+        paragraphs: [
+          'Alguns desses fornecedores podem tratar dados fora do Brasil. Essas transferências se apoiam nas garantias contratuais oferecidas por eles, nos termos do art. 33 da LGPD e da regulamentação da ANPD.',
+        ],
+      },
+      {
+        heading: '7. Por quanto tempo',
+        items: [
+          'Conta e tudo o que você criou: até você excluir a conta.',
+          'Sessões: até 30 dias depois do último uso.',
+          'Links de confirmação e de redefinição de senha: até serem usados ou expirarem (no máximo 24 horas).',
+          'Registros de acesso ao servidor: até 30 dias.',
+          'Cópias de segurança: até 30 dias; depois disso, dados excluídos deixam de existir também nelas.',
+          'Contribuições que você declarou em vaquinhas de outras pessoas continuam no registro do dono da vaquinha, sem o seu nome, depois que você exclui a sua conta.',
+        ],
+      },
+      {
+        heading: '8. Seus direitos',
+        paragraphs: [
+          'A LGPD (art. 18) garante a você confirmação, acesso, correção, portabilidade, eliminação, informação sobre compartilhamento e revogação do consentimento. Na prática:',
+        ],
+        items: [
+          'Acesso e portabilidade: Conta > Baixar meus dados gera um arquivo com tudo o que guardamos sobre você.',
+          'Correção: edite suas listas e seus dados Pix diretamente; para corrigir nome ou e-mail, escreva para o contato acima.',
+          'Eliminação: Conta > Excluir minha conta, ou a página /excluir-conta. A exclusão é confirmada por e-mail e apaga a conta e tudo o que está ligado a ela.',
+          `Qualquer outro pedido: ${ctx.contactEmail}. Respondemos em até 15 dias.`,
+          'Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD) em gov.br/anpd.',
+        ],
+      },
+      {
+        heading: '9. Segurança',
+        paragraphs: [
+          'Todo o tráfego é criptografado (HTTPS). Senhas são guardadas só como hash, os tokens do app são criptografados no aparelho, e as cópias de segurança ficam em armazenamento criptografado. Nenhum sistema é perfeitamente seguro: se acontecer um incidente que possa causar risco ou dano relevante a você, avisaremos você e a ANPD, como manda o art. 48 da LGPD.',
+        ],
+      },
+      {
+        heading: '10. Crianças e adolescentes',
+        paragraphs: [
+          'O Wishlist2Friends é destinado a maiores de 18 anos e não deve ser usado por crianças ou adolescentes. Se você souber de uma conta de menor de idade, avise pelo contato acima e ela será excluída.',
+        ],
+      },
+      {
+        heading: '11. Mudanças nesta política',
+        paragraphs: [
+          'Se esta política mudar de forma relevante, avisaremos por e-mail antes de a mudança valer. A data no topo indica a versão atual.',
+        ],
+      },
+    ],
+  }),
+
+  terms: (ctx: LegalContext): LegalDocument => ({
+    title: 'Termos de uso',
+    description: 'As regras para usar o Wishlist2Friends: contas, listas, reservas e vaquinhas.',
+    updatedAt,
+    sections: [
+      {
+        heading: '1. O serviço',
+        paragraphs: [
+          `O Wishlist2Friends é um serviço gratuito, sem anúncios, mantido por ${ctx.operator}, para montar listas de desejos e compartilhá-las com amigos. Ao criar uma conta, você aceita estes termos e a política de privacidade.`,
+        ],
+      },
+      {
+        heading: '2. Sua conta',
+        items: [
+          'Você precisa ter 18 anos ou mais.',
+          'Use seu nome e um e-mail seu. Você é responsável por manter a senha em segredo e pelo que for feito com a sua conta.',
+          'Você pode excluir a conta quando quiser, em Conta > Excluir minha conta.',
+        ],
+      },
+      {
+        heading: '3. Vaquinhas: não intermediamos pagamentos',
+        items: [
+          'O Wishlist2Friends não recebe, guarda nem repassa dinheiro. Na vaquinha, mostramos os dados Pix que o próprio dono da lista cadastrou, e o pagamento vai direto da sua conta bancária para a dele.',
+          'As contribuições exibidas são declarações feitas por quem diz ter pago. Não verificamos pagamentos e não garantimos que um valor declarado foi pago.',
+          'Antes de confirmar um Pix, confira no aplicativo do seu banco se o nome do recebedor é de quem você conhece. Avisamos na vaquinha quando a chave Pix foi alterada recentemente.',
+          'Desacordos sobre pagamentos são entre quem pagou e quem recebeu. Podemos ajudar com as informações que temos, mas não fazemos estornos.',
+        ],
+      },
+      {
+        heading: '4. Produtos, preços e lojas',
+        paragraphs: [
+          'Nome, foto e preço dos produtos são lidos das páginas das lojas e podem estar desatualizados ou errados. Confira sempre na loja antes de comprar. Não vendemos produtos, não somos parceiros das lojas e não recebemos comissão.',
+        ],
+      },
+      {
+        heading: '5. O que não é permitido',
+        items: [
+          'Publicar conteúdo ilegal, ofensivo, discriminatório ou que viole direitos de outras pessoas.',
+          'Usar vaquinhas para golpes, para arrecadar em nome de outra pessoa ou para fins que não sejam presentes entre conhecidos.',
+          'Cadastrar dados Pix de terceiros.',
+          'Tentar acessar contas ou dados de outras pessoas, sobrecarregar o serviço ou coletar dados automaticamente.',
+        ],
+        paragraphs: [
+          'Qualquer pessoa pode denunciar uma lista. Podemos ocultar conteúdo, suspender ou excluir contas que violem estes termos, avisando você sempre que possível.',
+        ],
+      },
+      {
+        heading: '6. O que você publica',
+        paragraphs: [
+          'O conteúdo das suas listas continua sendo seu. Você nos autoriza a guardá-lo e exibi-lo para as pessoas com quem escolheu compartilhar, só para fazer o serviço funcionar.',
+        ],
+      },
+      {
+        heading: '7. Disponibilidade',
+        paragraphs: [
+          'O serviço é oferecido de graça e mantido por uma pessoa. Fazemos o possível para mantê-lo no ar e com cópias de segurança, mas ele pode ficar indisponível, mudar ou deixar de existir. Se o serviço for encerrado, avisaremos com pelo menos 30 dias de antecedência para que você possa baixar seus dados.',
+        ],
+      },
+      {
+        heading: '8. Responsabilidade',
+        paragraphs: [
+          'Nada nestes termos limita direitos que a lei garante a você. Fora disso, não respondemos por pagamentos feitos entre usuários, por informações das lojas nem por conteúdo publicado por outros usuários.',
+        ],
+      },
+      {
+        heading: '9. Mudanças nos termos',
+        paragraphs: [
+          'Se estes termos mudarem de forma relevante, avisaremos por e-mail antes de a mudança valer. Se você não concordar, pode excluir sua conta.',
+        ],
+      },
+      {
+        heading: '10. Lei aplicável',
+        paragraphs: [
+          'Estes termos seguem a lei brasileira. Eventuais disputas podem ser levadas ao foro do seu domicílio.',
+        ],
+      },
+      {
+        heading: '11. Contato',
+        paragraphs: [`Dúvidas, pedidos e avisos: ${ctx.contactEmail}.`],
+      },
+    ],
+  }),
+
+  deleteAccount: (ctx: LegalContext): LegalDocument => ({
+    title: 'Excluir sua conta do Wishlist2Friends',
+    description:
+      'Como excluir sua conta do Wishlist2Friends, no site ou no app Android, e o que acontece com seus dados.',
+    updatedAt,
+    sections: [
+      {
+        heading: 'Como pedir',
+        items: [
+          'Entre na sua conta neste site (a mesma do app Android) e toque em Excluir minha conta, aqui embaixo ou em Conta.',
+          'Enviaremos um e-mail para o endereço da conta. Abra o link para confirmar: a exclusão só acontece depois disso.',
+          `Sem acesso à conta? Escreva para ${ctx.contactEmail} a partir do e-mail cadastrado.`,
+        ],
+      },
+      {
+        heading: 'O que é apagado',
+        paragraphs: [
+          'Na confirmação, apagamos de imediato sua conta, suas sessões, suas listas e itens, suas reservas, convites e amizades, seus dados Pix e o histórico deles, suas vaquinhas e as contribuições recebidas nelas.',
+        ],
+      },
+      {
+        heading: 'O que fica, e por quanto tempo',
+        items: [
+          'Contribuições que você declarou em vaquinhas de outras pessoas ficam no registro do dono, sem o seu nome.',
+          'Denúncias que você enviou ficam com a lista denunciada, sem o seu nome, para moderação.',
+          'Registros de acesso ao servidor: até 30 dias, por segurança.',
+          'Cópias de segurança: até 30 dias, quando são substituídas.',
+          'No celular, os dados do app somem quando você sai da conta ou desinstala o app.',
+        ],
+      },
+    ],
+  }),
+};

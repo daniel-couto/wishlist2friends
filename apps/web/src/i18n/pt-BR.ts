@@ -2,6 +2,8 @@
  * All user-facing copy lives here, keyed by meaning, so a second locale is a new file with the
  * same shape (`Messages`). No i18n library yet: one locale does not justify one (ADR-0017).
  */
+import { legalPtBR } from './legal.pt-BR';
+
 export const ptBR = {
   app: {
     name: 'Wishlist2Friends',
@@ -357,6 +359,7 @@ export const ptBR = {
       too_many_requests: 'Muitas tentativas. Tente mais tarde.',
     } as Record<string, string>,
   },
+  legal: legalPtBR,
 } as const;
 
 export type Messages = typeof ptBR;

@@ -81,6 +81,8 @@ services:
       API_INTERNAL_URL: http://api:3001
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
       GOOGLE_SIGN_IN: ${GOOGLE_SIGN_IN:-off}
+      LEGAL_OPERATOR_NAME: ${LEGAL_OPERATOR_NAME}
+      CONTACT_EMAIL: ${CONTACT_EMAIL}
     depends_on:
       - api
 

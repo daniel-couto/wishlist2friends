@@ -19,6 +19,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import app.wishlist2friends.core.data.repository.SessionRepository
@@ -63,7 +64,7 @@ fun W2fApp(session: SessionRepository, webBaseUrl: String, pendingShare: String?
     Scaffold(
         bottomBar = {
             if (signedIn) {
-                BottomBar(navController, onSignOut = { scope.launch { session.signOut() } })
+                BottomBar(navController)
             }
         },
     ) { padding ->
@@ -79,12 +80,13 @@ fun W2fApp(session: SessionRepository, webBaseUrl: String, pendingShare: String?
                 onBack = back,
             )
             poolScreens(onBack = back)
+            composable<AccountRoute> { AccountScreen(onOpenWeb = openWeb, onSignOut = { scope.launch { session.signOut() } }) }
         }
     }
 }
 
 @Composable
-private fun BottomBar(navController: NavHostController, onSignOut: () -> Unit) {
+private fun BottomBar(navController: NavHostController) {
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
     NavigationBar {
@@ -101,10 +103,10 @@ private fun BottomBar(navController: NavHostController, onSignOut: () -> Unit) {
             label = { Text(stringResource(R.string.nav_friends)) },
         )
         NavigationBarItem(
-            selected = false,
-            onClick = onSignOut,
+            selected = destination?.hasRoute(AccountRoute::class) == true,
+            onClick = { navController.navigateTopLevel(AccountRoute) },
             icon = {},
-            label = { Text(stringResource(R.string.nav_sign_out)) },
+            label = { Text(stringResource(R.string.nav_account)) },
         )
     }
 }
