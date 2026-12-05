@@ -10,7 +10,7 @@ import java.util.Locale
 data class Money(val cents: Long, val currency: String = "BRL") {
     fun format(locale: Locale = PT_BR): String {
         val format = NumberFormat.getCurrencyInstance(locale)
-        runCatching { format.currency = Currency.getInstance(currency) }
+        runCatching { Currency.getInstance(currency) }.getOrNull()?.let { format.currency = it }
         return format.format(cents / CENTS_PER_UNIT)
     }
 

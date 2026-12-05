@@ -11,3 +11,11 @@ sealed interface AppError {
 }
 
 class AppException(val error: AppError) : Exception(error.toString())
+
+fun Throwable.toAppError(): AppError = (this as? AppException)?.error ?: AppError.Unexpected(message)
+
+/** What an offline-first screen shows: saved or fresh data, whether a refresh runs, and its last error. */
+data class Loadable<T>(val data: T? = null, val refreshing: Boolean = false, val error: AppError? = null) {
+    /** Nothing to show yet and still trying. */
+    val initialLoading: Boolean get() = data == null && refreshing
+}

@@ -18,7 +18,12 @@ val generateApiClient = tasks.named<GenerateTask>("openApiGenerate") {
     packageName.set("app.wishlist2friends.core.network.generated")
     library.set("jvm-retrofit2")
     // Dates stay strings: the app only displays them, and this avoids java.time serializers.
-    typeMappings.set(mapOf("DateTime" to "kotlin.String", "date" to "kotlin.String", "URI" to "kotlin.String"))
+    typeMappings.set(
+        mapOf("DateTime" to "kotlin.String", "date" to "kotlin.String", "URI" to "kotlin.String", "UUID" to "kotlin.String"),
+    )
+    // The generated ApiClient and auth helpers are not used (ApiClient.kt wires Retrofit itself) and do not
+    // compile with two API-key schemes in the spec.
+    ignoreFileOverride.set(layout.projectDirectory.file(".openapi-generator-ignore").asFile.path)
     importMappings.set(emptyMap())
     configOptions.set(
         mapOf(
