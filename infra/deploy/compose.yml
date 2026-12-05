@@ -2,8 +2,8 @@
 # Usage on the server, from the repository root:
 #   cp infra/deploy/.env.example infra/deploy/.env   # then fill in secrets
 #   docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --build
-# Nothing listens on the LAN or the internet: public traffic reaches the api only through
-# the outbound Cloudflare Tunnel connection.
+# Nothing listens on the LAN or the internet: public traffic reaches the web service only
+# through the outbound Cloudflare Tunnel connection; web proxies /v1 and /api/auth to api.
 name: w2f
 
 x-api-image: &api-image
@@ -17,6 +17,16 @@ x-api-image: &api-image
     LOG_LEVEL: info
     DATABASE_URL: postgres://w2f:${POSTGRES_PASSWORD}@postgres:5432/w2f
     ADMIN_TOKEN: ${ADMIN_TOKEN}
+    PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+    BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+    IMAGE_SIGNING_SECRET: ${IMAGE_SIGNING_SECRET}
+    # Cloudflare overwrites this header with the real visitor IP (used for rate limiting).
+    CLIENT_IP_HEADER: cf-connecting-ip
+    MAIL_TRANSPORT: smtp
+    MAIL_FROM: ${MAIL_FROM}
+    SMTP_URL: ${SMTP_URL}
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
 
 services:
   postgres:
@@ -55,8 +65,24 @@ services:
     environment:
       <<: *api-env
       ROLE: worker
+      HEALTHCHECK_PING_URL: ${HEALTHCHECK_PING_URL:-}
     depends_on:
       migrate: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        API_INTERNAL_URL: http://api:3001
+    image: w2f-web:local
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:3001
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      GOOGLE_SIGN_IN: ${GOOGLE_SIGN_IN:-off}
+    depends_on:
+      - api
 
   cloudflared:
     image: cloudflare/cloudflared:2026.12.0
@@ -65,7 +91,7 @@ services:
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
     depends_on:
-      - api
+      - web
 
 volumes:
   pgdata:

@@ -14,9 +14,13 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0007](0007-orm-drizzle.md)                    | Drizzle ORM behind repositories                                   | Accepted                            |
 | [0008](0008-jobs-pg-boss.md)                   | Background jobs with pg-boss on Postgres                          | Accepted                            |
 | [0009](0009-contract-zod-openapi.md)           | Zod schemas as the HTTP contract; OpenAPI generated from them     | Accepted                            |
-| [0010](0010-authentication.md)                 | Authentication approach                                           | Proposed (decided in Phase 1)       |
+| [0010](0010-authentication.md)                 | Authentication with Better Auth                                   | Accepted                            |
 | [0011](0011-hosting-self-hosted-notebook.md)   | Hosting on the maintainer's notebook behind Cloudflare Tunnel     | Accepted                            |
 | [0012](0012-testing-strategy.md)               | Testing strategy                                                  | Accepted                            |
 | [0013](0013-logging-and-health.md)             | Structured logging, correlation ids, health checks                | Accepted                            |
 | [0014](0014-postgres.md)                       | PostgreSQL 19 as the only datastore                               | Accepted                            |
 | [0015](0015-domain-events-outbox.md)           | Domain events through a transactional outbox                      | Accepted (implemented in Phase 1-2) |
+| [0016](0016-privacy-by-default.md)             | Privacy by default, secret reservations, export and erasure       | Accepted                            |
+| [0017](0017-web-architecture.md)               | Web app: Next.js on the same origin as the api                    | Accepted                            |
+| [0018](0018-product-extraction-and-ssrf.md)    | Product data from a URL behind an SSRF-safe client                | Accepted                            |
+| [0019](0019-windows-host.md)                   | Running the production stack on Windows (WSL 2 + Docker)          | Accepted                            |
