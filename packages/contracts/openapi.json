@@ -131,6 +131,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "requestBody": {
@@ -438,6 +441,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "responses": {
@@ -471,6 +477,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "requestBody": {
@@ -525,6 +534,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -579,6 +591,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -652,6 +667,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -701,6 +719,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -757,6 +778,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -842,6 +866,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -924,6 +951,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1022,6 +1052,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1096,6 +1129,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1153,6 +1189,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "responses": {
@@ -1188,6 +1227,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "responses": {
@@ -1233,6 +1275,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1288,6 +1333,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1353,6 +1401,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1392,6 +1443,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1448,6 +1502,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1504,6 +1561,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1579,6 +1639,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1637,6 +1700,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1705,6 +1771,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -1914,6 +1983,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "responses": {
@@ -1947,6 +2019,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "requestBody": {
@@ -2009,6 +2084,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "responses": {
@@ -2037,6 +2115,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2093,6 +2174,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2177,6 +2261,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2242,6 +2329,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2310,6 +2400,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2375,6 +2468,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2480,6 +2576,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2573,6 +2672,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2629,6 +2731,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "parameters": [
@@ -2714,6 +2819,126 @@
         }
       }
     },
+    "/v1/mobile/sign-in": {
+      "post": {
+        "operationId": "mobileSignIn",
+        "tags": [
+          "mobile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileSignInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileTokenPair"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Wrong e-mail or password",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "E-mail not verified",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mobile/token": {
+      "post": {
+        "operationId": "mobileRefresh",
+        "tags": [
+          "mobile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileRefreshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "New pair; the old refresh token is spent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileTokenPair"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid, expired or reused refresh token: sign in again",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mobile/sign-out": {
+      "post": {
+        "operationId": "mobileSignOut",
+        "tags": [
+          "mobile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileRefreshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Signed out on this device"
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -2723,6 +2948,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "responses": {
@@ -2758,6 +2986,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
           }
         ],
         "responses": {
@@ -3361,6 +3592,38 @@
         },
         "required": [
           "amountCents"
+        ]
+      },
+      "MobileSignInRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "MobileRefreshRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "refreshToken"
         ]
       },
       "Health": {
@@ -5439,6 +5702,31 @@
         ],
         "additionalProperties": false
       },
+      "MobileTokenPair": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Send as \"Authorization: Bearer <token>\""
+          },
+          "accessTokenExpiresIn": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Seconds"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Single use: each refresh returns a new one; reusing an old one signs the device out"
+          }
+        },
+        "required": [
+          "accessToken",
+          "accessTokenExpiresIn",
+          "refreshToken"
+        ],
+        "additionalProperties": false
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -5476,6 +5764,11 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "w2f.session_token"
+      },
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }

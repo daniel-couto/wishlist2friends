@@ -1,7 +1,7 @@
 import { createDocument } from 'zod-openapi';
 import { HealthSchema, ProblemSchema } from './common.js';
 import { MeSchema } from './me.js';
-import { poolPaths, socialPaths } from './openapi-phase3.js';
+import { mobilePaths, poolPaths, socialPaths } from './openapi-phase3.js';
 import { RegisterStoreRequestSchema, StoreListSchema, StoreSchema } from './stores.js';
 import {
   AddItemRequestSchema,
@@ -33,7 +33,8 @@ const json = <T extends z.ZodType>(description: string, schema: T) => ({
 });
 const body = <T extends z.ZodType>(schema: T) => ({ content: { 'application/json': { schema } } });
 const noContent = (description: string) => ({ description });
-const session = [{ sessionCookie: [] }];
+// Either the web cookie or the Android access token (ADR-0025).
+const session: Record<string, string[]>[] = [{ sessionCookie: [] }, { bearerAuth: [] }];
 const uuidParam = (name: string) => ({
   in: 'path' as const,
   name,
@@ -309,6 +310,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
       },
       ...socialPaths(),
       ...poolPaths(),
+      ...mobilePaths(),
       '/v1/me': {
         get: {
           operationId: 'getMe',
@@ -333,6 +335,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
       securitySchemes: {
         adminToken: { type: 'apiKey', in: 'header', name: 'x-admin-token' },
         sessionCookie: { type: 'apiKey', in: 'cookie', name: 'w2f.session_token' },
+        bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
       },
     },
   });
