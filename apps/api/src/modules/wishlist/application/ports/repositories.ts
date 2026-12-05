@@ -46,3 +46,60 @@ export const WISHLIST_REPOSITORY = Symbol('WishlistRepository');
 export const WISHLIST_ITEM_REPOSITORY = Symbol('WishlistItemRepository');
 export const RESERVATION_REPOSITORY = Symbol('ReservationRepository');
 export const USER_DIRECTORY = Symbol('UserDirectory');
+
+/**
+ * Ties an item's store link to the global catalog (implemented by the catalog module).
+ * Best effort: returns null when the catalog is unavailable; the item is saved either way.
+ */
+export interface CatalogLinker {
+  link(input: {
+    url: string;
+    storeDomain: string;
+    title: string;
+    brand: string | null;
+    gtin: string | null;
+    mpn: string | null;
+    imageUrl: string | null;
+    /** Only prices read from the store page count as observations of the offer. */
+    observed: {
+      priceCents: number;
+      currency: string;
+      source: 'store_api' | 'json_ld' | 'open_graph' | 'html_meta';
+    } | null;
+    confirmedProductId: string | null;
+  }): Promise<{ offerId: string; method: string; confidence: number } | null>;
+}
+
+export interface OfferSummary {
+  offerId: string;
+  storeDomain: string;
+  url: string;
+  priceCents: number | null;
+  currency: string | null;
+  availability: 'in_stock' | 'out_of_stock' | 'preorder' | 'unknown';
+  monitored: boolean;
+  lastCheckedAt: Date | null;
+}
+
+/** Read model over the catalog: known offers of the product behind each item's offer. */
+export interface CatalogReader {
+  /** For each given offer id: offers of the same product, cheapest first (max `perItem`). */
+  offersForItems(
+    offerIds: readonly string[],
+    perItem: number,
+  ): Promise<Map<string, OfferSummary[]>>;
+}
+
+/** Items whose alert may fire for a drop on any offer of `productId`. */
+export interface PriceAlertCandidates {
+  forProduct(productId: string): Promise<{ item: WishlistItem; ownerId: string }[]>;
+}
+
+export interface UserContact {
+  contact(userId: string): Promise<{ name: string; email: string } | null>;
+}
+
+export const CATALOG_LINKER = Symbol('CatalogLinker');
+export const CATALOG_READER = Symbol('CatalogReader');
+export const PRICE_ALERT_CANDIDATES = Symbol('PriceAlertCandidates');
+export const USER_CONTACT = Symbol('UserContact');

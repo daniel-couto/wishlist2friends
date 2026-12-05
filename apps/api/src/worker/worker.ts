@@ -1,21 +1,44 @@
+import { NestFactory } from '@nestjs/core';
 import { PgBoss } from 'pg-boss';
 import { pino } from 'pino';
+import { AppModule } from '../app.module.js';
 import type { Env } from '../config/env.js';
+import {
+  PRICE_DROPPED,
+  RefreshOfferPrices,
+  type PriceDroppedEvent,
+} from '../modules/catalog/catalog.public.js';
+import { PriceAlerts } from '../modules/wishlist/wishlist.public.js';
+import { DATABASE, type Database } from '../shared/db/database.js';
+import { pruneOutbox, relayOutbox } from '../shared/outbox/outbox-relay.js';
 
 /**
- * Background job runner on Postgres (pg-boss), so no Redis is needed (ADR-0008).
- * Phase 0 registers only a heartbeat schedule to prove the wiring; price refresh and
- * the outbox dispatcher arrive in later phases.
+ * Background jobs on Postgres (pg-boss), so no Redis is needed (ADR-0008). The worker boots the
+ * same Nest modules as the api (without HTTP) to reuse the use cases and their adapters.
  */
 export const HEARTBEAT_QUEUE = 'system.heartbeat';
+export const OUTBOX_QUEUE = 'system.outbox-relay';
+export const REFRESH_PRICES_QUEUE = 'catalog.refresh-prices';
+
+/** Offers re-checked per run; with a run every 10 minutes that is up to 4,320 checks a day. */
+const OFFERS_PER_RUN = 30;
 
 export async function runWorker(env: Env): Promise<PgBoss> {
   const logger = pino({ level: env.LOG_LEVEL, base: { role: 'worker' } });
+  const app = await NestFactory.createApplicationContext(AppModule.forRoot(env), {
+    bufferLogs: true,
+  });
+  const db = app.get<Database>(DATABASE);
+  const refresh = app.get(RefreshOfferPrices);
+  const alerts = app.get(PriceAlerts);
+
   const boss = new PgBoss({ connectionString: env.DATABASE_URL, max: 3 });
   boss.on('error', (error) => logger.error({ err: error }, 'pg-boss error'));
-
   await boss.start();
-  await boss.createQueue(HEARTBEAT_QUEUE);
+  for (const q of [HEARTBEAT_QUEUE, OUTBOX_QUEUE, REFRESH_PRICES_QUEUE, PRICE_DROPPED]) {
+    await boss.createQueue(q);
+  }
+
   await boss.schedule(HEARTBEAT_QUEUE, '*/5 * * * *');
   await boss.work(HEARTBEAT_QUEUE, async (jobs) => {
     logger.info({ queue: HEARTBEAT_QUEUE, count: jobs.length }, 'heartbeat');
@@ -29,9 +52,40 @@ export async function runWorker(env: Env): Promise<PgBoss> {
     }
   });
 
+  await boss.schedule(OUTBOX_QUEUE, '* * * * *');
+  await boss.work(OUTBOX_QUEUE, async () => {
+    const publisher = {
+      publish: async (type: string, eventId: string, payload: unknown) => {
+        // singletonKey = event id: a redelivered event is not queued twice while pending.
+        await boss.send(type, { eventId, payload }, { singletonKey: eventId });
+      },
+    };
+    const relayed = await relayOutbox(db, publisher, () => new Date());
+    if (relayed > 0) logger.info({ relayed }, 'outbox relayed');
+    await pruneOutbox(db, new Date(Date.now() - 7 * 86_400_000));
+  });
+
+  await boss.schedule(REFRESH_PRICES_QUEUE, '*/10 * * * *');
+  await boss.work(REFRESH_PRICES_QUEUE, async () => {
+    const report = await refresh.execute(OFFERS_PER_RUN);
+    // Job metrics (prompt §2): success/failure per store domain, as structured log fields.
+    logger.info({ job: REFRESH_PRICES_QUEUE, ...report }, 'price refresh');
+  });
+
+  await boss.work<{ eventId: string; payload: PriceDroppedEvent['payload'] }>(
+    PRICE_DROPPED,
+    async (jobs) => {
+      for (const job of jobs) {
+        const sent = await alerts.handle(job.data.payload);
+        logger.info({ eventId: job.data.eventId, sent }, 'price alerts');
+      }
+    },
+  );
+
   const stop = async (signal: string) => {
     logger.info({ signal }, 'stopping worker');
     await boss.stop({ graceful: true });
+    await app.close();
     process.exit(0);
   };
   process.once('SIGTERM', (s) => void stop(s));

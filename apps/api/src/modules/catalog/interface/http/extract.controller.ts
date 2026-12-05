@@ -6,6 +6,8 @@ import { ProblemException } from '../../../../shared/http/problem.js';
 import { ZodValidationPipe } from '../../../../shared/http/zod-validation.pipe.js';
 import { IMAGE_SIGNER, type ImageUrlSigner } from '../../../../shared/net/image-signer.js';
 import { AuthGuard, User, type CurrentUser } from '../../../identity/interface/http/auth.guard.js';
+import type { CatalogMatch } from '../../application/catalog-matching.js';
+import { MatchProduct } from '../../application/match-product.js';
 import {
   ExtractProductFromUrl,
   type ExtractProductError,
@@ -30,6 +32,7 @@ const f = <T>(field: ExtractedField<T> | undefined) =>
 export function toPreviewDto(
   p: { url: string; storeDomain: string; product: ExtractedProduct; extractedAt: Date },
   signer: ImageUrlSigner,
+  match: CatalogMatch | null = null,
 ): ProductPreview {
   return {
     url: p.url,
@@ -45,6 +48,14 @@ export function toPreviewDto(
     gtin: f(p.product.gtin),
     mpn: f(p.product.mpn),
     sku: f(p.product.sku),
+    catalogMatch: match && {
+      productId: match.product.id,
+      title: match.product.snapshot().title,
+      imageProxyUrl: signer.proxyPath(match.product.snapshot().imageUrl),
+      method: match.method as 'gtin' | 'brand_mpn' | 'same_url' | 'title_similarity',
+      confidence: match.confidence,
+      needsConfirmation: match.needsConfirmation,
+    },
   };
 }
 
@@ -56,6 +67,7 @@ export class ExtractController {
 
   constructor(
     private readonly extract: ExtractProductFromUrl,
+    private readonly match: MatchProduct,
     @Inject(IMAGE_SIGNER) private readonly signer: ImageUrlSigner,
   ) {}
 
@@ -73,7 +85,23 @@ export class ExtractController {
       });
     }
     const result = await this.extract.execute(body.url);
-    if (result.ok) return toPreviewDto(result.value, this.signer);
+    if (result.ok) {
+      const { product, url } = result.value;
+      const match = product.title
+        ? await this.match.execute(
+            url,
+            {
+              title: product.title.value,
+              brand: product.brand?.value ?? null,
+              gtin: product.gtin?.value ?? null,
+              mpn: product.mpn?.value ?? null,
+              imageUrl: product.imageUrl?.value ?? null,
+            },
+            product.priceCents?.value ?? null,
+          )
+        : null;
+      return toPreviewDto(result.value, this.signer, match);
+    }
     const e = ERRORS[result.error.kind];
     throw new ProblemException({ type: result.error.kind, title: e.title, status: e.status });
   }

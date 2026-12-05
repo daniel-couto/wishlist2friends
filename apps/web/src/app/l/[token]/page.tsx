@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { SharedWishlistSchema } from '@w2f/contracts';
+import { OffersList } from '@/components/items/offers-list';
 import { Price } from '@/components/items/price';
+import { PriceHistory } from '@/components/items/price-history';
 import { ReserveControls } from '@/components/items/reserve-controls';
 import { Alert } from '@/components/ui/alert';
 import { getCurrentUser } from '@/lib/session';
@@ -74,6 +76,8 @@ async function SharedList({ params }: { params: PageProps<'/l/[token]'>['params'
                     capturedAt={item.priceCapturedAt}
                   />
                   {item.note ? <p className="text-sm">{item.note}</p> : null}
+                  <OffersList offers={item.offers} />
+                  {item.offerId ? <PriceHistory offerId={item.offerId} /> : null}
                   {item.url ? (
                     <a
                       href={item.url}

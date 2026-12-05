@@ -59,7 +59,7 @@ export class SharedWishlistController {
       allowIndexing: s.allowIndexing,
       viewerIsOwner: r.value.viewerIsOwner,
       items: r.value.items.map((x) =>
-        toSharedItemDto(x.item, this.signer, x.reservedQuantity, x.myReservedQuantity),
+        toSharedItemDto(x.item, this.signer, x.reservedQuantity, x.myReservedQuantity, x.offers),
       ),
     };
   }

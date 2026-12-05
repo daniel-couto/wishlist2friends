@@ -4,6 +4,8 @@ import type { WishlistItem } from '../domain/wishlist-item.js';
 import type { Wishlist } from '../domain/wishlist.js';
 import { notFound, type WishlistError } from './errors.js';
 import type {
+  CatalogReader,
+  OfferSummary,
   ReservationRepository,
   UserDirectory,
   WishlistItemRepository,
@@ -12,15 +14,23 @@ import type {
 
 export interface OwnerView {
   wishlist: Wishlist;
-  items: { item: WishlistItem; reservedQuantity: number | null }[];
+  items: { item: WishlistItem; reservedQuantity: number | null; offers: OfferSummary[] }[];
 }
 
 export interface SharedView {
   wishlist: Wishlist;
   ownerName: string;
   viewerIsOwner: boolean;
-  items: { item: WishlistItem; reservedQuantity: number; myReservedQuantity: number }[];
+  items: {
+    item: WishlistItem;
+    reservedQuantity: number;
+    myReservedQuantity: number;
+    offers: OfferSummary[];
+  }[];
 }
+
+/** Known offers shown per item (cheapest first). */
+const OFFERS_PER_ITEM = 3;
 
 /** Read use cases (CQRS-light: no state changes here). */
 export class WishlistQueries {
@@ -29,7 +39,23 @@ export class WishlistQueries {
     private readonly items: WishlistItemRepository,
     private readonly reservations: ReservationRepository,
     private readonly users: UserDirectory,
+    private readonly catalog: CatalogReader,
   ) {}
+
+  private offersOf(items: WishlistItem[]): Promise<Map<string, OfferSummary[]>> {
+    const offerIds = items
+      .map((i) => i.snapshot().offerId)
+      .filter((id): id is string => id !== null);
+    return this.catalog.offersForItems(offerIds, OFFERS_PER_ITEM);
+  }
+
+  private static offersFor(
+    item: WishlistItem,
+    offers: Map<string, OfferSummary[]>,
+  ): OfferSummary[] {
+    const offerId = item.snapshot().offerId;
+    return offerId ? (offers.get(offerId) ?? []) : [];
+  }
 
   countItems(wishlistId: string): Promise<number> {
     return this.lists.countItems(wishlistId);
@@ -48,11 +74,13 @@ export class WishlistQueries {
     const totals = reveal
       ? await this.reservations.totalsByItem(items.map((i) => i.id))
       : new Map<string, number>();
+    const offers = await this.offersOf(items);
     return ok({
       wishlist,
       items: items.map((item) => ({
         item,
         reservedQuantity: reservedQuantityVisibleToOwner(reveal, totals.get(item.id) ?? 0),
+        offers: WishlistQueries.offersFor(item, offers),
       })),
     });
   }
@@ -77,6 +105,7 @@ export class WishlistQueries {
       viewerId && !viewerIsOwner
         ? await this.reservations.byUserForItems(viewerId, ids)
         : new Map<string, number>();
+    const offers = await this.offersOf(items);
     return ok({
       wishlist,
       ownerName: (await this.users.displayName(wishlist.ownerId)) ?? '',
@@ -85,6 +114,7 @@ export class WishlistQueries {
         item,
         reservedQuantity: totals.get(item.id) ?? 0,
         myReservedQuantity: mine.get(item.id) ?? 0,
+        offers: WishlistQueries.offersFor(item, offers),
       })),
     });
   }

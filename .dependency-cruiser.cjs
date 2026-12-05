@@ -41,6 +41,7 @@ module.exports = {
           '^apps/api/src/shared/kernel/',
           '^packages/domain/',
           '^packages/extractors/', // pure, framework-free (no I/O)
+          '^apps/api/src/shared/mail/mailer\\.ts$', // the Mailer port: an interface, no I/O
         ],
       },
     },
@@ -63,6 +64,10 @@ module.exports = {
           // Exception: table definitions, so infrastructure can declare foreign keys and joins
           // across modules in the single Postgres database (ADR-0005).
           '^apps/api/src/modules/[^/]+/infrastructure/[^/]+\\.schema\\.ts$',
+          // Exception: Nest composition roots may import another module's Nest module.
+          '^apps/api/src/modules/[^/]+/[^/]+\\.module\\.ts$',
+          // Exception: a module's public API file (<module>.public.ts), the only door to its use cases.
+          '^apps/api/src/modules/[^/]+/[^/]+\\.public\\.ts$',
           // Exception: the identity module's public HTTP API (AuthGuard, @User) used by every controller.
           '^apps/api/src/modules/identity/interface/http/auth\\.guard\\.ts$',
         ],

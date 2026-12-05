@@ -5,7 +5,9 @@ import { useState } from 'react';
 import type { WishlistDetail } from '@w2f/contracts';
 import { Button } from '@/components/ui/button';
 import { clientFetch, errorMessage } from '@/lib/client-api';
-import { t } from '@/i18n';
+import { formatMoney, t } from '@/i18n';
+import { OffersList } from './offers-list';
+import { PriceHistory } from './price-history';
 import { ItemForm } from './item-form';
 import { Price } from './price';
 
@@ -20,7 +22,11 @@ export function OwnerItem({ item }: { item: Item }) {
     return (
       <li className="rounded-xl border border-accent bg-surface p-4">
         <ItemForm
-          initial={{ ...item, priceSource: item.priceSource }}
+          initial={{
+            ...item,
+            priceSource: item.priceSource,
+            priceAlertBelowCents: item.priceAlertBelowCents,
+          }}
           submitLabel={t.item.save}
           onCancel={() => setEditing(false)}
           onSubmit={async ({ priceSource: _ignored, ...request }) => {
@@ -68,6 +74,13 @@ export function OwnerItem({ item }: { item: Item }) {
             : ''}
         </p>
         {item.note ? <p className="text-sm">{item.note}</p> : null}
+        {item.priceAlertBelowCents != null ? (
+          <p className="text-sm">
+            {t.item.alertSet(formatMoney(item.priceAlertBelowCents, item.currency ?? 'BRL'))}
+          </p>
+        ) : null}
+        <OffersList offers={item.offers} />
+        {item.offerId ? <PriceHistory offerId={item.offerId} /> : null}
         {error ? (
           <p role="alert" className="text-sm text-danger">
             {error}

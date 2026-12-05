@@ -120,3 +120,32 @@ test('health check is reachable through the web origin', async ({ request }) => 
   expect(response.status()).toBe(200);
   expect(await response.json()).toMatchObject({ status: 'ok' });
 });
+
+test('an item with a store link gets offers, a price alert and a history view', async ({
+  page,
+}) => {
+  const user = newUser('Duda');
+  await signUp(page, user);
+  await signIn(page, user);
+  await page.getByLabel('Nome da lista').fill('Casa nova');
+  await page.getByRole('button', { name: 'Criar lista' }).click();
+  await expect(page.getByRole('heading', { name: 'Casa nova' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Preencher manualmente' }).click();
+  await page.getByLabel('Nome', { exact: true }).fill('Aspirador robô');
+  await page.getByLabel('Preço').fill('1.299,90');
+  await page.getByLabel('Avise-me por e-mail quando custar até (opcional)').fill('999');
+  await page.getByText('Mais detalhes').click();
+  await page
+    .getByLabel('Endereço na loja')
+    .fill('https://www.exemplo-loja.com.br/aspirador?utm_source=x');
+  await page.getByRole('button', { name: 'Adicionar à lista' }).click();
+
+  const items = page.getByRole('list', { name: 'Itens da lista' });
+  await expect(items).toContainText('Alerta de preço: até R$ 999,00');
+  await expect(items.getByText('Onde encontrar')).toBeVisible();
+  await expect(items.getByRole('link', { name: /exemplo-loja\.com\.br/ })).toBeVisible();
+  await items.getByRole('button', { name: 'Ver histórico de preço' }).click();
+  await expect(items.getByText('Ainda não há histórico suficiente.')).toBeVisible();
+  await expectNoA11yViolations(page);
+});

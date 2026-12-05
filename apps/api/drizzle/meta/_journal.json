@@ -29,6 +29,13 @@
       "when": 1796483838567,
       "tag": "0003_wishlists",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796485769214,
+      "tag": "0004_catalog_offers_prices",
+      "breakpoints": true
     }
   ]
 }

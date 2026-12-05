@@ -1,9 +1,12 @@
 import type {
+  MatchMethod,
+  OfferSummary as OfferSummaryDto,
   SharedItem,
   Wishlist as WishlistDto,
   WishlistItem as WishlistItemDto,
 } from '@w2f/contracts';
 import type { ImageUrlSigner } from '../../../../shared/net/image-signer.js';
+import type { OfferSummary } from '../../application/ports/repositories.js';
 import type { WishlistItem } from '../../domain/wishlist-item.js';
 import type { Wishlist } from '../../domain/wishlist.js';
 
@@ -44,6 +47,9 @@ export function toItemDto(i: WishlistItem, signer: ImageUrlSigner): WishlistItem
     priority: s.priority,
     desiredQuantity: s.desiredQuantity,
     note: s.note,
+    offerId: s.offerId,
+    matchMethod: s.matchMethod as MatchMethod | null,
+    priceAlertBelowCents: s.priceAlertBelowCents,
     position: s.position,
     createdAt: s.createdAt.toISOString(),
     updatedAt: s.updatedAt.toISOString(),
@@ -55,7 +61,17 @@ export function toSharedItemDto(
   signer: ImageUrlSigner,
   reservedQuantity: number,
   myReservedQuantity: number,
+  offers: OfferSummary[],
 ): SharedItem {
-  const { wishlistId: _drop, ...rest } = toItemDto(i, signer);
-  return { ...rest, reservedQuantity, myReservedQuantity };
+  const {
+    wishlistId: _list,
+    priceAlertBelowCents: _alert,
+    matchMethod: _match,
+    ...rest
+  } = toItemDto(i, signer);
+  return { ...rest, reservedQuantity, myReservedQuantity, offers: offers.map(toOfferDto) };
+}
+
+export function toOfferDto(o: OfferSummary): OfferSummaryDto {
+  return { ...o, lastCheckedAt: o.lastCheckedAt?.toISOString() ?? null };
 }
