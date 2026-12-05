@@ -40,6 +40,7 @@ module.exports = {
           '^apps/api/src/modules/$1/(domain|application)/',
           '^apps/api/src/shared/kernel/',
           '^packages/domain/',
+          '^packages/extractors/', // pure, framework-free (no I/O)
         ],
       },
     },

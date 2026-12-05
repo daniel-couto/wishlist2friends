@@ -1,0 +1,30 @@
+{
+  "name": "@w2f/extractors",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure product extraction pipeline: URL normalization and HTML -> product metadata. No network I/O.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@w2f/domain": "workspace:*",
+    "entities": "9.0.0",
+    "htmlparser2": "12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@w2f/config": "workspace:*",
+    "fast-check": "4.11.0",
+    "vitest": "5.1.2"
+  }
+}
