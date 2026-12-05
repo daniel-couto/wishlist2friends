@@ -2,7 +2,7 @@
 
 Free wishlist to share with friends. No ads, no payment processing. Web + Android.
 
-Status: **Phase 4 (Android app)** — web MVP (accounts, wishlists, add by link, secret reservations, LGPD export/deletion), catalog and prices (matching, offers, daily price checks, history, price-drop alerts), and now friendships by invite link and pools ("vaquinhas") where friends pay the owner directly by Pix and the app only records declarations: it never moves money. The Android app (Kotlin, Compose) covers sign-in, lists, adding products through the share sheet, friends, reservations and pools, with an offline read cache. See [docs/adr](docs/adr/README.md) for decisions and [docs/phases](docs/phases) for phase summaries.
+Status: **Phase 5 (launch readiness)**: installable site, accessibility sweep, privacy policy and terms, security hardening, Play Store release builds ([summary](docs/phases/phase-5.md)). Before that, phase 4 (Android app) — web MVP (accounts, wishlists, add by link, secret reservations, LGPD export/deletion), catalog and prices (matching, offers, daily price checks, history, price-drop alerts), and now friendships by invite link and pools ("vaquinhas") where friends pay the owner directly by Pix and the app only records declarations: it never moves money. The Android app (Kotlin, Compose) covers sign-in, lists, adding products through the share sheet, friends, reservations and pools, with an offline read cache. See [docs/adr](docs/adr/README.md) for decisions and [docs/phases](docs/phases) for phase summaries.
 
 ## Layout
 

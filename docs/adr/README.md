@@ -33,3 +33,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0026](0026-android-architecture.md)             | Android app architecture, network client and offline cache             | Accepted                          |
 | [0027](0027-android-screenshot-tests.md)         | Android screenshot tests with Roborazzi                                | Accepted                          |
 | [0031](0031-android-release-signing.md)          | Android release builds and signing                                     | Accepted                          |
+| [0032](0032-push-notifications-deferred.md)      | Push notifications (FCM) deferred until after launch                   | Accepted                          |
