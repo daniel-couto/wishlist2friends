@@ -30,6 +30,14 @@ const EnvSchema = z.object({
   MAIL_FROM: z.string().default('Wishlist2Friends <no-reply@localhost>'),
   SMTP_URL: z.string().optional(),
 
+  /**
+   * Header carrying the real client IP, set by our edge. Production behind Cloudflare Tunnel:
+   * cf-connecting-ip (Cloudflare overwrites any client value). x-forwarded-for is spoofable.
+   */
+  CLIENT_IP_HEADER: z
+    .string()
+    .regex(/^[a-z0-9-]+$/)
+    .default('x-forwarded-for'),
   /** Dead-man's switch (e.g. Healthchecks.io): the worker pings it every 5 minutes while healthy. */
   HEALTHCHECK_PING_URL: z.url({ protocol: /^https$/ }).optional(),
   /** Page describing our crawler, sent in the User-Agent (prompt §5.2). */

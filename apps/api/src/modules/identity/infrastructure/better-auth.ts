@@ -34,6 +34,8 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
       database: { generateId: false }, // Postgres generates uuid ids (defaultRandom)
       useSecureCookies: env.NODE_ENV === 'production',
       cookiePrefix: 'w2f',
+      // Only a header our own edge sets (and overwrites) is trustworthy for rate limiting.
+      ipAddress: { ipAddressHeaders: [env.CLIENT_IP_HEADER] },
     },
     session: {
       expiresIn: 60 * 60 * 24 * 30, // 30 days

@@ -13,6 +13,7 @@ export const testEnv = (overrides: Partial<Env> = {}): Env => ({
   PUBLIC_BASE_URL: 'http://localhost:3000',
   BETTER_AUTH_SECRET: 'test-better-auth-secret-0123456789abcdef',
   IMAGE_SIGNING_SECRET: 'test-image-signing-secret-0123456789abcd',
+  CLIENT_IP_HEADER: 'x-forwarded-for',
   MAIL_TRANSPORT: 'console',
   MAIL_FROM: 'W2F <no-reply@test>',
   BOT_INFO_URL: 'https://example.test/bot',
