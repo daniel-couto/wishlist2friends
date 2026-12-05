@@ -30,6 +30,8 @@ const EnvSchema = z.object({
   MAIL_FROM: z.string().default('Wishlist2Friends <no-reply@localhost>'),
   SMTP_URL: z.string().optional(),
 
+  /** Dead-man's switch (e.g. Healthchecks.io): the worker pings it every 5 minutes while healthy. */
+  HEALTHCHECK_PING_URL: z.url({ protocol: /^https$/ }).optional(),
   /** Page describing our crawler, sent in the User-Agent (prompt §5.2). */
   BOT_INFO_URL: z.url().default('https://github.com/daniel-couto/wishlist2friends'),
 });
@@ -52,12 +54,17 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
         message: 'set both Google client id and secret',
       });
     }
-  }).safeParse(source);
+  }).safeParse(withoutEmptyValues(source));
   if (!parsed.success) {
     const details = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Invalid environment: ${details}`);
   }
   return parsed.data;
+}
+
+/** `KEY=` in a .env file means "not set", not "set to an empty string". */
+function withoutEmptyValues(source: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(source).filter(([, value]) => value !== ''));
 }
 
 export const ENV = Symbol('ENV');

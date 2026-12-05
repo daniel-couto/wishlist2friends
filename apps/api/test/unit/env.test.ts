@@ -25,4 +25,15 @@ describe('loadEnv', () => {
   it('requires SMTP_URL with the smtp transport', () => {
     expect(() => loadEnv({ ...base, MAIL_TRANSPORT: 'smtp' })).toThrow(/SMTP_URL/);
   });
+
+  it('treats empty values as unset', () => {
+    const env = loadEnv({ ...base, HEALTHCHECK_PING_URL: '', GOOGLE_CLIENT_ID: '' });
+    expect(env.HEALTHCHECK_PING_URL).toBeUndefined();
+  });
+
+  it('accepts only https heartbeat urls', () => {
+    expect(() => loadEnv({ ...base, HEALTHCHECK_PING_URL: 'http://hc-ping.com/x' })).toThrow(
+      /HEALTHCHECK_PING_URL/,
+    );
+  });
 });
