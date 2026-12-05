@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { WishlistDetailSchema } from '@w2f/contracts';
+import { MyPaymentDetailsSchema, OwnerPoolListSchema, WishlistDetailSchema } from '@w2f/contracts';
+import { Alert } from '@/components/ui/alert';
 import { AddItem } from '@/components/items/add-item';
 import { OwnerItem } from '@/components/items/owner-item';
 import { ListSettings } from '@/components/lists/list-settings';
@@ -18,11 +19,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 async function ListDetail({ params }: { params: PageProps<'/listas/[id]'>['params'] }) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const [detail, baseUrl] = await Promise.all([
-    serverGet(`/v1/wishlists/${id}`, WishlistDetailSchema, { returnTo: `/listas/${id}` }),
+  const returnTo = `/listas/${id}`;
+  const [detail, pools, pix, baseUrl] = await Promise.all([
+    serverGet(`/v1/wishlists/${id}`, WishlistDetailSchema, { returnTo }),
+    serverGet(`/v1/wishlists/${id}/pools`, OwnerPoolListSchema, { returnTo }),
+    serverGet('/v1/me/payment-details', MyPaymentDetailsSchema, { returnTo }),
     publicBaseUrl(),
   ]);
   if (!detail) return null;
+  const poolByItem = new Map((pools?.items ?? []).map((p) => [p.itemId, p]));
   const { wishlist, items } = detail;
   return (
     <>
@@ -33,6 +38,7 @@ async function ListDetail({ params }: { params: PageProps<'/listas/[id]'>['param
           {t.lists.visibility[wishlist.visibility]} · {t.lists.itemCount(wishlist.itemCount)}
         </p>
       </div>
+      {wishlist.suspended ? <Alert>{t.list.suspended}</Alert> : null}
       <Card>
         <h2 className="mb-4 text-lg font-semibold">{t.item.addTitle}</h2>
         <AddItem wishlistId={wishlist.id} />
@@ -42,7 +48,12 @@ async function ListDetail({ params }: { params: PageProps<'/listas/[id]'>['param
       ) : (
         <ul className="space-y-3" aria-label="Itens da lista">
           {items.map((item) => (
-            <OwnerItem key={item.id} item={item} />
+            <OwnerItem
+              key={item.id}
+              item={item}
+              pool={poolByItem.get(item.id) ?? null}
+              hasPix={pix?.details != null}
+            />
           ))}
         </ul>
       )}

@@ -8,14 +8,17 @@ import { clientFetch, errorMessage } from '@/lib/client-api';
 import { t } from '@/i18n';
 
 export function ReserveControls({
-  token,
+  basePath,
+  returnTo,
   itemId,
   desired,
   reserved,
   mine,
   signedIn,
 }: {
-  token: string;
+  /** `/v1/shared/<token>` or `/v1/friend-wishlists/<id>` */
+  basePath: string;
+  returnTo: string;
   itemId: string;
   desired: number;
   reserved: number;
@@ -29,12 +32,12 @@ export function ReserveControls({
   const othersReserved = reserved - mine;
   const maxForMe = desired - othersReserved;
   const [quantity, setQuantity] = useState(Math.max(1, Math.min(mine || 1, maxForMe)));
-  const path = `/v1/shared/${token}/items/${itemId}/reservation`;
+  const path = `${basePath}/items/${itemId}/reservation`;
 
   if (!signedIn) {
     return (
       <Link
-        href={`/entrar?next=${encodeURIComponent(`/l/${token}`)}`}
+        href={`/entrar?next=${encodeURIComponent(returnTo)}`}
         className={buttonClass('secondary')}
       >
         {t.shared.signInToReserve}

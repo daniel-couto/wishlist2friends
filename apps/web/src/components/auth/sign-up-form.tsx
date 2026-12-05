@@ -10,7 +10,7 @@ import { formText } from '@/lib/form';
 import { t } from '@/i18n';
 import { GoogleButton } from './google-button';
 
-export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
+export function SignUpForm({ googleEnabled, next }: { googleEnabled: boolean; next: string }) {
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -28,7 +28,7 @@ export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
           name: form.get('name'),
           email,
           password: form.get('password'),
-          callbackURL: '/listas',
+          callbackURL: next,
         },
       });
       setSentTo(email);
@@ -71,12 +71,12 @@ export function SignUpForm({ googleEnabled }: { googleEnabled: boolean }) {
       {googleEnabled ? (
         <>
           <p className="text-center text-sm text-muted">{t.auth.or}</p>
-          <GoogleButton next="/listas" onError={setError} />
+          <GoogleButton next={next} onError={setError} />
         </>
       ) : null}
       <p className="text-sm">
         {t.auth.haveAccount}{' '}
-        <Link href="/entrar" className="font-semibold underline">
+        <Link href={`/entrar?next=${encodeURIComponent(next)}`} className="font-semibold underline">
           {t.auth.signInTitle}
         </Link>
       </p>
