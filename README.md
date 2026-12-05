@@ -2,7 +2,7 @@
 
 Free wishlist to share with friends. No ads, no payment processing. Web + Android.
 
-Status: **Phase 2 (catalog and prices)** — on top of the Phase 1 web MVP (accounts, wishlists, add by link, secret reservations, LGPD export/deletion): a global product catalog with careful matching, offers from several stores, daily price checks, price history chart and price-drop e-mail alerts. See [docs/adr](docs/adr/README.md) for decisions and [docs/phases](docs/phases) for phase summaries.
+Status: **Phase 3 (friends and pools)** — web MVP (accounts, wishlists, add by link, secret reservations, LGPD export/deletion), catalog and prices (matching, offers, daily price checks, history, price-drop alerts), and now friendships by invite link and pools ("vaquinhas") where friends pay the owner directly by Pix and the app only records declarations: it never moves money. See [docs/adr](docs/adr/README.md) for decisions and [docs/phases](docs/phases) for phase summaries.
 
 ## Layout
 
