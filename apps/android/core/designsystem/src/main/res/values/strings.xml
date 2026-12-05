@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pt-BR is the default locale (values/). Other languages go in values-<lang>/ with the same keys. -->
+<resources>
+    <string name="ds_retry">Tentar de novo</string>
+    <string name="ds_error_offline">Sem conexão. Mostrando o que estava salvo.</string>
+    <string name="ds_error_unauthorized">Sua sessão terminou. Entre de novo.</string>
+    <string name="ds_error_not_found">Não encontramos isso. Talvez tenha sido removido.</string>
+    <string name="ds_error_rate_limited">Muitas tentativas. Espere um pouco e tente de novo.</string>
+    <string name="ds_error_rejected">Não foi possível concluir.</string>
+    <string name="ds_error_unexpected">Algo deu errado. Tente de novo.</string>
+</resources>

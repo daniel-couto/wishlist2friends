@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="friends_title">Amigos</string>
+    <string name="friends_invite">Convidar</string>
+    <string name="friends_invite_chooser">Enviar convite</string>
+    <string name="friends_invite_text">Vamos ser amigos no Wishlist2Friends? Aceite o convite (vale por 7 dias):</string>
+    <string name="friends_empty">Você ainda não tem amigos aqui. Toque em Convidar e mande o link para quem quiser.</string>
+    <string name="friends_back">Voltar</string>
+    <string name="friends_no_lists">Nenhuma lista compartilhada com amigos por enquanto.</string>
+    <string name="friends_list_unavailable">Esta lista não está disponível.</string>
+    <string name="friends_list_hint">Reserve o que vai dar para %1$s: assim os outros amigos não compram o mesmo presente.</string>
+    <string name="friends_reserve">Reservar</string>
+    <string name="friends_cancel_reservation">Cancelar minha reserva</string>
+    <string name="friends_reserved">Já reservado</string>
+    <string name="friends_reserved_by_me">Reservado por você</string>
+    <string name="friends_pool">Vaquinha</string>
+    <plurals name="friends_item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
+</resources>

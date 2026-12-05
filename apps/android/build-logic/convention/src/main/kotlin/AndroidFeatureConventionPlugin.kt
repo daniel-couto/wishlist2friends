@@ -24,9 +24,10 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             add("implementation", libs.lib("androidx-lifecycle-runtime-compose"))
             add("implementation", libs.lib("androidx-lifecycle-viewmodel-compose"))
             add("implementation", libs.lib("androidx-navigation-compose"))
-            add("implementation", libs.lib("androidx-hilt-navigation-compose"))
+            add("implementation", libs.lib("androidx-hilt-viewmodel-compose"))
             add("implementation", libs.lib("kotlinx-serialization-json"))
             add("testImplementation", project(":core:testing"))
+            add("testImplementation", libs.lib("androidx-navigation-testing"))
             add("testImplementation", libs.lib("roborazzi"))
             add("testImplementation", libs.lib("roborazzi-compose"))
         }

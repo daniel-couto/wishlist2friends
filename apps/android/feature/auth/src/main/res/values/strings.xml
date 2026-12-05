@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="auth_title">Wishlist2Friends</string>
+    <string name="auth_subtitle">Entre para ver suas listas e as dos seus amigos.</string>
+    <string name="auth_email">E-mail</string>
+    <string name="auth_password">Senha</string>
+    <string name="auth_submit">Entrar</string>
+    <string name="auth_submitting">Entrando…</string>
+    <string name="auth_wrong_credentials">E-mail ou senha incorretos.</string>
+    <string name="auth_forgot">Esqueci a senha</string>
+    <string name="auth_create_account">Criar conta no site</string>
+</resources>

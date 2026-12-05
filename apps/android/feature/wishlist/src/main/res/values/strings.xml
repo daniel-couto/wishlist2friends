@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="wishlist_my_lists">Minhas listas</string>
+    <string name="wishlist_new_list">Nova lista</string>
+    <string name="wishlist_list_title">Nome da lista</string>
+    <string name="wishlist_create">Criar</string>
+    <string name="wishlist_cancel">Cancelar</string>
+    <string name="wishlist_back">Voltar</string>
+    <string name="wishlist_empty">Você ainda não tem listas. Crie uma, ou compartilhe um produto de qualquer loja com o app.</string>
+    <string name="wishlist_unavailable">Esta lista não está disponível.</string>
+    <string name="wishlist_no_items">Lista vazia. Use “Compartilhar” na página de um produto para adicioná-lo aqui.</string>
+    <string name="wishlist_suspended">Esta lista foi suspensa pela moderação e não aparece para outras pessoas.</string>
+    <string name="wishlist_visibility_private">Privada</string>
+    <string name="wishlist_visibility_friends">Amigos</string>
+    <string name="wishlist_visibility_link">Link</string>
+    <plurals name="wishlist_item_count">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d itens</item>
+    </plurals>
+</resources>

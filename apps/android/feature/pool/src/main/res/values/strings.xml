@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pool_title">Vaquinha</string>
+    <string name="pool_back">Voltar</string>
+    <string name="pool_unavailable">Esta vaquinha não está disponível.</string>
+    <string name="pool_progress">%1$s confirmados de %2$s</string>
+    <string name="pool_declared">%1$s declarados pelos amigos (inclui os ainda não confirmados)</string>
+    <string name="pool_pay_direct">Pague por Pix direto para %1$s.</string>
+    <string name="pool_key">Chave: %1$s</string>
+    <string name="pool_qr_description">QR Code Pix para pagar</string>
+    <string name="pool_copy">Copiar código Pix (copia e cola)</string>
+    <string name="pool_no_intermediation">O Wishlist2Friends não recebe nem guarda dinheiro. O pagamento vai direto para quem criou a lista.</string>
+    <string name="pool_key_changed">Atenção: a chave Pix desta vaquinha foi trocada nas últimas 24 horas. Confirme com a pessoa antes de pagar.</string>
+    <string name="pool_no_pix">%1$s ainda não cadastrou uma chave Pix.</string>
+    <string name="pool_closed">Esta vaquinha foi encerrada.</string>
+    <string name="pool_declare_title">Já pagou? Avise aqui</string>
+    <string name="pool_declared_ok">Contribuição registrada. Ela conta como confirmada quando o dono da lista confirmar.</string>
+    <string name="pool_amount">Valor (R$)</string>
+    <string name="pool_amount_invalid">Digite um valor maior que zero, como 50 ou 25,90.</string>
+    <string name="pool_message">Mensagem (opcional)</string>
+    <string name="pool_anonymous">Não mostrar meu nome</string>
+    <string name="pool_declare">Registrar contribuição</string>
+    <string name="pool_mine">Suas contribuições</string>
+    <string name="pool_status_declared">aguardando confirmação</string>
+    <string name="pool_status_confirmed">confirmada</string>
+    <string name="pool_status_rejected">não recebida</string>
+    <string name="pool_withdraw">Retirar</string>
+</resources>
