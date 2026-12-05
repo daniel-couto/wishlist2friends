@@ -12,6 +12,9 @@ class HiltConventionPlugin : Plugin<Project> {
         dependencies {
             add("implementation", libs.lib("hilt-android"))
             add("ksp", libs.lib("hilt-compiler"))
+            // Hilt 2.61 bundles kotlin-metadata-jvm 2.4, which cannot read Kotlin 2.5 classes.
+            add("ksp", libs.lib("kotlin-metadata-jvm"))
+            add("annotationProcessor", libs.lib("kotlin-metadata-jvm"))
         }
     }
 }

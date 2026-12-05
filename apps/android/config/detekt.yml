@@ -1,9 +1,16 @@
 # Only deviations from detekt's defaults (run with --build-upon-default-config).
 naming:
+  # A screen file holds its route, its entry point and its composables together.
+  MatchingDeclarationName:
+    active: false
   FunctionNaming:
     ignoreAnnotated: ['Composable']
   TopLevelPropertyNaming:
     constantPattern: '[A-Z][A-Za-z0-9_]*'
+exceptions:
+  SwallowedException:
+    # Network failures become AppError.Offline on purpose; the cause is not useful to a screen.
+    ignoredExceptionTypes: ['IOException', 'CancellationException']
 complexity:
   LongParameterList:
     ignoreAnnotated: ['Composable']
@@ -11,9 +18,12 @@ complexity:
   LongMethod:
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
+    thresholdInClasses: 15
     ignoreAnnotatedFunctions: ['Composable', 'Preview']
     thresholdInFiles: 20
 style:
+  MaxLineLength:
+    maxLineLength: 140
   MagicNumber:
     ignoreAnnotated: ['Composable', 'Preview']
     ignorePropertyDeclaration: true

@@ -27,11 +27,16 @@ internal suspend fun <T> apiCall(call: suspend () -> Response<T>): Result<T> = t
     Result.failure(AppException(AppError.Unexpected(e.message)))
 }
 
+private const val HTTP_UNAUTHORIZED = 401
+private const val HTTP_NOT_FOUND = 404
+private const val HTTP_TOO_MANY_REQUESTS = 429
+private val CLIENT_ERRORS = 400..499
+
 private fun errorFor(response: Response<*>): AppError = when (response.code()) {
-    401 -> AppError.Unauthorized
-    404 -> AppError.NotFound
-    429 -> AppError.RateLimited
-    in 400..499 -> {
+    HTTP_UNAUTHORIZED -> AppError.Unauthorized
+    HTTP_NOT_FOUND -> AppError.NotFound
+    HTTP_TOO_MANY_REQUESTS -> AppError.RateLimited
+    in CLIENT_ERRORS -> {
         val problem = response.errorBody()?.string()?.let {
             runCatching { NetworkJson.decodeFromString(Problem.serializer(), it) }.getOrNull()
         }

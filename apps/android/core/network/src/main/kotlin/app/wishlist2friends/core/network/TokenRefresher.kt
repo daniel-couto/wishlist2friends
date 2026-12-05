@@ -50,7 +50,7 @@ class TokenRefresher(
                 when {
                     res.isSuccessful -> json.decodeFromString(MobileTokenPair.serializer(), res.body.string())
                     // 400/401: the refresh token is gone or was reused. The session is over.
-                    res.code in 400..499 -> null.also { tokens.write(null) }
+                    res.code in CLIENT_ERRORS -> null.also { tokens.write(null) }
                     else -> return null
                 }
             }
@@ -70,5 +70,6 @@ class TokenRefresher(
 
     private companion object {
         val JSON = "application/json".toMediaType()
+        val CLIENT_ERRORS = 400..499
     }
 }

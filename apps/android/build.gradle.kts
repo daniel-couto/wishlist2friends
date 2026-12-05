@@ -16,10 +16,9 @@ plugins {
 val ktlint: Configuration by configurations.creating
 val detekt: Configuration by configurations.creating
 
-// ktlint-cli publishes a plain and a shadowed jar; take the plain one with its dependencies.
-listOf(ktlint, detekt).forEach { cfg ->
-    cfg.attributes { attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL)) }
-}
+// ktlint-cli publishes a plain jar and a self-contained (shadowed) one; the CLI needs the latter.
+ktlint.attributes { attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.SHADOWED)) }
+detekt.attributes { attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL)) }
 
 dependencies {
     ktlint(libs.ktlint.cli)
