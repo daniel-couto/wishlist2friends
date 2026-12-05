@@ -71,6 +71,35 @@ const itemFields = {
   note: z.string().trim().max(500).nullable().describe('Color, size, voltage...'),
 };
 
+export const MatchMethodSchema = z
+  .enum(['gtin', 'brand_mpn', 'same_url', 'user_confirmed', 'new_product'])
+  .describe('How the item was tied to the global catalog')
+  .meta({ id: 'MatchMethod' });
+
+export const OfferSummarySchema = z
+  .object({
+    offerId: z.uuid(),
+    storeDomain: z.string(),
+    url: z.string(),
+    priceCents: z.number().int().nullable(),
+    currency: z.string().nullable(),
+    availability: AvailabilitySchema,
+    monitored: z
+      .boolean()
+      .describe('false when the store refused automated reading; the price is the last known one'),
+    lastCheckedAt: z.iso.datetime().nullable(),
+  })
+  .describe('A known offer of the same product. Prices may have changed since lastCheckedAt.')
+  .meta({ id: 'OfferSummary' });
+
+const priceAlert = z
+  .number()
+  .int()
+  .min(1)
+  .max(1_000_000_000)
+  .nullable()
+  .describe('E-mail the owner when an offer costs at most this much (item currency, cents)');
+
 export const WishlistItemSchema = z
   .object({
     id: z.uuid(),
@@ -83,6 +112,9 @@ export const WishlistItemSchema = z
     storeDomain: z.string().nullable(),
     priceSource: ExtractionSourceSchema.nullable(),
     priceCapturedAt: z.iso.datetime().nullable(),
+    offerId: z.uuid().nullable().describe('Catalog offer for the item URL (null without a link)'),
+    matchMethod: MatchMethodSchema.nullable(),
+    priceAlertBelowCents: priceAlert,
     position: z.number().int(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
@@ -106,6 +138,12 @@ export const AddItemRequestSchema = z
     priceSource: ExtractionSourceSchema.optional().describe(
       'Where the price came from; "manual" when typed by the user',
     ),
+    confirmedProductId: z
+      .uuid()
+      .nullable()
+      .optional()
+      .describe('Catalog product the user confirmed from a "is it this one?" suggestion'),
+    priceAlertBelowCents: priceAlert.optional(),
   })
   .refine((v) => v.priceCents == null || v.currency != null, {
     path: ['currency'],
@@ -127,13 +165,19 @@ export const UpdateItemRequestSchema = z
     priority: PrioritySchema.optional(),
     desiredQuantity: itemFields.desiredQuantity.optional(),
     note: itemFields.note.optional(),
+    priceAlertBelowCents: priceAlert.optional(),
   })
   .meta({ id: 'UpdateItemRequest' });
 
 export const WishlistDetailSchema = z
   .object({
     wishlist: WishlistSchema,
-    items: z.array(WishlistItemSchema.extend({ reservedQuantity: z.number().int().nullable() })),
+    items: z.array(
+      WishlistItemSchema.extend({
+        reservedQuantity: z.number().int().nullable(),
+        offers: z.array(OfferSummarySchema),
+      }),
+    ),
   })
   .describe('Owner view. reservedQuantity is null unless revealReservationsToOwner is true.')
   .meta({ id: 'WishlistDetail' });
@@ -142,8 +186,13 @@ export const WishlistListSchema = z
   .object({ items: z.array(WishlistSchema) })
   .meta({ id: 'WishlistList' });
 
-export const SharedItemSchema = WishlistItemSchema.omit({ wishlistId: true })
+export const SharedItemSchema = WishlistItemSchema.omit({
+  wishlistId: true,
+  priceAlertBelowCents: true,
+  matchMethod: true,
+})
   .extend({
+    offers: z.array(OfferSummarySchema).describe('Best known offers, cheapest first'),
     reservedQuantity: z.number().int().describe('Units reserved by everyone'),
     myReservedQuantity: z
       .number()
@@ -192,9 +241,42 @@ export const ProductPreviewSchema = z
     gtin: field(z.string()),
     mpn: field(z.string()),
     sku: field(z.string()),
+    catalogMatch: z
+      .object({
+        productId: z.uuid(),
+        title: z.string(),
+        imageProxyUrl: z.string().nullable(),
+        method: z.enum(['gtin', 'brand_mpn', 'same_url', 'title_similarity']),
+        confidence: z.number().min(0).max(1),
+        needsConfirmation: z
+          .boolean()
+          .describe('true for title similarity: ask "is it this one?" and send confirmedProductId'),
+      })
+      .nullable(),
   })
   .describe('Facts read from the page. The user reviews and edits them before adding the item.')
   .meta({ id: 'ProductPreview' });
+
+export const PriceHistorySchema = z
+  .object({
+    offer: OfferSummarySchema,
+    points: z.array(
+      z.object({
+        priceCents: z.number().int(),
+        currency: z.string(),
+        availability: AvailabilitySchema,
+        capturedAt: z.iso.datetime(),
+      }),
+    ),
+  })
+  .describe('Price changes of one offer over the last 180 days, oldest first')
+  .meta({ id: 'PriceHistory' });
+
+export const MergeProductsRequestSchema = z
+  .object({ intoProductId: z.uuid() })
+  .meta({ id: 'MergeProductsRequest' });
+
+export const ProductRefSchema = z.object({ productId: z.uuid() }).meta({ id: 'ProductRef' });
 
 export type Wishlist = z.infer<typeof WishlistSchema>;
 export type CreateWishlistRequest = z.infer<typeof CreateWishlistRequestSchema>;
@@ -213,3 +295,8 @@ export type Visibility = z.infer<typeof VisibilitySchema>;
 export type Priority = z.infer<typeof PrioritySchema>;
 export type Availability = z.infer<typeof AvailabilitySchema>;
 export type ExtractionSource = z.infer<typeof ExtractionSourceSchema>;
+export type OfferSummary = z.infer<typeof OfferSummarySchema>;
+export type MatchMethod = z.infer<typeof MatchMethodSchema>;
+export type PriceHistory = z.infer<typeof PriceHistorySchema>;
+export type MergeProductsRequest = z.infer<typeof MergeProductsRequestSchema>;
+export type ProductRef = z.infer<typeof ProductRefSchema>;

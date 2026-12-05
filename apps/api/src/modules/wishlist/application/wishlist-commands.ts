@@ -9,7 +9,11 @@ import {
 } from '../domain/wishlist-item.js';
 import { Wishlist, type Visibility } from '../domain/wishlist.js';
 import { notFound, type WishlistError } from './errors.js';
-import type { WishlistItemRepository, WishlistRepository } from './ports/repositories.js';
+import type {
+  CatalogLinker,
+  WishlistItemRepository,
+  WishlistRepository,
+} from './ports/repositories.js';
 
 export const MAX_ITEMS_PER_LIST = 500;
 
@@ -27,6 +31,9 @@ export interface AddItemInput {
   priority: Priority;
   desiredQuantity: number;
   note?: string | null;
+  /** Product the user confirmed from a "is it this one?" suggestion. */
+  confirmedProductId?: string | null;
+  priceAlertBelowCents?: number | null;
 }
 
 /**
@@ -40,6 +47,7 @@ export class WishlistCommands {
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
     private readonly tokens: TokenGenerator,
+    private readonly catalog: CatalogLinker,
   ) {}
 
   async create(
@@ -125,27 +133,74 @@ export class WishlistCommands {
         wishlistId,
         position: await this.items.nextPosition(wishlistId),
         ...details,
+        priceAlertBelowCents: input.priceAlertBelowCents ?? null,
       },
       now,
     );
+    await this.linkToCatalog(item, input.confirmedProductId ?? null);
     await this.items.save(item);
     return ok(item);
+  }
+
+  /** Links (or unlinks) the item to the global catalog based on its current store URL. */
+  private async linkToCatalog(
+    item: WishlistItem,
+    confirmedProductId: string | null,
+  ): Promise<void> {
+    const s = item.snapshot();
+    const now = this.clock.now();
+    if (!s.url || !s.storeDomain) {
+      item.linkToCatalog({ offerId: null, matchMethod: null, matchConfidence: null }, now);
+      return;
+    }
+    const fromStore = s.priceSource !== null && s.priceSource !== 'manual';
+    const link = await this.catalog.link({
+      url: s.url,
+      storeDomain: s.storeDomain,
+      title: s.title,
+      brand: s.brand,
+      gtin: s.gtin,
+      mpn: s.mpn,
+      imageUrl: s.imageUrl,
+      observed:
+        fromStore && s.priceCents !== null && s.currency !== null
+          ? {
+              priceCents: s.priceCents,
+              currency: s.currency,
+              source: s.priceSource,
+            }
+          : null,
+      confirmedProductId,
+    });
+    if (link) {
+      item.linkToCatalog(
+        { offerId: link.offerId, matchMethod: link.method, matchConfidence: link.confidence },
+        now,
+      );
+    }
   }
 
   async updateItem(
     ownerId: string,
     wishlistId: string,
     itemId: string,
-    changes: Partial<Omit<ItemDetails, 'storeDomain' | 'priceSource' | 'priceCapturedAt'>>,
+    changes: Partial<Omit<ItemDetails, 'storeDomain' | 'priceSource' | 'priceCapturedAt'>> & {
+      priceAlertBelowCents?: number | null;
+    },
   ): Promise<Result<WishlistItem, WishlistError>> {
     const item = await this.ownedItem(ownerId, wishlistId, itemId);
     if (!item) return err(notFound);
-    const patch: Partial<ItemDetails> = { ...changes };
-    if (changes.url !== undefined) {
-      patch.url = changes.url ? normalizeProductUrl(changes.url) : null;
+    const { priceAlertBelowCents, ...details } = changes;
+    const patch: Partial<ItemDetails> = { ...details };
+    const previousUrl = item.url;
+    if (details.url !== undefined) {
+      patch.url = details.url ? normalizeProductUrl(details.url) : null;
       patch.storeDomain = patch.url ? storeDomainOf(patch.url) : null;
     }
-    item.update(patch, this.clock.now());
+    const now = this.clock.now();
+    item.update(patch, now);
+    if (priceAlertBelowCents !== undefined) item.setPriceAlert(priceAlertBelowCents, now);
+    if (item.url !== previousUrl) await this.linkToCatalog(item, null);
     await this.items.save(item);
     return ok(item);
   }

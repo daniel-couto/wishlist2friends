@@ -16,13 +16,30 @@ import { ListStores } from './application/list-stores.js';
 import { RegisterStore } from './application/register-store.js';
 import { DrizzleStoreRepository } from './infrastructure/drizzle-store.repository.js';
 import { StoresController } from './interface/http/stores.controller.js';
+import { GetPriceHistory } from './application/get-price-history.js';
+import { LinkToCatalog } from './application/link-to-catalog.js';
+import { MatchProduct } from './application/match-product.js';
+import {
+  OFFER_REPOSITORY,
+  PRODUCT_REPOSITORY,
+  type OfferRepository,
+  type ProductRepository,
+} from './application/ports/catalog-repositories.js';
+import { ProductAdmin } from './application/product-admin.js';
+import { RefreshOfferPrices } from './application/refresh-offer-prices.js';
+import {
+  DrizzleOfferRepository,
+  DrizzleProductRepository,
+} from './infrastructure/drizzle-catalog.repositories.js';
+import { OffersController } from './interface/http/offers.controller.js';
+import { ProductAdminController } from './interface/http/product-admin.controller.js';
 
 /**
  * Composition root of the catalog module. Use cases are plain classes (no Nest decorators),
  * so they are wired here with factories; that keeps application/ free of framework imports.
  */
 @Module({
-  controllers: [StoresController, ExtractController],
+  controllers: [StoresController, ExtractController, OffersController, ProductAdminController],
   providers: [
     {
       provide: STORE_REPOSITORY,
@@ -55,6 +72,45 @@ import { StoresController } from './interface/http/stores.controller.js';
       inject: [STORE_REPOSITORY],
       useFactory: (repo: StoreRepository) => new ListStores(repo),
     },
+    {
+      provide: PRODUCT_REPOSITORY,
+      inject: [DATABASE],
+      useFactory: (db: Database): ProductRepository => new DrizzleProductRepository(db),
+    },
+    {
+      provide: OFFER_REPOSITORY,
+      inject: [DATABASE],
+      useFactory: (db: Database): OfferRepository => new DrizzleOfferRepository(db),
+    },
+    {
+      provide: LinkToCatalog,
+      inject: [PRODUCT_REPOSITORY, OFFER_REPOSITORY, CLOCK, ID_GENERATOR],
+      useFactory: (p: ProductRepository, o: OfferRepository, c: Clock, ids: IdGenerator) =>
+        new LinkToCatalog(p, o, c, ids),
+    },
+    {
+      provide: MatchProduct,
+      inject: [PRODUCT_REPOSITORY, OFFER_REPOSITORY],
+      useFactory: (p: ProductRepository, o: OfferRepository) => new MatchProduct(p, o),
+    },
+    {
+      provide: RefreshOfferPrices,
+      inject: [OFFER_REPOSITORY, ExtractProductFromUrl, CLOCK, ID_GENERATOR],
+      useFactory: (o: OfferRepository, e: ExtractProductFromUrl, c: Clock, ids: IdGenerator) =>
+        new RefreshOfferPrices(o, e, c, ids),
+    },
+    {
+      provide: ProductAdmin,
+      inject: [PRODUCT_REPOSITORY, OFFER_REPOSITORY, CLOCK, ID_GENERATOR],
+      useFactory: (p: ProductRepository, o: OfferRepository, c: Clock, ids: IdGenerator) =>
+        new ProductAdmin(p, o, c, ids),
+    },
+    {
+      provide: GetPriceHistory,
+      inject: [OFFER_REPOSITORY, CLOCK],
+      useFactory: (o: OfferRepository, c: Clock) => new GetPriceHistory(o, () => c.now()),
+    },
   ],
+  exports: [LinkToCatalog, RefreshOfferPrices],
 })
 export class CatalogModule {}

@@ -206,6 +206,178 @@
         }
       }
     },
+    "/v1/offers/{offerId}/price-history": {
+      "get": {
+        "operationId": "getPriceHistory",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Price history of the offer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceHistory"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown offer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/products/{productId}/merge": {
+      "post": {
+        "operationId": "mergeProducts",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MergeProductsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Surviving product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductRef"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Same product",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid admin token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown product",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/admin/offers/{offerId}/split": {
+      "post": {
+        "operationId": "splitOffer",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "adminToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offerId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "New product holding the offer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductRef"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid admin token",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown offer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/images": {
       "get": {
         "operationId": "getImage",
@@ -1082,6 +1254,19 @@
           "url"
         ]
       },
+      "MergeProductsRequest": {
+        "type": "object",
+        "properties": {
+          "intoProductId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "intoProductId"
+        ]
+      },
       "CreateWishlistRequest": {
         "type": "object",
         "properties": {
@@ -1267,6 +1452,32 @@
           "priceSource": {
             "description": "Where the price came from; \"manual\" when typed by the user",
             "$ref": "#/components/schemas/ExtractionSource"
+          },
+          "confirmedProductId": {
+            "description": "Catalog product the user confirmed from a \"is it this one?\" suggestion",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceAlertBelowCents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "E-mail the owner when an offer costs at most this much (item currency, cents)"
           }
         },
         "required": [
@@ -1410,6 +1621,19 @@
               }
             ],
             "description": "Color, size, voltage..."
+          },
+          "priceAlertBelowCents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "E-mail the owner when an offer costs at most this much (item currency, cents)"
           }
         }
       },
@@ -1779,6 +2003,59 @@
                 "type": "null"
               }
             ]
+          },
+          "catalogMatch": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "productId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "imageProxyUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "gtin",
+                      "brand_mpn",
+                      "same_url",
+                      "title_similarity"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "needsConfirmation": {
+                    "type": "boolean",
+                    "description": "true for title similarity: ask \"is it this one?\" and send confirmedProductId"
+                  }
+                },
+                "required": [
+                  "productId",
+                  "title",
+                  "imageProxyUrl",
+                  "method",
+                  "confidence",
+                  "needsConfirmation"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1794,7 +2071,8 @@
           "availability",
           "gtin",
           "mpn",
-          "sku"
+          "sku",
+          "catalogMatch"
         ],
         "additionalProperties": false,
         "description": "Facts read from the page. The user reviews and edits them before adding the item."
@@ -1807,6 +2085,130 @@
           "preorder",
           "unknown"
         ]
+      },
+      "PriceHistory": {
+        "type": "object",
+        "properties": {
+          "offer": {
+            "$ref": "#/components/schemas/OfferSummary"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "priceCents": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "availability": {
+                  "$ref": "#/components/schemas/Availability"
+                },
+                "capturedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                }
+              },
+              "required": [
+                "priceCents",
+                "currency",
+                "availability",
+                "capturedAt"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "offer",
+          "points"
+        ],
+        "additionalProperties": false,
+        "description": "Price changes of one offer over the last 180 days, oldest first"
+      },
+      "OfferSummary": {
+        "type": "object",
+        "properties": {
+          "offerId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "storeDomain": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "priceCents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "availability": {
+            "$ref": "#/components/schemas/Availability"
+          },
+          "monitored": {
+            "type": "boolean",
+            "description": "false when the store refused automated reading; the price is the last known one"
+          },
+          "lastCheckedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "offerId",
+          "storeDomain",
+          "url",
+          "priceCents",
+          "currency",
+          "availability",
+          "monitored",
+          "lastCheckedAt"
+        ],
+        "additionalProperties": false,
+        "description": "A known offer of the same product. Prices may have changed since lastCheckedAt."
+      },
+      "ProductRef": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "additionalProperties": false
       },
       "WishlistList": {
         "type": "object",
@@ -2061,6 +2463,42 @@
                     }
                   ]
                 },
+                "offerId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "Catalog offer for the item URL (null without a link)"
+                },
+                "matchMethod": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/MatchMethod"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "priceAlertBelowCents": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "E-mail the owner when an offer costs at most this much (item currency, cents)"
+                },
                 "position": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -2087,6 +2525,12 @@
                       "type": "null"
                     }
                   ]
+                },
+                "offers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OfferSummary"
+                  }
                 }
               },
               "required": [
@@ -2108,10 +2552,14 @@
                 "storeDomain",
                 "priceSource",
                 "priceCapturedAt",
+                "offerId",
+                "matchMethod",
+                "priceAlertBelowCents",
                 "position",
                 "createdAt",
                 "updatedAt",
-                "reservedQuantity"
+                "reservedQuantity",
+                "offers"
               ],
               "additionalProperties": false
             }
@@ -2123,6 +2571,17 @@
         ],
         "additionalProperties": false,
         "description": "Owner view. reservedQuantity is null unless revealReservationsToOwner is true."
+      },
+      "MatchMethod": {
+        "type": "string",
+        "enum": [
+          "gtin",
+          "brand_mpn",
+          "same_url",
+          "user_confirmed",
+          "new_product"
+        ],
+        "description": "How the item was tied to the global catalog"
       },
       "WishlistItem": {
         "type": "object",
@@ -2289,6 +2748,42 @@
               }
             ]
           },
+          "offerId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Catalog offer for the item URL (null without a link)"
+          },
+          "matchMethod": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MatchMethod"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priceAlertBelowCents": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "E-mail the owner when an offer costs at most this much (item currency, cents)"
+          },
           "position": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -2324,6 +2819,9 @@
           "storeDomain",
           "priceSource",
           "priceCapturedAt",
+          "offerId",
+          "matchMethod",
+          "priceAlertBelowCents",
           "position",
           "createdAt",
           "updatedAt"
@@ -2529,6 +3027,19 @@
               }
             ]
           },
+          "offerId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Catalog offer for the item URL (null without a link)"
+          },
           "position": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -2543,6 +3054,13 @@
             "type": "string",
             "format": "date-time",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OfferSummary"
+            },
+            "description": "Best known offers, cheapest first"
           },
           "reservedQuantity": {
             "type": "integer",
@@ -2575,9 +3093,11 @@
           "storeDomain",
           "priceSource",
           "priceCapturedAt",
+          "offerId",
           "position",
           "createdAt",
           "updatedAt",
+          "offers",
           "reservedQuantity",
           "myReservedQuantity"
         ],

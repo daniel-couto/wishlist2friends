@@ -6,7 +6,10 @@ import {
   AddItemRequestSchema,
   CreateWishlistRequestSchema,
   ExtractRequestSchema,
+  MergeProductsRequestSchema,
+  PriceHistorySchema,
   ProductPreviewSchema,
+  ProductRefSchema,
   ReserveRequestSchema,
   SharedWishlistSchema,
   UpdateItemRequestSchema,
@@ -110,6 +113,45 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
             '422': problem('Store does not allow automated reading'),
             '429': problem('Too many requests'),
             '502': problem('Store page unreachable'),
+          },
+        },
+      },
+      '/v1/offers/{offerId}/price-history': {
+        get: {
+          operationId: 'getPriceHistory',
+          tags: ['catalog'],
+          parameters: [uuidParam('offerId')],
+          responses: {
+            '200': json('Price history of the offer', PriceHistorySchema),
+            '404': problem('Unknown offer'),
+          },
+        },
+      },
+      '/v1/admin/products/{productId}/merge': {
+        post: {
+          operationId: 'mergeProducts',
+          tags: ['admin'],
+          security: [{ adminToken: [] }],
+          parameters: [uuidParam('productId')],
+          requestBody: body(MergeProductsRequestSchema),
+          responses: {
+            '200': json('Surviving product', ProductRefSchema),
+            '400': problem('Same product'),
+            '401': problem('Missing or invalid admin token'),
+            '404': problem('Unknown product'),
+          },
+        },
+      },
+      '/v1/admin/offers/{offerId}/split': {
+        post: {
+          operationId: 'splitOffer',
+          tags: ['admin'],
+          security: [{ adminToken: [] }],
+          parameters: [uuidParam('offerId')],
+          responses: {
+            '200': json('New product holding the offer', ProductRefSchema),
+            '401': problem('Missing or invalid admin token'),
+            '404': problem('Unknown offer'),
           },
         },
       },
