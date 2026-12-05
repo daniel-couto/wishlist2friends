@@ -35,3 +35,13 @@ Date: 2026-12-05
 | `./gradlew ktlintCheck detekt`                                                  | Style and static analysis (`ktlintFormat` fixes style)                      |
 | `./gradlew verifyRoborazziDebug` / `recordRoborazziDebug`                       | Check or update screenshot baselines                                        |
 | `./gradlew :core:network:openApiGenerate`                                       | Regenerate the client after `pnpm build` changed the contract               |
+
+## Risks and assumptions
+
+- [Certeza] CI builds the debug APK and passes ktlint, detekt, unit/UI tests, Konsist and screenshot verification (run on commit f24895f).
+- [Certeza] The generated client compiles against the current contract; a contract change that breaks the app fails the Android check.
+- [Provável] Sign-in, refresh and offline cache work end to end on a device: each piece is tested in isolation (MockWebServer, fakes), but nothing has run against a live API from a phone.
+- [Provável] minSdk 26 covers nearly all active Android devices in Brazil.
+- [Provável] Robolectric 4.18.1 does not support API 37 yet, so tests run on API 35; screenshots are close to a real device, not identical.
+- [Chute] The provisional `applicationId` `app.wishlist2friends` is free on the Play Store.
+- Risk: Hilt 2.61 needs a newer `kotlin-metadata-jvm` for Kotlin 2.5 (added to the processor path). A Hilt release that bundles it makes this workaround removable.
