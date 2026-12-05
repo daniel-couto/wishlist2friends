@@ -21,6 +21,11 @@ import {
   ReportRequestSchema,
   SuspendRequestSchema,
 } from './social.js';
+import {
+  MobileRefreshRequestSchema,
+  MobileSignInRequestSchema,
+  MobileTokenPairSchema,
+} from './mobile.js';
 import { ReserveRequestSchema, SharedWishlistSchema } from './wishlists.js';
 
 const problem = (description: string) => ({
@@ -33,7 +38,7 @@ const json = <T extends z.ZodType>(description: string, schema: T) => ({
 });
 const body = <T extends z.ZodType>(schema: T) => ({ content: { 'application/json': { schema } } });
 const noContent = (description: string) => ({ description });
-const session = [{ sessionCookie: [] }];
+const session: Record<string, string[]>[] = [{ sessionCookie: [] }, { bearerAuth: [] }];
 const admin = [{ adminToken: [] }];
 const uuidParam = (name: string) => ({
   in: 'path' as const,
@@ -391,6 +396,44 @@ export function poolPaths() {
         parameters: [uuidParam('id'), uuidParam('poolId')],
         requestBody: body(DeclareContributionRequestSchema),
         responses: { '201': json('Declared', ContributionSchema), ...contributionErrors },
+      },
+    },
+  };
+}
+
+/** Token flow for the Android app (Phase 4, ADR-0025). */
+export function mobilePaths() {
+  return {
+    '/v1/mobile/sign-in': {
+      post: {
+        operationId: 'mobileSignIn',
+        tags: ['mobile'],
+        requestBody: body(MobileSignInRequestSchema),
+        responses: {
+          '200': json('Signed in', MobileTokenPairSchema),
+          '401': problem('Wrong e-mail or password'),
+          '403': problem('E-mail not verified'),
+          '429': problem('Too many attempts'),
+        },
+      },
+    },
+    '/v1/mobile/token': {
+      post: {
+        operationId: 'mobileRefresh',
+        tags: ['mobile'],
+        requestBody: body(MobileRefreshRequestSchema),
+        responses: {
+          '200': json('New pair; the old refresh token is spent', MobileTokenPairSchema),
+          '401': problem('Invalid, expired or reused refresh token: sign in again'),
+        },
+      },
+    },
+    '/v1/mobile/sign-out': {
+      post: {
+        operationId: 'mobileSignOut',
+        tags: ['mobile'],
+        requestBody: body(MobileRefreshRequestSchema),
+        responses: { '204': noContent('Signed out on this device') },
       },
     },
   };

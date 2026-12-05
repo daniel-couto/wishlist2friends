@@ -4,5 +4,12 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { buildOpenApiDocument } from './openapi.js';
 
-const target = fileURLToPath(new URL('../openapi.json', import.meta.url));
-writeFileSync(target, `${JSON.stringify(buildOpenApiDocument(), null, 2)}\n`);
+const write = (name: string, doc: unknown) =>
+  writeFileSync(
+    fileURLToPath(new URL(`../${name}`, import.meta.url)),
+    `${JSON.stringify(doc, null, 2)}\n`,
+  );
+
+write('openapi.json', buildOpenApiDocument());
+// Same contract in OpenAPI 3.0 for the Kotlin client generator, whose 3.1 support is still partial.
+write('openapi-3.0.json', buildOpenApiDocument('3.0.3'));

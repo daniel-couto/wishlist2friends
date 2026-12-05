@@ -1,7 +1,7 @@
 import { createDocument } from 'zod-openapi';
 import { HealthSchema, ProblemSchema } from './common.js';
 import { MeSchema } from './me.js';
-import { poolPaths, socialPaths } from './openapi-phase3.js';
+import { mobilePaths, poolPaths, socialPaths } from './openapi-phase3.js';
 import { RegisterStoreRequestSchema, StoreListSchema, StoreSchema } from './stores.js';
 import {
   AddItemRequestSchema,
@@ -33,7 +33,8 @@ const json = <T extends z.ZodType>(description: string, schema: T) => ({
 });
 const body = <T extends z.ZodType>(schema: T) => ({ content: { 'application/json': { schema } } });
 const noContent = (description: string) => ({ description });
-const session = [{ sessionCookie: [] }];
+// Either the web cookie or the Android access token (ADR-0025).
+const session: Record<string, string[]>[] = [{ sessionCookie: [] }, { bearerAuth: [] }];
 const uuidParam = (name: string) => ({
   in: 'path' as const,
   name,
@@ -52,9 +53,11 @@ const authErrors = { '401': problem('Not signed in') };
  * Single source of truth for the HTTP contract. The api validates with the same Zod schemas,
  * and a contract test checks every route listed here is served by the api.
  */
-export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
+export function buildOpenApiDocument(
+  version: '3.1.0' | '3.0.3' = '3.1.0',
+): ReturnType<typeof createDocument> {
   return createDocument({
-    openapi: '3.1.0',
+    openapi: version,
     info: { title: 'Wishlist2Friends API', version: '0.1.0' },
     servers: [{ url: '/' }],
     paths: {
@@ -309,6 +312,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
       },
       ...socialPaths(),
       ...poolPaths(),
+      ...mobilePaths(),
       '/v1/me': {
         get: {
           operationId: 'getMe',
@@ -333,6 +337,7 @@ export function buildOpenApiDocument(): ReturnType<typeof createDocument> {
       securitySchemes: {
         adminToken: { type: 'apiKey', in: 'header', name: 'x-admin-token' },
         sessionCookie: { type: 'apiKey', in: 'cookie', name: 'w2f.session_token' },
+        bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
       },
     },
   });

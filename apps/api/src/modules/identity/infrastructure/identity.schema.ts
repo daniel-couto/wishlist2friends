@@ -66,3 +66,22 @@ export const verifications = pgTable(
   },
   (t) => [index('verifications_identifier_idx').on(t.identifier)],
 );
+
+/**
+ * Android refresh tokens (ADR-0025). Each Better Auth session signed in from the app has one
+ * rotating family: a token is valid once; presenting a used one revokes the whole session.
+ */
+export const mobileRefreshTokens = pgTable(
+  'mobile_refresh_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => sessions.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull().unique('mobile_refresh_tokens_hash_unique'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+  },
+  (t) => [index('mobile_refresh_tokens_session_idx').on(t.sessionId)],
+);

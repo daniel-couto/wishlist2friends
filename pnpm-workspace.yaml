@@ -23,3 +23,4 @@ minimumReleaseAgeExclude:
   - '@swc/core-win32-ia32-msvc@1.16.30'
   - '@swc/core-win32-x64-msvc@1.16.30'
   - '@swc/core@1.16.30'
+  - jose@6.3.0

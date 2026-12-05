@@ -2,13 +2,14 @@
 
 Free wishlist to share with friends. No ads, no payment processing. Web + Android.
 
-Status: **Phase 3 (friends and pools)** — web MVP (accounts, wishlists, add by link, secret reservations, LGPD export/deletion), catalog and prices (matching, offers, daily price checks, history, price-drop alerts), and now friendships by invite link and pools ("vaquinhas") where friends pay the owner directly by Pix and the app only records declarations: it never moves money. See [docs/adr](docs/adr/README.md) for decisions and [docs/phases](docs/phases) for phase summaries.
+Status: **Phase 4 (Android app)** — web MVP (accounts, wishlists, add by link, secret reservations, LGPD export/deletion), catalog and prices (matching, offers, daily price checks, history, price-drop alerts), and now friendships by invite link and pools ("vaquinhas") where friends pay the owner directly by Pix and the app only records declarations: it never moves money. The Android app (Kotlin, Compose) covers sign-in, lists, adding products through the share sheet, friends, reservations and pools, with an offline read cache. See [docs/adr](docs/adr/README.md) for decisions and [docs/phases](docs/phases) for phase summaries.
 
 ## Layout
 
 ```
 apps/api            NestJS + Fastify. One image, two roles: ROLE=api | ROLE=worker
 apps/web            Next.js 16 (App Router). Proxies /v1 and /api/auth to the api (same origin)
+apps/android        Kotlin + Jetpack Compose app (Gradle; see docs/phases/phase-4.md)
 packages/extractors Product data from HTML (JSON-LD, Open Graph, meta)
 packages/domain     Framework-free primitives (Money, Gtin, Email, Result)
 packages/contracts  Zod schemas for the HTTP contract + generated openapi.json
