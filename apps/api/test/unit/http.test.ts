@@ -34,7 +34,10 @@ describe('HTTP api (in-memory adapters)', () => {
     for (const [path, item] of Object.entries(doc.paths ?? {})) {
       for (const method of Object.keys(item ?? {})) {
         expect(
-          fastify().hasRoute({ method: method.toUpperCase(), url: path }),
+          fastify().hasRoute({
+            method: method.toUpperCase(),
+            url: path.replace(/\{(\w+)\}/g, ':$1'),
+          }),
           `${method} ${path}`,
         ).toBe(true);
       }

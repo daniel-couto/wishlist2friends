@@ -1,0 +1,220 @@
+import { and, count, eq, inArray, max, sql, sum } from 'drizzle-orm';
+import type { Database } from '../../../shared/db/database.js';
+import { users } from '../../identity/infrastructure/identity.schema.js';
+import { decideReservation, type ReservationDecision } from '../domain/reservation-policy.js';
+import { WishlistItem } from '../domain/wishlist-item.js';
+import { Wishlist } from '../domain/wishlist.js';
+import type {
+  ReservationRepository,
+  UserDirectory,
+  WishlistItemRepository,
+  WishlistRepository,
+} from '../application/ports/repositories.js';
+import { reservations, wishlistItems, wishlists } from './wishlist.schema.js';
+
+export class DrizzleWishlistRepository implements WishlistRepository {
+  constructor(private readonly db: Database) {}
+
+  async findById(id: string): Promise<Wishlist | null> {
+    const [row] = await this.db.select().from(wishlists).where(eq(wishlists.id, id)).limit(1);
+    return row ? Wishlist.restore(row) : null;
+  }
+
+  async findByShareToken(token: string): Promise<Wishlist | null> {
+    const [row] = await this.db
+      .select()
+      .from(wishlists)
+      .where(eq(wishlists.shareToken, token))
+      .limit(1);
+    return row ? Wishlist.restore(row) : null;
+  }
+
+  async listByOwner(ownerId: string): Promise<{ wishlist: Wishlist; itemCount: number }[]> {
+    const rows = await this.db
+      .select({ w: wishlists, itemCount: count(wishlistItems.id) })
+      .from(wishlists)
+      .leftJoin(wishlistItems, eq(wishlistItems.wishlistId, wishlists.id))
+      .where(eq(wishlists.ownerId, ownerId))
+      .groupBy(wishlists.id)
+      .orderBy(wishlists.createdAt);
+    return rows.map((r) => ({ wishlist: Wishlist.restore(r.w), itemCount: Number(r.itemCount) }));
+  }
+
+  async countItems(wishlistId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(wishlistItems)
+      .where(eq(wishlistItems.wishlistId, wishlistId));
+    return Number(row?.n ?? 0);
+  }
+
+  async save(wishlist: Wishlist): Promise<void> {
+    const s = wishlist.snapshot();
+    await this.db
+      .insert(wishlists)
+      .values(s)
+      .onConflictDoUpdate({
+        target: wishlists.id,
+        set: {
+          title: s.title,
+          description: s.description,
+          visibility: s.visibility,
+          shareToken: s.shareToken,
+          allowIndexing: s.allowIndexing,
+          revealReservationsToOwner: s.revealReservationsToOwner,
+          updatedAt: s.updatedAt,
+        },
+      });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.delete(wishlists).where(eq(wishlists.id, id));
+  }
+}
+
+export class DrizzleWishlistItemRepository implements WishlistItemRepository {
+  constructor(private readonly db: Database) {}
+
+  async findById(id: string): Promise<WishlistItem | null> {
+    const [row] = await this.db
+      .select()
+      .from(wishlistItems)
+      .where(eq(wishlistItems.id, id))
+      .limit(1);
+    return row ? WishlistItem.restore(row) : null;
+  }
+
+  async listByWishlist(wishlistId: string): Promise<WishlistItem[]> {
+    const rows = await this.db
+      .select()
+      .from(wishlistItems)
+      .where(eq(wishlistItems.wishlistId, wishlistId))
+      .orderBy(wishlistItems.position);
+    return rows.map((r) => WishlistItem.restore(r));
+  }
+
+  async nextPosition(wishlistId: string): Promise<number> {
+    const [row] = await this.db
+      .select({ p: max(wishlistItems.position) })
+      .from(wishlistItems)
+      .where(eq(wishlistItems.wishlistId, wishlistId));
+    return (row?.p ?? -1) + 1;
+  }
+
+  async save(item: WishlistItem): Promise<void> {
+    const s = item.snapshot();
+    const { id: _id, wishlistId: _w, createdAt: _c, ...updatable } = s;
+    await this.db
+      .insert(wishlistItems)
+      .values(s)
+      .onConflictDoUpdate({ target: wishlistItems.id, set: updatable });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.delete(wishlistItems).where(eq(wishlistItems.id, id));
+  }
+}
+
+export class DrizzleReservationRepository implements ReservationRepository {
+  constructor(private readonly db: Database) {}
+
+  async totalsByItem(itemIds: readonly string[]): Promise<Map<string, number>> {
+    if (itemIds.length === 0) return new Map();
+    const rows = await this.db
+      .select({ itemId: reservations.itemId, total: sum(reservations.quantity) })
+      .from(reservations)
+      .where(inArray(reservations.itemId, [...itemIds]))
+      .groupBy(reservations.itemId);
+    return new Map(rows.map((r) => [r.itemId, Number(r.total ?? 0)]));
+  }
+
+  async byUserForItems(userId: string, itemIds: readonly string[]): Promise<Map<string, number>> {
+    if (itemIds.length === 0) return new Map();
+    const rows = await this.db
+      .select({ itemId: reservations.itemId, quantity: reservations.quantity })
+      .from(reservations)
+      .where(and(eq(reservations.userId, userId), inArray(reservations.itemId, [...itemIds])));
+    return new Map(rows.map((r) => [r.itemId, r.quantity]));
+  }
+
+  /** Row lock on the item serializes concurrent reservations for it. */
+  reserve(input: {
+    itemId: string;
+    userId: string;
+    ownerId: string;
+    quantity: number;
+    now: Date;
+  }): Promise<ReservationDecision> {
+    return this.db.transaction(async (tx) => {
+      const [item] = await tx
+        .select({ desired: wishlistItems.desiredQuantity })
+        .from(wishlistItems)
+        .where(eq(wishlistItems.id, input.itemId))
+        .for('update');
+      if (!item) return { ok: false, reason: 'exceeds_desired_quantity' } as const;
+      const [others] = await tx
+        .select({ total: sum(reservations.quantity) })
+        .from(reservations)
+        .where(
+          and(
+            eq(reservations.itemId, input.itemId),
+            sql`${reservations.userId} <> ${input.userId}`,
+          ),
+        );
+      const decision = decideReservation({
+        viewerId: input.userId,
+        ownerId: input.ownerId,
+        desiredQuantity: item.desired,
+        reservedByOthers: Number(others?.total ?? 0),
+        requested: input.quantity,
+      });
+      if (!decision.ok) return decision;
+      await tx
+        .insert(reservations)
+        .values({
+          itemId: input.itemId,
+          userId: input.userId,
+          quantity: input.quantity,
+          createdAt: input.now,
+          updatedAt: input.now,
+        })
+        .onConflictDoUpdate({
+          target: [reservations.itemId, reservations.userId],
+          set: { quantity: input.quantity, updatedAt: input.now },
+        });
+      return decision;
+    });
+  }
+
+  async cancel(itemId: string, userId: string): Promise<void> {
+    await this.db
+      .delete(reservations)
+      .where(and(eq(reservations.itemId, itemId), eq(reservations.userId, userId)));
+  }
+
+  async listByUser(
+    userId: string,
+  ): Promise<{ itemId: string; quantity: number; createdAt: Date }[]> {
+    return this.db
+      .select({
+        itemId: reservations.itemId,
+        quantity: reservations.quantity,
+        createdAt: reservations.createdAt,
+      })
+      .from(reservations)
+      .where(eq(reservations.userId, userId));
+  }
+}
+
+export class DrizzleUserDirectory implements UserDirectory {
+  constructor(private readonly db: Database) {}
+
+  async displayName(userId: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ name: users.name })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    return row?.name ?? null;
+  }
+}

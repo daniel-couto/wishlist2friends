@@ -4,6 +4,10 @@ import { LoggerModule } from 'nestjs-pino';
 import type { Env } from './config/env.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
+import { PrivacyModule } from './modules/privacy/privacy.module.js';
+import { WishlistModule } from './modules/wishlist/wishlist.module.js';
+import { ImagesController } from './shared/net/images.controller.js';
+import { NetModule } from './shared/net/net.module.js';
 import { CoreModule } from './shared/core.module.js';
 import { HealthController } from './shared/health/health.controller.js';
 import { ProblemFilter } from './shared/http/problem.filter.js';
@@ -17,10 +21,13 @@ export class AppModule {
       imports: [
         LoggerModule.forRoot(loggerOptions(env)),
         CoreModule.forRoot(env),
+        NetModule,
         IdentityModule,
         CatalogModule,
+        WishlistModule,
+        PrivacyModule,
       ],
-      controllers: [HealthController],
+      controllers: [HealthController, ImagesController],
       providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],
     };
   }

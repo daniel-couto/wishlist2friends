@@ -56,7 +56,17 @@ module.exports = {
         "Modules talk through domain events / public application APIs, not each other's adapters.",
       severity: 'error',
       from: { path: '^apps/api/src/modules/([^/]+)/' },
-      to: { path: '^apps/api/src/modules/', pathNot: '^apps/api/src/modules/$1/' },
+      to: {
+        path: '^apps/api/src/modules/',
+        pathNot: [
+          '^apps/api/src/modules/$1/',
+          // Exception: table definitions, so infrastructure can declare foreign keys and joins
+          // across modules in the single Postgres database (ADR-0005).
+          '^apps/api/src/modules/[^/]+/infrastructure/[^/]+\\.schema\\.ts$',
+          // Exception: the identity module's public HTTP API (AuthGuard, @User) used by every controller.
+          '^apps/api/src/modules/identity/interface/http/auth\\.guard\\.ts$',
+        ],
+      },
     },
     {
       name: 'no-test-code-in-production',

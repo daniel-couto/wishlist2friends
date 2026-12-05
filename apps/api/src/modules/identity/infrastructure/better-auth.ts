@@ -68,6 +68,20 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
         return Promise.resolve();
       },
     },
+    user: {
+      // LGPD erasure: the user confirms through an e-mailed link; FKs cascade to every owned row.
+      deleteUser: {
+        enabled: true,
+        sendDeleteAccountVerification: async ({ user, url }) => {
+          void mailer.send({
+            to: user.email,
+            subject: 'Confirme a exclusão da sua conta no Wishlist2Friends',
+            text: `Olá, ${user.name}.\n\nPara excluir definitivamente sua conta e todas as suas listas, abra o link:\n${url}\n\nSe não foi você, ignore este e-mail e troque sua senha.`,
+          });
+          return Promise.resolve();
+        },
+      },
+    },
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
