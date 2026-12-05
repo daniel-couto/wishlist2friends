@@ -30,3 +30,5 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0023](0023-friendships-and-moderation.md)       | Friendships, friend access and moderation                              | Accepted                          |
 | [0024](0024-pools-pix-without-intermediation.md) | Pools with Pix, without payment intermediation                         | Accepted                          |
 | [0025](0025-mobile-tokens.md)                    | Android sign-in: short-lived access tokens and rotating refresh tokens | Accepted                          |
+| [0026](0026-android-architecture.md)             | Android app architecture, network client and offline cache             | Accepted                          |
+| [0027](0027-android-screenshot-tests.md)         | Android screenshot tests with Roborazzi                                | Accepted                          |

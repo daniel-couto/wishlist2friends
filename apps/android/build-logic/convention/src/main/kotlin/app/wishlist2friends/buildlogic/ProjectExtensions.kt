@@ -16,6 +16,7 @@ internal fun VersionCatalog.lib(alias: String) = findLibrary(alias).get()
 /** One place for SDK levels so app and libraries never drift apart. */
 internal object Sdk {
     const val COMPILE = 37
+    const val COMPILE_MINOR = 1
     const val TARGET = 36
     const val MIN = 26
 }

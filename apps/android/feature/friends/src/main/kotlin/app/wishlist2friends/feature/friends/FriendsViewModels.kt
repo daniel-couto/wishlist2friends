@@ -110,4 +110,3 @@ class FriendWishlistViewModel @Inject constructor(
     }
 }
 
-internal fun Flow<FriendWishlists?>.ownerName(): Flow<String?> = map { it?.ownerName }

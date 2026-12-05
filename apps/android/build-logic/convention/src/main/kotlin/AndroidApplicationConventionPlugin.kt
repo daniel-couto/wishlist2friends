@@ -12,7 +12,10 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         apply(plugin = "com.android.application")
         apply(plugin = "w2f.android.compose")
         extensions.configure<ApplicationExtension> {
-            compileSdk = Sdk.COMPILE
+            // AndroidX libraries now require API 37.1 (a minor SDK release).
+            compileSdk {
+                version = release(Sdk.COMPILE) { minorApiLevel = Sdk.COMPILE_MINOR }
+            }
             defaultConfig {
                 minSdk = Sdk.MIN
                 targetSdk = Sdk.TARGET

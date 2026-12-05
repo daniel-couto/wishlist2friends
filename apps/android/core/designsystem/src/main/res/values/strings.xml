@@ -8,4 +8,12 @@
     <string name="ds_error_rate_limited">Muitas tentativas. Espere um pouco e tente de novo.</string>
     <string name="ds_error_rejected">Não foi possível concluir.</string>
     <string name="ds_error_unexpected">Algo deu errado. Tente de novo.</string>
+    <string name="ds_problem_email_not_verified">Seu e-mail ainda não foi confirmado. Abra o link que enviamos.</string>
+    <string name="ds_problem_exceeds_desired_quantity">Esse item já foi reservado por outras pessoas.</string>
+    <string name="ds_problem_owner_cannot_reserve">Você não pode reservar itens da sua própria lista.</string>
+    <string name="ds_problem_too_many_items">A lista atingiu o limite de itens.</string>
+    <string name="ds_problem_own_pool">Você não pode contribuir com a sua própria vaquinha.</string>
+    <string name="ds_problem_pool_closed">Esta vaquinha está encerrada.</string>
+    <string name="ds_problem_already_confirmed">A pessoa já confirmou esta contribuição.</string>
+    <string name="ds_problem_too_many_requests">Muitas tentativas. Tente mais tarde.</string>
 </resources>

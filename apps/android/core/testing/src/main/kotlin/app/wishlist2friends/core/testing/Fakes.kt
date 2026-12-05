@@ -104,6 +104,7 @@ class FakeFriendsRepository : FakeBase(), FriendsRepository {
 
     override suspend fun cancelReservation(listId: String, itemId: String) = outcome {
         reservations.removeAll { it.first == itemId }
+        Unit
     }
 }
 

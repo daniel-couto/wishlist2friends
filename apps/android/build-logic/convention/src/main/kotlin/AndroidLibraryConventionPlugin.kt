@@ -14,7 +14,10 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         apply(plugin = "com.android.library")
         extensions.configure<LibraryExtension> {
-            compileSdk = Sdk.COMPILE
+            // AndroidX libraries now require API 37.1 (a minor SDK release).
+            compileSdk {
+                version = release(Sdk.COMPILE) { minorApiLevel = Sdk.COMPILE_MINOR }
+            }
             defaultConfig {
                 minSdk = Sdk.MIN
                 testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

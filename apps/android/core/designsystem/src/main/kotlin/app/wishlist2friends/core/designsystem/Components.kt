@@ -62,9 +62,21 @@ fun errorMessage(error: AppError): String = when (error) {
     AppError.Unauthorized -> stringResource(R.string.ds_error_unauthorized)
     AppError.NotFound -> stringResource(R.string.ds_error_not_found)
     AppError.RateLimited -> stringResource(R.string.ds_error_rate_limited)
-    is AppError.Rejected -> error.detail ?: stringResource(R.string.ds_error_rejected)
+    is AppError.Rejected -> problemMessages[error.code]?.let { stringResource(it) } ?: stringResource(R.string.ds_error_rejected)
     is AppError.Unexpected -> stringResource(R.string.ds_error_unexpected)
 }
+
+/** The API's stable problem codes that the app explains in its own words (same texts as the web). */
+private val problemMessages = mapOf(
+    "EMAIL_NOT_VERIFIED" to R.string.ds_problem_email_not_verified,
+    "exceeds_desired_quantity" to R.string.ds_problem_exceeds_desired_quantity,
+    "owner_cannot_reserve" to R.string.ds_problem_owner_cannot_reserve,
+    "too_many_items" to R.string.ds_problem_too_many_items,
+    "own_pool" to R.string.ds_problem_own_pool,
+    "pool_closed" to R.string.ds_problem_pool_closed,
+    "already_confirmed" to R.string.ds_problem_already_confirmed,
+    "too_many_requests" to R.string.ds_problem_too_many_requests,
+)
 
 /** A product row: picture, title and the secondary line the caller chooses (price, store, status). */
 @Composable
