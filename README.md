@@ -2,7 +2,7 @@
 
 Free wishlist to share with friends. No ads, no payment processing. Web + Android.
 
-Status: **Phase 1 (web MVP)** — accounts (e-mail + optional Google), wishlists, add a product by pasting its link, shareable page where friends reserve gifts in secret, data export and account deletion. See [docs/adr](docs/adr/README.md) for decisions and [docs/phases](docs/phases) for phase summaries.
+Status: **Phase 2 (catalog and prices)** — on top of the Phase 1 web MVP (accounts, wishlists, add by link, secret reservations, LGPD export/deletion): a global product catalog with careful matching, offers from several stores, daily price checks, price history chart and price-drop e-mail alerts. See [docs/adr](docs/adr/README.md) for decisions and [docs/phases](docs/phases) for phase summaries.
 
 ## Layout
 
