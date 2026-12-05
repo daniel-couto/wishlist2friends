@@ -15,7 +15,7 @@ Neither rotates refresh tokens [Certeza: plugin types in `better-auth/dist/plugi
   - The client gets a pair: an **access token** (HS256 JWT, 15 min, `sid` = session id) and an opaque **refresh token** (256 bits; only its SHA-256 is stored).
   - The access-token key comes from `BETTER_AUTH_SECRET` via HKDF with its own label, so there is no new secret to configure.
 - **Every request** with `Authorization: Bearer` verifies the JWT, then checks that the session still exists. Signing out, deleting the account or detecting theft therefore takes effect at once, not after 15 minutes. A malformed bearer header is a 401 and never falls back to cookies.
-- **Refresh rotation** (`POST /v1/mobile/token`). Each refresh token works once. Concurrent refreshes race on an `UPDATE … WHERE used_at IS NULL`. Presenting a spent token deletes the session, which signs out every token of that device (reuse detection, RFC 9700 §4.14.2).
+- **Refresh rotation** (`POST /v1/mobile/token`). Each refresh token works once. Concurrent refreshes race on an `UPDATE … WHERE used_at IS NULL`. Presenting a spent token deletes the session, which signs out every token of that device (reuse detection, as in RFC 9700, "Refresh Token Protection").
   - Refresh tokens live 30 days, and the session slides with each refresh, like the web cookie.
 - **Sign-out** (`POST /v1/mobile/sign-out`) deletes the session.
 - **Rate limits.** Sign-in allows 5 attempts per minute per IP and per e-mail. Errors keep Better Auth's codes (`INVALID_EMAIL_OR_PASSWORD`, `EMAIL_NOT_VERIFIED`).
