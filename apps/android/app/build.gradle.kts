@@ -4,16 +4,42 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+/**
+ * Release inputs come from Gradle properties or environment variables, never from the repository
+ * (docs/release/play-store.md). Without a keystore, bundleRelease still builds an unsigned bundle,
+ * which CI uses to check that R8 keeps the app working.
+ */
+fun releaseInput(name: String): String? {
+    val value = providers.gradleProperty("w2f.$name").orElse(providers.environmentVariable("W2F_${name.uppercase()}")).orNull
+    return value?.takeIf { it.isNotBlank() }
+}
+
+val uploadKeystore = releaseInput("upload_keystore")
+
 android {
     namespace = "app.wishlist2friends"
+
+    signingConfigs {
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = releaseInput("upload_keystore_password")
+                keyAlias = releaseInput("upload_key_alias")
+                keyPassword = releaseInput("upload_key_password")
+            }
+        }
+    }
 
     defaultConfig {
         // Provisional: confirm before the first Play Store upload, it can never change afterwards.
         applicationId = "app.wishlist2friends"
-        versionCode = 1
-        versionName = "0.4.0"
+        // Each upload to Play needs a higher versionCode; the release workflow passes the run number.
+        versionCode = releaseInput("version_code")?.toInt() ?: 1
+        versionName = "0.5.0"
         // Same origin as the website: the web app proxies /v1 to the API (ADR-0013).
-        buildConfigField("String", "API_BASE_URL", "\"https://wishlist2friends.example/\"")
+        val apiBaseUrl = releaseInput("api_base_url") ?: "https://wishlist2friends.example/"
+        require(apiBaseUrl.startsWith("https://") && apiBaseUrl.endsWith("/")) { "W2F_API_BASE_URL must be https://…/" }
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildFeatures {
@@ -30,6 +56,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("upload")
         }
     }
 

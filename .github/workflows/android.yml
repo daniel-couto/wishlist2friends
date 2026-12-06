@@ -52,6 +52,10 @@ jobs:
             ./gradlew recordRoborazziDebug
             for f in feature/*/src/test/screenshots/*.png; do echo "::group::screenshot $f"; base64 -w0 "$f"; echo; echo "::endgroup::"; done
           fi
+      - name: Release bundle (R8 shrinking, unsigned)
+        if: success() || failure()
+        # Debug builds skip R8; this catches a release that would crash from stripped classes.
+        run: ./gradlew :app:bundleRelease
       - name: Upload reports and screenshots
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
