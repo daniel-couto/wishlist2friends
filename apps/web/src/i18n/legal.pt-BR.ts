@@ -112,7 +112,7 @@ export const legalPtBR = {
       {
         heading: '6. Transferência internacional',
         paragraphs: [
-          'A Cloudflare e a Resend são empresas dos Estados Unidos e podem tratar dados fora do Brasil: a Cloudflare, o tráfego do site e as cópias de segurança criptografadas; a Resend, os e-mails da conta (endereço de e-mail, assunto e conteúdo descritos acima). Essas transferências internacionais se apoiam nas garantias contratuais oferecidas por esses fornecedores, nos termos do art. 33 da LGPD e da regulamentação da ANPD (Resolução CD/ANPD nº 19/2024).',
+          'A Cloudflare e a Resend são empresas dos Estados Unidos e podem tratar dados fora do Brasil: a Cloudflare, o tráfego do site e as cópias de segurança criptografadas; a Resend, os e-mails da conta (endereço de e-mail, assunto e conteúdo descritos acima). Os dois fornecedores assumem, em seus acordos de tratamento de dados, compromissos contratuais de proteção e segurança dos dados que tratam em nosso nome.',
         ],
       },
       {

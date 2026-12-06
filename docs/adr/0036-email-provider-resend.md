@@ -59,11 +59,11 @@ contractual clauses needs the ANPD's standard clauses (or another art. 33 mechan
 - Cloudflare's LGPD page (cloudflare.com/trust-hub/brazil-lgpd) says its DPA offers "additional
   safeguards" and "comparable protection", but does not mention the ANPD clauses.
 
-So the policy sentence "essas transferências se apoiam nas garantias contratuais ... (Resolução
-CD/ANPD nº 19/2024)" is **not yet backed by a document we can point to**. A lawyer must say
-which art. 33 basis applies (ANPD clauses signed with or offered by each provider, another
-mechanism, or a change of provider) before the site opens to the public, and the sentence must
-be adjusted to match.
+So the public policy does **not** claim compliance with Resolução 19: it names the providers,
+the country and that their DPAs carry contractual data protection commitments, which is true.
+A lawyer must say which art. 33 basis applies (ANPD clauses signed with or offered by each
+provider, another mechanism, or a change of provider) before the site opens to the public; the
+policy then names that basis.
 
 ## Consequences
 
