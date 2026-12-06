@@ -29,7 +29,7 @@ Date: 2026-12-05 · Status: Accepted
 
 - The app never compiles on the agent's machine. Every change is verified by CI; a red Android check blocks the PR like the others.
 - Google sign-in, push notifications and the owner's tools (create a pool, confirm contributions, edit Pix) stay on the web for now. The app links to the website for account creation and password reset.
-- The release build points to a placeholder origin until the domain exists, and the application id `app.wishlist2friends` is provisional until the first Play Store upload.
+- The release build points to a placeholder origin until the domain exists, and the application id `br.com.wish2friends` is provisional until the first Play Store upload.
 
 **Alternatives.**
 

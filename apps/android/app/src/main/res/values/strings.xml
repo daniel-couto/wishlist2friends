@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Wishlist2Friends</string>
+    <string name="app_name">Wish2Friends</string>
     <string name="nav_lists">Listas</string>
     <string name="nav_friends">Amigos</string>
     <string name="nav_account">Conta</string>

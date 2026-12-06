@@ -1,4 +1,4 @@
-# Wishlist2Friends
+# Wish2Friends
 
 Free wishlist to share with friends. No ads, no payment processing. Web + Android.
 

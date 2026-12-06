@@ -19,7 +19,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
     .filter((id): id is string => Boolean(id));
 
   return betterAuth({
-    appName: 'Wishlist2Friends',
+    appName: 'Wish2Friends',
     baseURL: env.PUBLIC_BASE_URL,
     basePath: '/api/auth',
     secret: env.BETTER_AUTH_SECRET,
@@ -64,7 +64,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
         // Not awaited by the caller path that matters for timing; see Better Auth docs.
         void mailer.send({
           to: user.email,
-          subject: 'Redefinir sua senha no Wishlist2Friends',
+          subject: 'Redefinir sua senha no Wish2Friends',
           text: `Olá!\n\nPara criar uma nova senha, abra o link abaixo (vale por 1 hora):\n${url}\n\nSe não foi você, ignore este e-mail.`,
         });
         return Promise.resolve();
@@ -77,7 +77,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
         sendDeleteAccountVerification: async ({ user, url }) => {
           void mailer.send({
             to: user.email,
-            subject: 'Confirme a exclusão da sua conta no Wishlist2Friends',
+            subject: 'Confirme a exclusão da sua conta no Wish2Friends',
             text: `Olá, ${user.name}.\n\nPara excluir definitivamente sua conta e todas as suas listas, abra o link:\n${url}\n\nSe não foi você, ignore este e-mail e troque sua senha.`,
           });
           return Promise.resolve();
@@ -90,7 +90,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
       sendVerificationEmail: async ({ user, url }) => {
         void mailer.send({
           to: user.email,
-          subject: 'Confirme seu e-mail no Wishlist2Friends',
+          subject: 'Confirme seu e-mail no Wish2Friends',
           text: `Olá, ${user.name}!\n\nConfirme seu e-mail abrindo o link abaixo:\n${url}\n\nSe você não criou uma conta, ignore este e-mail.`,
         });
         return Promise.resolve();

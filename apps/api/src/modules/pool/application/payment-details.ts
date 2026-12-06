@@ -92,7 +92,7 @@ export class PaymentDetailsService {
     if (!contact) return;
     await this.mailer.send({
       to: contact.email,
-      subject: 'Seus dados de Pix no Wishlist2Friends mudaram',
+      subject: 'Seus dados de Pix no Wish2Friends mudaram',
       text: [
         `Olá, ${contact.name}.`,
         '',

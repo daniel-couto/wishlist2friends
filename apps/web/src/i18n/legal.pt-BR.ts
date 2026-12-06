@@ -55,13 +55,13 @@ export const legalPtBR = {
   privacy: (ctx: LegalContext): LegalDocument => ({
     title: 'Política de privacidade',
     description:
-      'Quais dados o Wishlist2Friends guarda, por quê, por quanto tempo e como você os controla.',
+      'Quais dados o Wish2Friends guarda, por quê, por quanto tempo e como você os controla.',
     updatedAt,
     sections: [
       {
         heading: '1. Quem cuida dos seus dados',
         paragraphs: [
-          `O Wishlist2Friends (site e app Android) é mantido por ${ctx.operator}, que é o controlador dos dados pessoais tratados aqui, nos termos da Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).`,
+          `O Wish2Friends (site e app Android) é mantido por ${ctx.operator}, que é o controlador dos dados pessoais tratados aqui, nos termos da Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).`,
           `Para qualquer assunto de privacidade, inclusive pedidos sobre os seus direitos, escreva para ${ctx.contactEmail}. Como agente de tratamento de pequeno porte, o serviço não indica um encarregado (Resolução CD/ANPD nº 2/2022, art. 11); este e-mail é o canal de comunicação com você.`,
         ],
       },
@@ -147,7 +147,7 @@ export const legalPtBR = {
       {
         heading: '10. Crianças e adolescentes',
         paragraphs: [
-          'O Wishlist2Friends é destinado a maiores de 18 anos e não deve ser usado por crianças ou adolescentes. Se você souber de uma conta de menor de idade, avise pelo contato acima e ela será excluída.',
+          'O Wish2Friends é destinado a maiores de 18 anos e não deve ser usado por crianças ou adolescentes. Se você souber de uma conta de menor de idade, avise pelo contato acima e ela será excluída.',
         ],
       },
       {
@@ -161,13 +161,13 @@ export const legalPtBR = {
 
   terms: (ctx: LegalContext): LegalDocument => ({
     title: 'Termos de uso',
-    description: 'As regras para usar o Wishlist2Friends: contas, listas, reservas e vaquinhas.',
+    description: 'As regras para usar o Wish2Friends: contas, listas, reservas e vaquinhas.',
     updatedAt,
     sections: [
       {
         heading: '1. O serviço',
         paragraphs: [
-          `O Wishlist2Friends é um serviço gratuito, sem anúncios, mantido por ${ctx.operator}, para montar listas de desejos e compartilhá-las com amigos. Ao criar uma conta, você aceita estes termos e a política de privacidade.`,
+          `O Wish2Friends é um serviço gratuito, sem anúncios, mantido por ${ctx.operator}, para montar listas de desejos e compartilhá-las com amigos. Ao criar uma conta, você aceita estes termos e a política de privacidade.`,
         ],
       },
       {
@@ -181,7 +181,7 @@ export const legalPtBR = {
       {
         heading: '3. Vaquinhas: não intermediamos pagamentos',
         items: [
-          'O Wishlist2Friends não recebe, guarda nem repassa dinheiro. Na vaquinha, mostramos os dados Pix que o próprio dono da lista cadastrou, e o pagamento vai direto da sua conta bancária para a dele.',
+          'O Wish2Friends não recebe, guarda nem repassa dinheiro. Na vaquinha, mostramos os dados Pix que o próprio dono da lista cadastrou, e o pagamento vai direto da sua conta bancária para a dele.',
           'As contribuições exibidas são declarações feitas por quem diz ter pago. Não verificamos pagamentos e não garantimos que um valor declarado foi pago.',
           'Antes de confirmar um Pix, confira no aplicativo do seu banco se o nome do recebedor é de quem você conhece. Avisamos na vaquinha quando a chave Pix foi alterada recentemente.',
           'Desacordos sobre pagamentos são entre quem pagou e quem recebeu. Podemos ajudar com as informações que temos, mas não fazemos estornos.',
@@ -243,9 +243,9 @@ export const legalPtBR = {
   }),
 
   deleteAccount: (ctx: LegalContext): LegalDocument => ({
-    title: 'Excluir sua conta do Wishlist2Friends',
+    title: 'Excluir sua conta do Wish2Friends',
     description:
-      'Como excluir sua conta do Wishlist2Friends, no site ou no app Android, e o que acontece com seus dados.',
+      'Como excluir sua conta do Wish2Friends, no site ou no app Android, e o que acontece com seus dados.',
     updatedAt,
     sections: [
       {

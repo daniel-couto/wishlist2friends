@@ -1,6 +1,6 @@
-import app.wishlist2friends.buildlogic.configureKotlinJvmTarget
-import app.wishlist2friends.buildlogic.lib
-import app.wishlist2friends.buildlogic.libs
+import br.com.wish2friends.buildlogic.configureKotlinJvmTarget
+import br.com.wish2friends.buildlogic.lib
+import br.com.wish2friends.buildlogic.libs
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project

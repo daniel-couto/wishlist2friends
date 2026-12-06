@@ -17,7 +17,7 @@ fun releaseInput(name: String): String? {
 val uploadKeystore = releaseInput("upload_keystore")
 
 android {
-    namespace = "app.wishlist2friends"
+    namespace = "br.com.wish2friends"
 
     signingConfigs {
         if (uploadKeystore != null) {
@@ -31,13 +31,13 @@ android {
     }
 
     defaultConfig {
-        // Provisional: confirm before the first Play Store upload, it can never change afterwards.
-        applicationId = "app.wishlist2friends"
+        // Reversed site domain (ADR-0033). It can never change after the first Play Store upload.
+        applicationId = "br.com.wish2friends"
         // Each upload to Play needs a higher versionCode; the release workflow passes the run number.
         versionCode = releaseInput("version_code")?.toInt() ?: 1
         versionName = "0.5.0"
         // Same origin as the website: the web app proxies /v1 to the API (ADR-0013).
-        val apiBaseUrl = releaseInput("api_base_url") ?: "https://wishlist2friends.example/"
+        val apiBaseUrl = releaseInput("api_base_url") ?: "https://wish2friends.com.br/"
         require(apiBaseUrl.startsWith("https://") && apiBaseUrl.endsWith("/")) { "W2F_API_BASE_URL must be https://…/" }
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }

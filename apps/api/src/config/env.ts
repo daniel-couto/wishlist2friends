@@ -27,7 +27,7 @@ const EnvSchema = z.object({
 
   /** "console" logs e-mails (development); "smtp" sends through any SMTP provider. */
   MAIL_TRANSPORT: z.enum(['console', 'smtp']).default('console'),
-  MAIL_FROM: z.string().default('Wishlist2Friends <no-reply@localhost>'),
+  MAIL_FROM: z.string().default('Wish2Friends <no-reply@localhost>'),
   SMTP_URL: z.string().optional(),
 
   /**

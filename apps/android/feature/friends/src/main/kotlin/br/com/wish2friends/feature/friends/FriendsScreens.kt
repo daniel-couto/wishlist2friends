@@ -1,0 +1,248 @@
+package br.com.wish2friends.feature.friends
+
+import android.content.Intent
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import br.com.wish2friends.core.designsystem.EmptyState
+import br.com.wish2friends.core.designsystem.LoadingBox
+import br.com.wish2friends.core.designsystem.MessageBanner
+import br.com.wish2friends.core.designsystem.ProductCard
+import br.com.wish2friends.core.designsystem.errorMessage
+import br.com.wish2friends.core.model.AppError
+import br.com.wish2friends.core.model.Friend
+import br.com.wish2friends.core.model.FriendItem
+import br.com.wish2friends.core.model.FriendWishlists
+import br.com.wish2friends.core.model.Loadable
+import kotlinx.serialization.Serializable
+
+@Serializable
+data object FriendsRoute
+
+@Serializable
+data class FriendListsRoute(val userId: String)
+
+@Serializable
+data class FriendWishlistRoute(val id: String)
+
+fun NavGraphBuilder.friendsScreens(
+    onOpenFriend: (String) -> Unit,
+    onOpenList: (String) -> Unit,
+    onOpenPool: (listId: String, itemId: String) -> Unit,
+    onBack: () -> Unit,
+) {
+    composable<FriendsRoute> {
+        val viewModel: FriendsViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val inviteError by viewModel.inviteError.collectAsStateWithLifecycle()
+        val context = LocalContext.current
+        val chooserTitle = stringResource(R.string.friends_invite_chooser)
+        val inviteText = stringResource(R.string.friends_invite_text)
+        LaunchedEffect(viewModel) {
+            viewModel.inviteLinks.collect { link ->
+                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$inviteText $link")
+                context.startActivity(Intent.createChooser(send, chooserTitle))
+            }
+        }
+        FriendsScreen(state, inviteError, onOpenFriend, viewModel::refresh, viewModel::invite)
+    }
+    composable<FriendListsRoute> {
+        val viewModel: FriendListsViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        FriendListsScreen(state, onOpenList, viewModel::refresh, onBack)
+    }
+    composable<FriendWishlistRoute> {
+        val viewModel: FriendWishlistViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val actionError by viewModel.actionError.collectAsStateWithLifecycle()
+        FriendWishlistScreen(
+            state = state,
+            actionError = actionError,
+            onRefresh = viewModel::refresh,
+            onReserve = viewModel::reserve,
+            onCancel = viewModel::cancel,
+            onOpenPool = { itemId -> onOpenPool(viewModel.listId, itemId) },
+            onBack = onBack,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FriendsScreen(
+    state: Loadable<List<Friend>>,
+    inviteError: AppError?,
+    onOpenFriend: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onInvite: () -> Unit,
+) {
+    Scaffold(
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.friends_title)) }) },
+        floatingActionButton = {
+            ExtendedFloatingActionButton(onClick = onInvite, modifier = Modifier.testTag("invite")) {
+                Text(stringResource(R.string.friends_invite))
+            }
+        },
+    ) { padding ->
+        PullToRefreshBox(state.refreshing, onRefresh, Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize()) {
+                (inviteError ?: state.error)?.let { MessageBanner(errorMessage(it), onRetry = onRefresh) }
+                val friends = state.data
+                when {
+                    state.initialLoading -> LoadingBox()
+                    friends.isNullOrEmpty() -> EmptyState(stringResource(R.string.friends_empty))
+                    else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(friends, key = { it.userId }) { friend ->
+                            ProductCard(title = friend.name, imageUrl = null, modifier = Modifier.clickable { onOpenFriend(friend.userId) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FriendListsScreen(state: Loadable<FriendWishlists>, onOpenList: (String) -> Unit, onRefresh: () -> Unit, onBack: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(state.data?.ownerName.orEmpty()) },
+                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.friends_back)) } },
+            )
+        },
+    ) { padding ->
+        PullToRefreshBox(state.refreshing, onRefresh, Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize()) {
+                state.error?.let { MessageBanner(errorMessage(it), onRetry = onRefresh) }
+                val lists = state.data?.lists
+                when {
+                    state.initialLoading -> LoadingBox()
+                    lists.isNullOrEmpty() -> EmptyState(stringResource(R.string.friends_no_lists))
+                    else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(lists, key = { it.id }) { list ->
+                            ProductCard(
+                                title = list.title,
+                                imageUrl = null,
+                                subtitle = pluralStringResource(R.plurals.friends_item_count, list.itemCount, list.itemCount),
+                                modifier = Modifier.clickable { onOpenList(list.id) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FriendWishlistScreen(
+    state: Loadable<FriendWishlistUi>,
+    actionError: AppError?,
+    onRefresh: () -> Unit,
+    onReserve: (String) -> Unit,
+    onCancel: (String) -> Unit,
+    onOpenPool: (String) -> Unit,
+    onBack: () -> Unit,
+) {
+    val ui = state.data
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(ui?.list?.title.orEmpty()) },
+                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.friends_back)) } },
+            )
+        },
+    ) { padding ->
+        PullToRefreshBox(state.refreshing, onRefresh, Modifier.fillMaxSize().padding(padding)) {
+            Column(Modifier.fillMaxSize()) {
+                (actionError ?: state.error)?.let { MessageBanner(errorMessage(it), onRetry = onRefresh) }
+                when {
+                    state.initialLoading -> LoadingBox()
+                    ui == null -> EmptyState(stringResource(R.string.friends_list_unavailable))
+                    else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        item {
+                            Text(
+                                stringResource(R.string.friends_list_hint, ui.list.ownerName),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                        items(ui.list.items, key = { it.item.id }) { entry ->
+                            FriendItemRow(entry, entry.item.id in ui.itemsWithPool, onReserve, onCancel, onOpenPool)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FriendItemRow(
+    entry: FriendItem,
+    hasPool: Boolean,
+    onReserve: (String) -> Unit,
+    onCancel: (String) -> Unit,
+    onOpenPool: (String) -> Unit,
+) {
+    val id = entry.item.id
+    Column {
+        ProductCard(
+            title = entry.item.title,
+            imageUrl = entry.item.imageUrl,
+            subtitle = listOfNotNull(
+                entry.item.price?.format(),
+                when {
+                    entry.reservedByMe -> stringResource(R.string.friends_reserved_by_me)
+                    !entry.canReserve -> stringResource(R.string.friends_reserved)
+                    else -> null
+                },
+            ).joinToString(" · ").ifEmpty { null },
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+            when {
+                entry.reservedByMe -> TextButton(onClick = { onCancel(id) }, modifier = Modifier.testTag("cancel-$id")) {
+                    Text(stringResource(R.string.friends_cancel_reservation))
+                }
+                entry.canReserve -> OutlinedButton(onClick = { onReserve(id) }, modifier = Modifier.testTag("reserve-$id")) {
+                    Text(stringResource(R.string.friends_reserve))
+                }
+            }
+            if (hasPool) {
+                OutlinedButton(onClick = { onOpenPool(id) }, modifier = Modifier.testTag("pool-$id")) {
+                    Text(stringResource(R.string.friends_pool))
+                }
+            }
+        }
+    }
+}

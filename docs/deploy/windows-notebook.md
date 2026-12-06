@@ -21,14 +21,14 @@ brevo.com/pricing]). Set it up once the domain exists:
 1. Create a Brevo account and, under **Senders, domains & dedicated IPs → Domains**, add your
    domain. Brevo shows the DNS records (DKIM, DMARC, a verification code); add them in Cloudflare
    DNS and wait for Brevo to mark the domain as authenticated.
-2. Add the sender `no-reply@<your-domain>` under **Senders**.
+2. Add the sender `no-reply@wish2friends.com.br` under **Senders**.
 3. Under **SMTP & API → SMTP**, generate an **SMTP key** (not an API key). Brevo shows a login
    such as `1234abc@smtp-brevo.com`.
 4. In `infra/deploy/.env` (step 4):
 
    ```
    SMTP_URL=smtp://<login with @ written as %40>:<smtp key>@smtp-relay.brevo.com:587
-   MAIL_FROM=Wishlist2Friends <no-reply@your-domain>
+   MAIL_FROM=Wish2Friends <no-reply@wish2friends.com.br>
    ```
 
    Port 587 starts plain and upgrades with STARTTLS (Brevo's Node example uses
@@ -58,10 +58,10 @@ printf '[boot]\nsystemd=true\n' | sudo tee /etc/wsl.conf
 
 Close Ubuntu and run `wsl --shutdown` in PowerShell, then open Ubuntu again and check `docker run --rm hello-world`.
 
-Keep the repository **inside** the Linux filesystem (for example `~/wishlist2friends`), not under `/mnt/c` or `/mnt/d`:
+Keep the repository **inside** the Linux filesystem (for example `~/wish2friends`), not under `/mnt/c` or `/mnt/d`:
 
 ```bash
-git clone https://github.com/daniel-couto/wishlist2friends.git ~/wishlist2friends
+git clone https://github.com/daniel-couto/wishlist2friends.git ~/wish2friends
 ```
 
 ## 2. Keep it running without you
@@ -81,13 +81,13 @@ git clone https://github.com/daniel-couto/wishlist2friends.git ~/wishlist2friend
 ## 3. Cloudflare Tunnel
 
 Cloudflare Zero Trust > Networks > Tunnels > Create a tunnel (cloudflared). Copy the token.
-Public hostname: your domain (for example `wishlist.example.com`) → service `http://web:3000`.
+Public hostname: your domain (for example `wish2friends.com.br`) → service `http://web:3000`.
 Do **not** route anything to `api`: the web service proxies `/v1` and `/api/auth` to it.
 
 ## 4. Configure and start
 
 ```bash
-cd ~/wishlist2friends
+cd ~/wish2friends
 cp infra/deploy/.env.example infra/deploy/.env
 nano infra/deploy/.env            # fill in; random secrets: openssl rand -hex 32
 docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --build
@@ -109,7 +109,7 @@ that your name and contact e-mail appear (`LEGAL_OPERATOR_NAME`, `CONTACT_EMAIL`
 
 ## 5. Alerts when the site is down
 
-- **UptimeRobot** (free): new HTTP(s) monitor on `https://<your-domain>/health`, every 5 minutes, alert to your e-mail. That one request passes through the tunnel, the web service, the api and Postgres, and it answers 503 when the database is down.
+- **UptimeRobot** (free): new HTTP(s) monitor on `https://wish2friends.com.br/health`, every 5 minutes, alert to your e-mail. That one request passes through the tunnel, the web service, the api and Postgres, and it answers 503 when the database is down.
 - **Healthchecks.io** (free): create a check with period 5 minutes and grace 10 minutes; paste its ping URL in `HEALTHCHECK_PING_URL` and restart the stack. It alerts when the worker, its job queue or Postgres stops.
 - **Healthchecks.io, second check for backups** (optional, same free account): period 1 day, grace 2 hours. Its ping URL goes in the backup cron line below (`W2F_BACKUP_PING_URL`), so you hear about a night without a backup.
 
@@ -132,8 +132,8 @@ ciphertext.
 5. Schedule: `crontab -e` and add these two lines:
 
    ```cron
-   15 3 * * * W2F_BACKUP_PING_URL=<backup check ping URL> $HOME/wishlist2friends/infra/deploy/backup.sh >> $HOME/w2f-backup.log 2>&1
-   30 4 * * 1 cd $HOME/wishlist2friends && docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --force-recreate --no-deps api worker web >> $HOME/w2f-recreate.log 2>&1
+   15 3 * * * W2F_BACKUP_PING_URL=<backup check ping URL> $HOME/wish2friends/infra/deploy/backup.sh >> $HOME/w2f-backup.log 2>&1
+   30 4 * * 1 cd $HOME/wish2friends && docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --force-recreate --no-deps api worker web >> $HOME/w2f-recreate.log 2>&1
    ```
 
    The second line recreates the app containers every Monday at 04:30 (a few seconds offline).

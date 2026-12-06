@@ -6,7 +6,7 @@ import { legalPtBR } from './legal.pt-BR';
 
 export const ptBR = {
   app: {
-    name: 'Wishlist2Friends',
+    name: 'Wish2Friends',
     tagline: 'Listas de desejos para compartilhar com quem você gosta.',
     skipToContent: 'Pular para o conteúdo',
     loading: 'Carregando…',
@@ -204,7 +204,7 @@ export const ptBR = {
   },
   invite: {
     title: 'Convite de amizade',
-    from: (name: string) => `${name} convidou você para ser amigos no Wishlist2Friends.`,
+    from: (name: string) => `${name} convidou você para ser amigos no Wish2Friends.`,
     explain: 'Amigos veem as listas um do outro marcadas para amigos e podem reservar presentes.',
     accept: 'Aceitar convite',
     accepted: 'Pronto, agora vocês são amigos.',
@@ -218,7 +218,7 @@ export const ptBR = {
   },
   pix: {
     title: 'Dados de Pix para vaquinhas',
-    lead: 'Seus amigos pagam direto para a sua conta. O Wishlist2Friends não recebe, guarda nem repassa dinheiro.',
+    lead: 'Seus amigos pagam direto para a sua conta. O Wish2Friends não recebe, guarda nem repassa dinheiro.',
     keyType: 'Tipo de chave',
     keyTypes: {
       random: 'Chave aleatória (recomendada)',
@@ -273,7 +273,7 @@ export const ptBR = {
     ownerHelp:
       'Confira no extrato do seu banco antes de confirmar. Só você vê a lista de quem contribuiu.',
     disclaimer: (name: string) =>
-      `O pagamento vai direto para a conta de ${name}. O Wishlist2Friends não processa nem garante pagamentos.`,
+      `O pagamento vai direto para a conta de ${name}. O Wish2Friends não processa nem garante pagamentos.`,
     recentlyChanged: (name: string, date: string) =>
       `Atenção: os dados de pagamento foram alterados recentemente (${date}). Confirme a chave com ${name} por outro meio, como uma ligação, antes de pagar.`,
     noPix: 'A pessoa removeu os dados de Pix. Combine o pagamento diretamente com ela.',
