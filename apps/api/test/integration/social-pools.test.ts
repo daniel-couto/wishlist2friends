@@ -10,6 +10,8 @@ import {
   OwnerPoolListSchema,
   OwnerPoolSchema,
   PoolViewListSchema,
+  SafetyBriefingAcceptanceSchema,
+  SafetyBriefingSchema,
   SharedWishlistSchema,
   WishlistItemSchema,
   WishlistSchema,
@@ -63,6 +65,18 @@ const addItem = async (s: TestSession, listId: string, title = 'Bicicleta') => {
   });
   expect(res.statusCode).toBe(201);
   return WishlistItemSchema.parse(res.json());
+};
+
+const acceptBriefing = async (s: TestSession, role: 'owner' | 'contributor') => {
+  const b = SafetyBriefingSchema.parse(
+    (await s.request('GET', `/v1/safety-briefings/${role}`)).json(),
+  );
+  const res = await s.request('POST', `/v1/safety-briefings/${role}/acceptance`, {
+    version: b.version,
+    answerId: b.quiz.correctOptionId,
+  });
+  expect(res.statusCode).toBe(200);
+  return SafetyBriefingAcceptanceSchema.parse(res.json());
 };
 
 const PIX = {
@@ -251,7 +265,7 @@ describe('Pix details', () => {
 });
 
 describe('pools', () => {
-  it('runs a pool end to end: Pix shown to friends, declarations, owner confirmation, privacy', async () => {
+  it('runs a pool end to end: briefings, Pix shown to briefed friends only, declarations, owner confirmation, privacy', async () => {
     const ana = await newUser('Ana');
     const bia = await newUser('Bia');
     const caio = await newUser('Caio');
@@ -275,13 +289,41 @@ describe('pools', () => {
         })
       ).statusCode,
     ).toBe(404);
-    const pool = OwnerPoolSchema.parse(
-      (
-        await ana.request('POST', `/v1/wishlists/${list.id}/items/${item.id}/pool`, {
-          targetCents: 150_000,
-        })
-      ).json(),
+    // The owner briefing comes first; the server, not only the UI, enforces it.
+    const createPool = () =>
+      ana.request('POST', `/v1/wishlists/${list.id}/items/${item.id}/pool`, {
+        targetCents: 150_000,
+      });
+    const due = await createPool();
+    expect(due.statusCode).toBe(403);
+    expect(due.json<{ type: string }>().type).toBe('safety_briefing_required');
+    const briefing = SafetyBriefingSchema.parse(
+      (await ana.request('GET', '/v1/safety-briefings/owner')).json(),
     );
+    expect(briefing.acceptedAt).toBeNull();
+    expect(briefing.steps.length).toBeGreaterThanOrEqual(3);
+    const wrongOption = briefing.quiz.options.find((o) => o.id !== briefing.quiz.correctOptionId);
+    const wrong = await ana.request('POST', '/v1/safety-briefings/owner/acceptance', {
+      version: briefing.version,
+      answerId: wrongOption?.id ?? 'x',
+    });
+    expect([wrong.statusCode, wrong.json<{ type: string }>().type]).toEqual([422, 'wrong_answer']);
+    const stale = await ana.request('POST', '/v1/safety-briefings/owner/acceptance', {
+      version: '2000-01-01',
+      answerId: briefing.quiz.correctOptionId,
+    });
+    expect([stale.statusCode, stale.json<{ type: string }>().type]).toEqual([
+      409,
+      'briefing_outdated',
+    ]);
+    expect((await ana.request('GET', '/v1/safety-briefings/nobody')).statusCode).toBe(404);
+    const first = await acceptBriefing(ana, 'owner');
+    expect((await acceptBriefing(ana, 'owner')).acceptedAt).toBe(first.acceptedAt);
+    expect(
+      SafetyBriefingSchema.parse((await ana.request('GET', '/v1/safety-briefings/owner')).json())
+        .acceptedAt,
+    ).toBe(first.acceptedAt);
+    const pool = OwnerPoolSchema.parse((await createPool()).json());
     expect(
       (
         await ana.request('POST', `/v1/wishlists/${list.id}/items/${item.id}/pool`, {
@@ -290,12 +332,51 @@ describe('pools', () => {
       ).statusCode,
     ).toBe(409);
 
-    // Anyone with the link sees the owner's Pix and a valid static BR Code; never cached or indexed.
+    // A share link alone shows the pool's progress but never the Pix key (ADR-0035).
+    const sharedPools = async (s: TestSession) => {
+      const res = await s.request('GET', `/v1/shared/${list.shareToken}/pools`);
+      expect(res.headers['cache-control']).toBe('private, no-store');
+      expect(res.headers['x-robots-tag']).toContain('noindex');
+      return PoolViewListSchema.parse(res.json()).items[0];
+    };
     const anon = new TestSession(app);
-    const sharedRes = await anon.request('GET', `/v1/shared/${list.shareToken}/pools`);
-    expect(sharedRes.headers['cache-control']).toBe('private, no-store');
-    expect(sharedRes.headers['x-robots-tag']).toContain('noindex');
-    const [shared] = PoolViewListSchema.parse(sharedRes.json()).items;
+    const anonView = await sharedPools(anon);
+    expect([anonView?.payment, anonView?.paymentLock]).toEqual([null, 'sign_in']);
+    expect(anonView?.targetCents).toBe(150_000);
+    const eveView = await sharedPools(eve);
+    expect([eveView?.payment, eveView?.paymentLock]).toEqual([null, 'friends_only']);
+    const eveDeclares = await eve.request(
+      'POST',
+      `/v1/shared/${list.shareToken}/pools/${pool.id}/contributions`,
+      { amountCents: 100 },
+    );
+    expect([eveDeclares.statusCode, eveDeclares.json<{ type: string }>().type]).toEqual([
+      403,
+      'friends_only',
+    ]);
+    const ownerPreview = await sharedPools(ana);
+    expect([ownerPreview?.payment?.key, ownerPreview?.paymentLock]).toEqual([PIX.key, null]);
+
+    // A friend sees the key only after the contributor briefing, and cannot declare before it.
+    const biaBefore = await sharedPools(bia);
+    expect([biaBefore?.payment, biaBefore?.paymentLock]).toEqual([null, 'safety_briefing']);
+    const early = await bia.request(
+      'POST',
+      `/v1/friend-wishlists/${list.id}/pools/${pool.id}/contributions`,
+      { amountCents: 100 },
+    );
+    expect([early.statusCode, early.json<{ type: string }>().type]).toEqual([
+      403,
+      'safety_briefing_required',
+    ]);
+    await acceptBriefing(bia, 'contributor');
+    await acceptBriefing(caio, 'contributor');
+    await acceptBriefing(eve, 'contributor');
+    expect((await sharedPools(eve))?.paymentLock).toBe('friends_only');
+
+    // Then: the owner's Pix and a valid static BR Code.
+    const shared = await sharedPools(bia);
+    expect(shared?.paymentLock).toBeNull();
     expect(shared?.payment?.key).toBe(PIX.key);
     const brCode = shared?.payment?.brCode ?? '';
     expect(brCode).toContain('0014br.gov.bcb.pix');
@@ -489,7 +570,7 @@ describe('reports and suspension', () => {
 });
 
 describe('data export', () => {
-  it('includes friends, Pix details and declarations', async () => {
+  it('includes friends, Pix details, declarations and briefing acceptances', async () => {
     const ana = await newUser('Ana');
     const bia = await newUser('Bia');
     await befriend(ana, bia);
@@ -504,5 +585,10 @@ describe('data export', () => {
     expect(exported.friends.map((f) => f.name)).toEqual(['Bia']);
     expect(exported.paymentDetails?.key).toBe(PIX.key);
     expect(exported.paymentDetailChanges).toHaveLength(1);
+    await acceptBriefing(ana, 'owner');
+    const again = (await ana.request('GET', '/v1/me/export')).json<{
+      data: { safetyBriefingsAccepted: { role: string; version: string }[] };
+    }>();
+    expect(again.data.safetyBriefingsAccepted.map((b) => b.role)).toEqual(['owner']);
   });
 });

@@ -3,7 +3,12 @@ import type { PoolView } from '@w2f/contracts';
 import { buttonClass } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { formatDateTime, formatMoney, t } from '@/i18n';
-import { CopyPixCode, DeclareContribution, WithdrawContribution } from './friend-pool-actions';
+import {
+  CopyPixCode,
+  DeclareContribution,
+  OpenSafetyBriefing,
+  WithdrawContribution,
+} from './friend-pool-actions';
 import { PixQr } from './pix-qr';
 import { PoolProgress } from './progress';
 
@@ -22,6 +27,7 @@ export function FriendPool({
   viewerIsOwner: boolean;
 }) {
   const open = pool.status === 'open';
+  const lock = viewerIsOwner ? null : pool.paymentLock;
   return (
     <section
       aria-label={t.pool.title}
@@ -34,7 +40,18 @@ export function FriendPool({
         )}
       </h3>
       <PoolProgress {...pool} />
-      {pool.payment ? (
+      {lock === 'sign_in' ? (
+        <p className="text-sm">{t.pool.lockSignIn}</p>
+      ) : lock === 'friends_only' ? (
+        <p className="text-sm">{t.pool.lockFriendsOnly(pool.ownerName)}</p>
+      ) : lock === 'safety_briefing' ? (
+        open ? (
+          <div className="space-y-2">
+            <p className="text-sm">{t.pool.lockBriefing}</p>
+            <OpenSafetyBriefing />
+          </div>
+        ) : null
+      ) : pool.payment ? (
         <>
           {pool.payment.recentlyChanged && pool.payment.keyChangedAt ? (
             <Alert tone="error">
@@ -79,7 +96,7 @@ export function FriendPool({
           </ul>
         </div>
       ) : null}
-      {open && !viewerIsOwner ? (
+      {open && !viewerIsOwner && (lock === null || lock === 'sign_in') ? (
         signedIn ? (
           <DeclareContribution path={contributionsPath} />
         ) : (

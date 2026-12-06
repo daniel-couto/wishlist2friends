@@ -1,6 +1,7 @@
 import { type z } from 'zod';
 import { ProblemSchema } from './common.js';
 import {
+  AcceptSafetyBriefingRequestSchema,
   CreatePoolRequestSchema,
   DeclareContributionRequestSchema,
   ContributionSchema,
@@ -9,6 +10,8 @@ import {
   OwnerPoolSchema,
   PaymentDetailsRequestSchema,
   PoolViewListSchema,
+  SafetyBriefingAcceptanceSchema,
+  SafetyBriefingSchema,
   UpdatePoolRequestSchema,
 } from './pools.js';
 import {
@@ -236,8 +239,17 @@ export function socialPaths() {
 const contributionErrors = {
   ...authErrors,
   '404': problem('Not found'),
+  '403': problem('Not a confirmed friend of the owner, or the safety briefing is due'),
   '409': problem('Pool closed, or own pool'),
   '429': problem('Too many declarations'),
+};
+
+const roleParam = {
+  in: 'path' as const,
+  name: 'role',
+  required: true,
+  description: 'owner or contributor (SafetyBriefingRole)',
+  schema: { type: 'string' as const },
 };
 
 /** Pix details and pools ("vaquinhas"); the app never moves money (Phase 3, ADR-0024). */
@@ -272,6 +284,35 @@ export function poolPaths() {
         responses: { '204': noContent('Removed at once'), ...authErrors },
       },
     },
+    '/v1/safety-briefings/{role}': {
+      get: {
+        operationId: 'getSafetyBriefing',
+        tags: ['pools'],
+        security: session,
+        parameters: [roleParam],
+        responses: {
+          '200': json('Current briefing and whether I accepted it', SafetyBriefingSchema),
+          ...authErrors,
+          '404': problem('Unknown role'),
+        },
+      },
+    },
+    '/v1/safety-briefings/{role}/acceptance': {
+      post: {
+        operationId: 'acceptSafetyBriefing',
+        tags: ['pools'],
+        security: session,
+        parameters: [roleParam],
+        requestBody: body(AcceptSafetyBriefingRequestSchema),
+        responses: {
+          '200': json('Recorded with the date and version', SafetyBriefingAcceptanceSchema),
+          ...authErrors,
+          '404': problem('Unknown role'),
+          '409': problem('The briefing changed: load it again (type briefing_outdated)'),
+          '422': problem('Wrong quiz answer (type wrong_answer)'),
+        },
+      },
+    },
     '/v1/wishlists/{id}/pools': {
       get: {
         operationId: 'listMyPools',
@@ -295,6 +336,7 @@ export function poolPaths() {
         responses: {
           '201': json('Created', OwnerPoolSchema),
           ...authErrors,
+          '403': problem('The owner safety briefing is due (type safety_briefing_required)'),
           '404': problem('Not found'),
           '409': problem('Pool exists, or Pix details missing'),
         },

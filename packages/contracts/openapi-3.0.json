@@ -2106,6 +2106,153 @@
         }
       }
     },
+    "/v1/safety-briefings/{role}": {
+      "get": {
+        "operationId": "getSafetyBriefing",
+        "tags": [
+          "pools"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "role",
+            "required": true,
+            "description": "owner or contributor (SafetyBriefingRole)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current briefing and whether I accepted it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyBriefing"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown role",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/safety-briefings/{role}/acceptance": {
+      "post": {
+        "operationId": "acceptSafetyBriefing",
+        "tags": [
+          "pools"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "role",
+            "required": true,
+            "description": "owner or contributor (SafetyBriefingRole)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptSafetyBriefingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Recorded with the date and version",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SafetyBriefingAcceptance"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown role",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The briefing changed: load it again (type briefing_outdated)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Wrong quiz answer (type wrong_answer)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/wishlists/{id}/pools": {
       "get": {
         "operationId": "listMyPools",
@@ -2221,6 +2368,16 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The owner safety briefing is due (type safety_briefing_required)",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2630,6 +2787,16 @@
               }
             }
           },
+          "403": {
+            "description": "Not a confirmed friend of the owner, or the safety briefing is due",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not found",
             "content": {
@@ -2778,6 +2945,16 @@
           },
           "401": {
             "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not a confirmed friend of the owner, or the safety briefing is due",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -3423,6 +3600,26 @@
           "cnpj"
         ],
         "description": "A random key is recommended: it does not expose CPF, phone or e-mail"
+      },
+      "AcceptSafetyBriefingRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "answerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The option picked in the quiz"
+          }
+        },
+        "required": [
+          "version",
+          "answerId"
+        ]
       },
       "CreatePoolRequest": {
         "type": "object",
@@ -4975,6 +5172,143 @@
         ],
         "additionalProperties": false
       },
+      "SafetyBriefing": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/SafetyBriefingRole"
+          },
+          "version": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SafetyBriefingStep"
+            }
+          },
+          "quiz": {
+            "$ref": "#/components/schemas/SafetyBriefingQuiz"
+          },
+          "acknowledgement": {
+            "type": "string",
+            "description": "What the person declares by finishing"
+          },
+          "acceptedAt": {
+            "nullable": true,
+            "description": "When I accepted this version; null means the briefing is still due",
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "role",
+          "version",
+          "title",
+          "steps",
+          "quiz",
+          "acknowledgement",
+          "acceptedAt"
+        ],
+        "additionalProperties": false
+      },
+      "SafetyBriefingRole": {
+        "type": "string",
+        "enum": [
+          "owner",
+          "contributor"
+        ],
+        "description": "owner: before creating a pool; contributor: before seeing a Pix key to pay"
+      },
+      "SafetyBriefingStep": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "paragraphs"
+        ],
+        "additionalProperties": false
+      },
+      "SafetyBriefingQuiz": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SafetyBriefingOption"
+            }
+          },
+          "correctOptionId": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Show after any answer"
+          }
+        },
+        "required": [
+          "question",
+          "options",
+          "correctOptionId",
+          "explanation"
+        ],
+        "additionalProperties": false
+      },
+      "SafetyBriefingOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "SafetyBriefingAcceptance": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/SafetyBriefingRole"
+          },
+          "version": {
+            "type": "string"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "role",
+          "version",
+          "acceptedAt"
+        ],
+        "additionalProperties": false
+      },
       "OwnerPoolList": {
         "type": "object",
         "properties": {
@@ -5169,10 +5503,18 @@
           },
           "payment": {
             "nullable": true,
-            "description": "Null when the owner removed the Pix details",
+            "description": "Null when the owner removed the Pix details, or when paymentLock is set",
             "allOf": [
               {
                 "$ref": "#/components/schemas/PoolPayment"
+              }
+            ]
+          },
+          "paymentLock": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PoolPaymentLock"
               }
             ]
           },
@@ -5193,6 +5535,7 @@
           "confirmedCents",
           "ownerName",
           "payment",
+          "paymentLock",
           "myContributions"
         ],
         "additionalProperties": false
@@ -5237,6 +5580,15 @@
           "recentlyChanged"
         ],
         "additionalProperties": false
+      },
+      "PoolPaymentLock": {
+        "type": "string",
+        "enum": [
+          "sign_in",
+          "friends_only",
+          "safety_briefing"
+        ],
+        "description": "Why the Pix details are hidden: sign in, become a confirmed friend of the owner, or finish the safety briefing"
       },
       "MobileTokenPair": {
         "type": "object",

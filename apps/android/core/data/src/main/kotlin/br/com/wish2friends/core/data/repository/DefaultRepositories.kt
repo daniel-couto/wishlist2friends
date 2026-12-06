@@ -11,10 +11,12 @@ import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Me
 import br.com.wish2friends.core.model.Pool
 import br.com.wish2friends.core.model.ProductPreview
+import br.com.wish2friends.core.model.SafetyBriefing
 import br.com.wish2friends.core.model.Wishlist
 import br.com.wish2friends.core.model.WishlistDetail
 import br.com.wish2friends.core.network.ApiClient
 import br.com.wish2friends.core.network.AuthTokens
+import br.com.wish2friends.core.network.generated.models.AcceptSafetyBriefingRequest
 import br.com.wish2friends.core.network.generated.models.CreateWishlistRequest
 import br.com.wish2friends.core.network.generated.models.DeclareContributionRequest
 import br.com.wish2friends.core.network.generated.models.ExtractRequest
@@ -163,4 +165,15 @@ class DefaultPoolRepository @Inject internal constructor(
 
     override suspend fun withdraw(listId: String, poolId: String, contributionId: String): Result<Unit> =
         apiCall { api.pools.withdrawContribution(poolId, contributionId) }.asUnit()
+
+    override suspend fun safetyBriefing(): Result<SafetyBriefing> =
+        apiCall { api.pools.getSafetyBriefing(CONTRIBUTOR) }.map(map::safetyBriefing)
+
+    override suspend fun acceptSafetyBriefing(version: String, answerId: String): Result<Unit> = apiCall {
+        api.pools.acceptSafetyBriefing(CONTRIBUTOR, AcceptSafetyBriefingRequest(version = version, answerId = answerId))
+    }.asUnit()
+
+    private companion object {
+        const val CONTRIBUTOR = "contributor"
+    }
 }

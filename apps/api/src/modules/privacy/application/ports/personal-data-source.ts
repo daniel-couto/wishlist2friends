@@ -54,6 +54,8 @@ export interface PersonalData {
     declaredAt: Date;
   }[];
   reportsMade: { wishlistTitle: string; reason: string; createdAt: Date }[];
+  /** Pool safety briefings the user finished: which text version, and when. */
+  safetyBriefingsAccepted: { role: string; version: string; acceptedAt: Date }[];
 }
 
 export interface PersonalDataSource {

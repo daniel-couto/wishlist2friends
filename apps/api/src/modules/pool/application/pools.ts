@@ -19,11 +19,14 @@ import {
   type People,
   type PoolRepository,
 } from './ports.js';
+import type { SafetyBriefings } from './safety-briefings.js';
 
 export type PoolError =
   | { readonly kind: 'not_found' }
   | { readonly kind: 'pool_exists' }
   | { readonly kind: 'payment_details_missing' }
+  | { readonly kind: 'friends_only' }
+  | { readonly kind: 'safety_briefing_required' }
   | { readonly kind: PoolRefusal };
 
 const notFound = { kind: 'not_found' } as const;
@@ -40,6 +43,9 @@ export interface OwnerPoolView {
   contributions: ContributionView[];
 }
 
+/** Why a viewer does not get the Pix details (ADR-0035). */
+export type PaymentLock = 'sign_in' | 'friends_only' | 'safety_briefing';
+
 export interface FriendPoolView {
   pool: Pool;
   ownerName: string;
@@ -50,6 +56,7 @@ export interface FriendPoolView {
     brCode: string | null;
     recentlyChanged: boolean;
   } | null;
+  paymentLock: PaymentLock | null;
   myContributions: ContributionView[];
 }
 
@@ -60,6 +67,7 @@ export class Pools {
     private readonly payments: PaymentDetailsRepository,
     private readonly lists: ListGate,
     private readonly people: People,
+    private readonly briefings: SafetyBriefings,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
   ) {}
@@ -72,6 +80,9 @@ export class Pools {
   ): Promise<Result<OwnerPoolView, PoolError>> {
     if (!(await this.lists.ownsItem(ownerId, wishlistId, itemId))) return err(notFound);
     if (!(await this.payments.find(ownerId))) return err({ kind: 'payment_details_missing' });
+    if (await this.briefings.isDue(ownerId, 'owner')) {
+      return err({ kind: 'safety_briefing_required' });
+    }
     const now = this.clock.now();
     const pool: Pool = {
       id: this.ids.next(),
@@ -140,7 +151,9 @@ export class Pools {
     const pools = await this.pools.listByWishlist(list.wishlistId);
     if (pools.length === 0) return ok([]);
     const contributions = await this.pools.contributions(pools.map((p) => p.id));
-    const details = await this.payments.find(list.ownerId);
+    const paymentLock = await this.paymentLock(access, viewerId, list.ownerId);
+    // A locked viewer never gets the key, so do not even read it.
+    const details = paymentLock ? null : await this.payments.find(list.ownerId);
     const ownerName = (await this.people.names([list.ownerId])).get(list.ownerId) ?? '';
     const viewerNames = viewerId ? await this.people.names([viewerId]) : new Map<string, string>();
     const now = this.clock.now();
@@ -165,6 +178,7 @@ export class Pools {
                 recentlyChanged: isRecentlyChanged(details.keyChangedAt, now),
               }
             : null,
+          paymentLock,
           // Friends only ever see their own declarations; the list of who gave is the owner's.
           myContributions: mine
             .filter((c) => viewerId !== null && c.contributorId === viewerId)
@@ -189,6 +203,9 @@ export class Pools {
     if (!list || pool?.wishlistId !== list.wishlistId) return err(notFound);
     const refusal = canDeclare(pool, contributorId);
     if (refusal) return err({ kind: refusal });
+    const lock = await this.paymentLock(access, contributorId, list.ownerId);
+    if (lock === 'friends_only') return err({ kind: 'friends_only' });
+    if (lock === 'safety_briefing') return err({ kind: 'safety_briefing_required' });
     const contribution: Contribution = {
       id: this.ids.next(),
       poolId,
@@ -216,6 +233,24 @@ export class Pools {
     if (refusal) return err({ kind: refusal });
     await this.pools.deleteContribution(contributionId);
     return ok(undefined);
+  }
+
+  /**
+   * Pix details go only to confirmed friends of the owner who finished the contributor briefing.
+   * A share link alone shows the gift and the progress, never the key (ADR-0035). The friend
+   * route already proved the friendship (ListAccessResolver); the link route did not.
+   */
+  private async paymentLock(
+    access: ListAccess,
+    viewerId: string | null,
+    ownerId: string,
+  ): Promise<PaymentLock | null> {
+    if (viewerId === ownerId) return null;
+    if (viewerId === null) return 'sign_in';
+    if (access.kind === 'link' && !(await this.lists.areFriends(viewerId, ownerId))) {
+      return 'friends_only';
+    }
+    return (await this.briefings.isDue(viewerId, 'contributor')) ? 'safety_briefing' : null;
   }
 
   private async ownerView(ownerId: string, pool: Pool): Promise<OwnerPoolView> {

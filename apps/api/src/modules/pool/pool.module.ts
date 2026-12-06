@@ -7,29 +7,39 @@ import { WishlistModule } from '../wishlist/wishlist.module.js';
 import { ListAccessResolver } from '../wishlist/wishlist.public.js';
 import { PaymentDetailsService } from './application/payment-details.js';
 import { Pools } from './application/pools.js';
+import { SafetyBriefings } from './application/safety-briefings.js';
 import {
   LIST_GATE,
   PAYMENT_DETAILS_REPOSITORY,
   PEOPLE,
   POOL_REPOSITORY,
+  SAFETY_BRIEFING_REPOSITORY,
   type ListGate,
   type PaymentDetailsRepository,
   type People,
   type PoolRepository,
+  type SafetyBriefingRepository,
 } from './application/ports.js';
 import {
   DrizzlePaymentDetailsRepository,
   DrizzlePeople,
   DrizzlePoolRepository,
+  DrizzleSafetyBriefingRepository,
   sha256Fingerprinter,
 } from './infrastructure/drizzle-pool.repositories.js';
 import { WishlistGate } from './infrastructure/wishlist-gate.js';
 import { PaymentDetailsController } from './interface/http/payment-details.controller.js';
 import { FriendPoolsController, OwnerPoolsController } from './interface/http/pools.controller.js';
+import { SafetyBriefingsController } from './interface/http/safety-briefings.controller.js';
 
 @Module({
   imports: [WishlistModule],
-  controllers: [PaymentDetailsController, OwnerPoolsController, FriendPoolsController],
+  controllers: [
+    PaymentDetailsController,
+    OwnerPoolsController,
+    FriendPoolsController,
+    SafetyBriefingsController,
+  ],
   providers: [
     {
       provide: PAYMENT_DETAILS_REPOSITORY,
@@ -40,6 +50,16 @@ import { FriendPoolsController, OwnerPoolsController } from './interface/http/po
       provide: POOL_REPOSITORY,
       inject: [DATABASE],
       useFactory: (db: Database) => new DrizzlePoolRepository(db),
+    },
+    {
+      provide: SAFETY_BRIEFING_REPOSITORY,
+      inject: [DATABASE],
+      useFactory: (db: Database) => new DrizzleSafetyBriefingRepository(db),
+    },
+    {
+      provide: SafetyBriefings,
+      inject: [SAFETY_BRIEFING_REPOSITORY, CLOCK],
+      useFactory: (r: SafetyBriefingRepository, c: Clock) => new SafetyBriefings(r, c),
     },
     { provide: PEOPLE, inject: [DATABASE], useFactory: (db: Database) => new DrizzlePeople(db) },
     {
@@ -55,15 +75,24 @@ import { FriendPoolsController, OwnerPoolsController } from './interface/http/po
     },
     {
       provide: Pools,
-      inject: [POOL_REPOSITORY, PAYMENT_DETAILS_REPOSITORY, LIST_GATE, PEOPLE, CLOCK, ID_GENERATOR],
+      inject: [
+        POOL_REPOSITORY,
+        PAYMENT_DETAILS_REPOSITORY,
+        LIST_GATE,
+        PEOPLE,
+        SafetyBriefings,
+        CLOCK,
+        ID_GENERATOR,
+      ],
       useFactory: (
         pools: PoolRepository,
         payments: PaymentDetailsRepository,
         gate: ListGate,
         people: People,
+        briefings: SafetyBriefings,
         c: Clock,
         ids: IdGenerator,
-      ) => new Pools(pools, payments, gate, people, c, ids),
+      ) => new Pools(pools, payments, gate, people, briefings, c, ids),
     },
   ],
 })

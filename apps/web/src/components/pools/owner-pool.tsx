@@ -7,10 +7,12 @@ import type { OwnerPool as OwnerPoolDto } from '@w2f/contracts';
 import { decimalTextToCents } from '@w2f/domain';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
+import { ApiError } from '@/lib/api-error';
 import { clientFetch, errorMessage } from '@/lib/client-api';
 import { formText } from '@/lib/form';
 import { formatDate, formatMoney, t } from '@/i18n';
 import { PoolProgress } from './progress';
+import { SafetyBriefingDialog } from './safety-briefing-dialog';
 
 /** Owner side of an item's pool: create it, follow declarations, confirm or reject them. */
 export function OwnerPool({
@@ -29,6 +31,8 @@ export function OwnerPool({
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  // Target waiting for the owner briefing; the pool is created right after it is accepted.
+  const [briefingFor, setBriefingFor] = useState<number | null>(null);
 
   async function call(path: string, method: string, body?: unknown) {
     setError(null);
@@ -37,6 +41,23 @@ export function OwnerPool({
       router.refresh();
     } catch (err) {
       setError(errorMessage(err));
+    }
+  }
+
+  async function create(targetCents: number) {
+    setError(null);
+    try {
+      await clientFetch(`/v1/wishlists/${wishlistId}/items/${itemId}/pool`, {
+        method: 'POST',
+        body: { targetCents },
+      });
+      router.refresh();
+    } catch (err) {
+      if (err instanceof ApiError && err.type === 'safety_briefing_required') {
+        setBriefingFor(targetCents);
+      } else {
+        setError(errorMessage(err));
+      }
     }
   }
 
@@ -75,7 +96,7 @@ export function OwnerPool({
             setError(t.pool.invalidAmount);
             return;
           }
-          await call(`/v1/wishlists/${wishlistId}/items/${itemId}/pool`, 'POST', { targetCents });
+          await create(targetCents);
         }}
       >
         <TextField
@@ -86,6 +107,13 @@ export function OwnerPool({
           defaultValue={suggestedCents ? (suggestedCents / 100).toFixed(2).replace('.', ',') : ''}
         />
         {errorLine}
+        {briefingFor !== null ? (
+          <SafetyBriefingDialog
+            role="owner"
+            onAccepted={() => void create(briefingFor)}
+            onClose={() => setBriefingFor(null)}
+          />
+        ) : null}
         <div className="flex gap-2">
           <Button type="submit">{t.pool.createSubmit}</Button>
           <Button variant="ghost" onClick={() => setCreating(false)}>

@@ -16,6 +16,9 @@ export function SiteFooter() {
         <Link href="/termos" className={footerLink}>
           {t.legal.footer.terms}
         </Link>
+        <Link href="/seguranca" className={footerLink}>
+          {t.safety.footer}
+        </Link>
         <Link href="/excluir-conta" className={footerLink}>
           {t.legal.footer.deleteAccount}
         </Link>

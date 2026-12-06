@@ -14,6 +14,7 @@ import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Me
 import br.com.wish2friends.core.model.Pool
 import br.com.wish2friends.core.model.ProductPreview
+import br.com.wish2friends.core.model.SafetyBriefing
 import br.com.wish2friends.core.model.Visibility
 import br.com.wish2friends.core.model.Wishlist
 import br.com.wish2friends.core.model.WishlistDetail
@@ -120,4 +121,22 @@ class FakePoolRepository : FakeBase(), PoolRepository {
         outcome { declared += amountCents }
 
     override suspend fun withdraw(listId: String, poolId: String, contributionId: String) = outcome { }
+
+    var briefing = SafetyBriefing(
+        version = "v1",
+        title = "Antes de contribuir",
+        steps = listOf(SafetyBriefing.Step("Confira o nome", listOf("O banco mostra o nome de quem recebe."))),
+        question = "O nome é diferente. E agora?",
+        options = listOf(SafetyBriefing.Option("pay", "Pago"), SafetyBriefing.Option("stop", "Paro e confirmo")),
+        correctOptionId = "stop",
+        explanation = "Pare e fale com o amigo.",
+        acknowledgement = "Entendi.",
+    )
+    val accepted = mutableListOf<Pair<String, String>>()
+
+    override suspend fun safetyBriefing() = outcome { briefing }
+
+    override suspend fun acceptSafetyBriefing(version: String, answerId: String) = outcome {
+        accepted += version to answerId
+    }
 }

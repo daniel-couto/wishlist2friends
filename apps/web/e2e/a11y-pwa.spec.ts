@@ -6,7 +6,7 @@ import { expectNoA11yViolations, newUser, signIn, signUp } from './support';
  * light and dark mode and at phone width. Flows with state (lists, pools) are covered by the
  * other specs, which also run axe.
  */
-const publicPages = ['/', '/entrar', '/criar-conta', '/esqueci-senha'];
+const publicPages = ['/', '/entrar', '/criar-conta', '/esqueci-senha', '/seguranca'];
 const privatePages = ['/listas', '/amigos', '/conta', '/conta/pix'];
 
 async function sweep(page: Page, paths: string[]) {

@@ -295,6 +295,29 @@ export const ptBR = {
     mine: 'Suas contribuições',
     withdraw: 'Retirar declaração',
     invalidAmount: 'Informe um valor válido, como 50,00.',
+    lockSignIn: 'Entre na sua conta para ver como contribuir.',
+    lockFriendsOnly: (name: string) =>
+      `A vaquinha é só para amigos confirmados de ${name}. Peça um convite de amizade a ${name} por um canal que vocês já usam, como uma ligação.`,
+    lockBriefing:
+      'Antes de ver a chave Pix, veja 4 cuidados rápidos para não cair em golpe. Leva menos de um minuto.',
+    openBriefing: 'Ver cuidados e contribuir',
+  },
+  safety: {
+    stepOf: (step: number, total: number) => `Etapa ${step} de ${total}`,
+    next: 'Continuar',
+    back: 'Voltar',
+    later: 'Agora não',
+    check: 'Responder',
+    accept: 'Entendi e concordo',
+    right: 'Isso mesmo.',
+    wrong: 'Não é bem assim.',
+    readAll: 'Ler todos os cuidados com calma',
+    pageTitle: 'Segurança na vaquinha',
+    pageDescription:
+      'Como contribuir e criar vaquinhas sem cair em golpe: confirme o amigo por fora do app e confira o nome no Pix.',
+    contributorHeading: 'Para quem contribui',
+    ownerHeading: 'Para quem cria a vaquinha',
+    footer: 'Segurança',
   },
   report: {
     open: 'Denunciar esta lista',
@@ -360,6 +383,10 @@ export const ptBR = {
       pix_key_type_not_accepted:
         'Use uma chave aleatória. CPF, CNPJ, celular e e-mail ficariam visíveis para quem vê a vaquinha.',
       too_many_requests: 'Muitas tentativas. Tente mais tarde.',
+      friends_only: 'A vaquinha é só para amigos confirmados do dono da lista.',
+      safety_briefing_required: 'Antes de continuar, veja os cuidados de segurança da vaquinha.',
+      briefing_outdated: 'Os cuidados de segurança mudaram. Feche e abra de novo.',
+      wrong_answer: 'Resposta incorreta. Releia a explicação e tente de novo.',
     } as Record<string, string>,
   },
   legal: legalPtBR,

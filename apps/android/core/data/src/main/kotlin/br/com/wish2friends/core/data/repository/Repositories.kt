@@ -7,6 +7,7 @@ import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Me
 import br.com.wish2friends.core.model.Pool
 import br.com.wish2friends.core.model.ProductPreview
+import br.com.wish2friends.core.model.SafetyBriefing
 import br.com.wish2friends.core.model.Wishlist
 import br.com.wish2friends.core.model.WishlistDetail
 import kotlinx.coroutines.flow.Flow
@@ -75,4 +76,10 @@ interface PoolRepository {
     suspend fun declare(listId: String, poolId: String, amountCents: Long, anonymous: Boolean, message: String?): Result<Unit>
 
     suspend fun withdraw(listId: String, poolId: String, contributionId: String): Result<Unit>
+
+    /** The contributor safety briefing, to finish before the Pix key shows. */
+    suspend fun safetyBriefing(): Result<SafetyBriefing>
+
+    /** Records that the person finished the briefing with the right answer (stored with date and version). */
+    suspend fun acceptSafetyBriefing(version: String, answerId: String): Result<Unit>
 }

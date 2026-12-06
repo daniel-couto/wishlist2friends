@@ -8,6 +8,25 @@ import { CheckboxField, TextField } from '@/components/ui/field';
 import { clientFetch, errorMessage } from '@/lib/client-api';
 import { formText } from '@/lib/form';
 import { t } from '@/i18n';
+import { SafetyBriefingDialog } from './safety-briefing-dialog';
+
+/** Opens the contributor briefing; the Pix key shows after it is accepted (ADR-0035). */
+export function OpenSafetyBriefing() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{t.pool.openBriefing}</Button>
+      {open ? (
+        <SafetyBriefingDialog
+          role="contributor"
+          onAccepted={() => router.refresh()}
+          onClose={() => setOpen(false)}
+        />
+      ) : null}
+    </>
+  );
+}
 
 export function CopyPixCode({ code }: { code: string }) {
   const [copied, setCopied] = useState(false);

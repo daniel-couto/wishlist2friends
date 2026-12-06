@@ -82,6 +82,7 @@ export function toPoolViewDto(v: FriendPoolView): PoolView {
           recentlyChanged: v.payment.recentlyChanged,
         }
       : null,
+    paymentLock: v.paymentLock,
     myContributions: v.myContributions.map(toContributionDto),
   };
 }
@@ -97,6 +98,18 @@ export function toPoolProblem(error: PoolError | PaymentDetailsError): ProblemEx
         'payment_details_missing',
         'Cadastre seus dados de Pix antes de criar uma vaquinha',
       );
+    case 'friends_only':
+      return new ProblemException({
+        type: 'friends_only',
+        title: 'A vaquinha é só para amigos confirmados do dono da lista',
+        status: 403,
+      });
+    case 'safety_briefing_required':
+      return new ProblemException({
+        type: 'safety_briefing_required',
+        title: 'Antes de continuar, veja as dicas de segurança da vaquinha',
+        status: 403,
+      });
     case 'own_pool':
       return ProblemException.conflict(
         'own_pool',

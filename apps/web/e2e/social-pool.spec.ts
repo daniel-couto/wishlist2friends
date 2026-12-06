@@ -1,10 +1,28 @@
-import { expect, test, type Browser } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { expectNoA11yViolations, newUser, signIn, signUp } from './support';
 
 async function freshPage(browser: Browser) {
   const context = await browser.newContext({ locale: 'pt-BR' });
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   return context.newPage();
+}
+
+/** Walks the safety briefing dialog: the screens, one wrong answer, then the right one. */
+async function finishBriefing(page: Page, title: RegExp, wrong: string, right: string) {
+  const dialog = page.getByRole('dialog', { name: title });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Etapa 1 de 5');
+  await expectNoA11yViolations(page);
+  for (let i = 0; i < 4; i++) await dialog.getByRole('button', { name: 'Continuar' }).click();
+  await dialog.getByLabel(wrong).check();
+  await dialog.getByRole('button', { name: 'Responder' }).click();
+  await expect(dialog.getByText('Não é bem assim.')).toBeVisible();
+  await dialog.getByLabel(right).check();
+  await dialog.getByRole('button', { name: 'Responder' }).click();
+  await expect(dialog.getByText('Isso mesmo.')).toBeVisible();
+  await expect(dialog).toContainText('não movimenta dinheiro');
+  await dialog.getByRole('button', { name: 'Entendi e concordo' }).click();
+  await expect(dialog).toBeHidden();
 }
 
 test('friends: invite, see a friends-only list, pay a pool by Pix and get it confirmed', async ({
@@ -42,6 +60,12 @@ test('friends: invite, see a friends-only list, pay a pool by Pix and get it con
   await anaPage.getByRole('button', { name: 'Criar vaquinha para este item' }).click();
   await expect(anaPage.getByLabel('Valor da meta (R$)')).toHaveValue('3000,00');
   await anaPage.getByRole('button', { name: 'Criar vaquinha', exact: true }).click();
+  await finishBriefing(
+    anaPage,
+    /Antes de criar a vaquinha/,
+    'Aceito, o nome e a foto batem.',
+    'Antes de aceitar, confirmo com ela por um contato que eu já tinha.',
+  );
   await expect(anaPage.getByText('Ninguém declarou contribuição ainda.')).toBeVisible();
 
   // Ana invites Bia.
@@ -64,8 +88,18 @@ test('friends: invite, see a friends-only list, pay a pool by Pix and get it con
   await biaPage.getByRole('link', { name: /Casamento/ }).click();
   await expect(biaPage.getByRole('heading', { name: 'Casamento' })).toBeVisible();
 
-  // The pool shows Ana's Pix, a QR code and the no-intermediation notice.
+  // The Pix key shows only after Bia goes through the contributor briefing.
   const pool = biaPage.getByRole('region', { name: 'Vaquinha' });
+  await expect(pool).not.toContainText('123e4567-e12b-12d1-a456-426655440000');
+  await pool.getByRole('button', { name: 'Ver cuidados e contribuir' }).click();
+  await finishBriefing(
+    biaPage,
+    /Antes de contribuir/,
+    'Pago assim mesmo, o app já conferiu tudo.',
+    'Paro e confirmo com o amigo por ligação ou pessoalmente.',
+  );
+
+  // The pool shows Ana's Pix, a QR code and the no-intermediation notice.
   await expect(pool.getByRole('img', { name: 'QR Code Pix da vaquinha' })).toBeVisible();
   await expect(pool).toContainText('123e4567-e12b-12d1-a456-426655440000');
   await expect(pool).toContainText('O Wish2Friends não processa nem garante pagamentos');

@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import type { SafetyBriefingRole } from '@w2f/domain';
 import type { Database } from '../../../shared/db/database.js';
 import { isUniqueViolation } from '../../../shared/db/pg-errors.js';
 import { users } from '../../identity/infrastructure/identity.schema.js';
@@ -12,8 +13,15 @@ import {
   type PaymentDetailsRepository,
   type People,
   type PoolRepository,
+  type SafetyBriefingRepository,
 } from '../application/ports.js';
-import { paymentDetailChanges, paymentDetails, poolContributions, pools } from './pool.schema.js';
+import {
+  paymentDetailChanges,
+  paymentDetails,
+  poolContributions,
+  pools,
+  safetyBriefingAcceptances,
+} from './pool.schema.js';
 
 export const sha256Fingerprinter: KeyFingerprinter = {
   fingerprint: (value) => createHash('sha256').update(value).digest('hex'),
@@ -191,5 +199,36 @@ export class DrizzlePeople implements People {
       .where(eq(users.id, userId))
       .limit(1);
     return row ?? null;
+  }
+}
+
+export class DrizzleSafetyBriefingRepository implements SafetyBriefingRepository {
+  constructor(private readonly db: Database) {}
+
+  async acceptedAt(
+    userId: string,
+    role: SafetyBriefingRole,
+    version: string,
+  ): Promise<Date | null> {
+    const [row] = await this.db
+      .select({ acceptedAt: safetyBriefingAcceptances.acceptedAt })
+      .from(safetyBriefingAcceptances)
+      .where(
+        and(
+          eq(safetyBriefingAcceptances.userId, userId),
+          eq(safetyBriefingAcceptances.role, role),
+          eq(safetyBriefingAcceptances.version, version),
+        ),
+      )
+      .limit(1);
+    return row?.acceptedAt ?? null;
+  }
+
+  async accept(userId: string, role: SafetyBriefingRole, version: string, at: Date): Promise<Date> {
+    await this.db
+      .insert(safetyBriefingAcceptances)
+      .values({ userId, role, version, acceptedAt: at })
+      .onConflictDoNothing();
+    return (await this.acceptedAt(userId, role, version)) ?? at;
   }
 }
