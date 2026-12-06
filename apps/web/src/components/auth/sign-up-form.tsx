@@ -64,6 +64,17 @@ export function SignUpForm({ googleEnabled, next }: { googleEnabled: boolean; ne
           maxLength={128}
           hint={t.auth.passwordHint}
         />
+        <p className="text-sm text-muted">
+          {t.legal.signUpNotice.before}
+          <Link href="/termos" className="underline">
+            {t.legal.signUpNotice.terms}
+          </Link>
+          {t.legal.signUpNotice.middle}
+          <Link href="/privacidade" className="underline">
+            {t.legal.signUpNotice.privacy}
+          </Link>
+          {t.legal.signUpNotice.after}
+        </p>
         <Button type="submit" className="w-full" disabled={pending}>
           {t.auth.signUpSubmit}
         </Button>

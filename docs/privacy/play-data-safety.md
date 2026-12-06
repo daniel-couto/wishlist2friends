@@ -1,0 +1,51 @@
+# Google Play Data safety answers (Android app)
+
+Answers to paste into Play Console > App content > Data safety, derived from
+[data-map.md](data-map.md) and the app's code as of Phase 5. Draft for human review; not legal advice.
+Re-check this file whenever the app adds an SDK, a permission or a new kind of data.
+
+Source for the categories and definitions: Google Play Console Help, "Provide information for
+Google Play's Data safety section" (answer 10787469), read on 2026-12-05.
+
+## Overview questions
+
+| Question                                                              | Answer                                                                      |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Does your app collect or share any of the required user data?         | Yes                                                                         |
+| Is all of the user data collected by your app encrypted in transit?   | Yes (HTTPS only; the debug build's plain HTTP points at the emulator host)  |
+| Do you provide a way for users to request that their data is deleted? | Yes, in the app (Conta > Excluir minha conta) and at `<site>/excluir-conta` |
+| Account creation                                                      | Username/e-mail and password (accounts are created on the website)          |
+| Delete account URL                                                    | `<PUBLIC_BASE_URL>/excluir-conta`                                           |
+
+## Data collected
+
+"Collected" means sent off the device. Nothing is **shared**: the only recipients are service
+providers acting for us (Cloudflare, Brevo, the server host), which Play exempts.
+No data is used for advertising, marketing, analytics or profiling.
+
+| Category                 | Data type                    | Collected | Required or optional | Purposes                                                      | What it is                                                                                     |
+| ------------------------ | ---------------------------- | --------- | -------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Personal info            | Name                         | Yes       | Required             | App functionality, Account management                         | Account name, shown to friends                                                                 |
+| Personal info            | Email address                | Yes       | Required             | App functionality, Account management                         | Sign-in and account e-mails (verification, reset, price alerts)                                |
+| Personal info            | User IDs                     | Yes       | Required             | App functionality, Account management                         | Internal account id; session id inside the access token                                        |
+| Financial info           | Other financial info         | Yes       | Optional             | App functionality                                             | Pool contributions the user declares (amount, message); no payment data passes through the app |
+| App activity             | Other user-generated content | Yes       | Optional             | App functionality                                             | Lists, items, product links shared to the app, reports                                         |
+| App activity             | Other actions                | Yes       | Optional             | App functionality                                             | Reservations, friend invites accepted, friendships                                             |
+| App info and performance | Diagnostics                  | Yes       | Required             | App functionality, Fraud prevention, security, and compliance | Server request logs (IP, user agent, path), kept ≤ 30 days                                     |
+
+Not collected by the app: location, phone number, address, contacts, photos or files, messages,
+calendar, health, web browsing history, installed apps, crash logs (no crash SDK), device or
+advertising ids.
+
+Pix details (key, beneficiary name, city) are entered only on the website. The app displays a
+friend's Pix details on their pool, which is data about another user received from our server, not
+collected from the app's user.
+
+## Judgement calls to confirm
+
+- **IP address in server logs** [Provável]: reported above under Diagnostics because Google counts
+  data the app sends off the device, and every request carries the IP. We never derive location
+  from it, so "Approximate location" is not declared.
+- **Required vs optional**: name, e-mail and ids are required to use the app; everything else
+  exists only if the user creates it.
+- **Ephemeral processing**: none claimed.

@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "next build && node -e \"require('node:fs').cpSync('.next/static','.next/standalone/apps/web/.next/static',{recursive:true})\"",
+    "build": "next build && node -e \"const fs=require('node:fs');fs.cpSync('.next/static','.next/standalone/apps/web/.next/static',{recursive:true});fs.cpSync('public','.next/standalone/apps/web/public',{recursive:true})\"",
     "start": "next start --port 3000",
     "lint": "eslint src e2e",
     "typecheck": "next typegen && tsc --noEmit",
