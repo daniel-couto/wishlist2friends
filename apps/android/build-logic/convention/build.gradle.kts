@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "app.wishlist2friends.buildlogic"
+group = "br.com.wish2friends.buildlogic"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

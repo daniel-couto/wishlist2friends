@@ -5,7 +5,7 @@ import { IMAGE_SIGNER, ImageUrlSigner } from './image-signer.js';
 import { RobotsPolicy } from './robots-policy.js';
 import { SafeHttpClient } from './safe-http-client.js';
 
-export const BOT_AGENT_TOKEN = 'Wishlist2FriendsBot';
+export const BOT_AGENT_TOKEN = 'Wish2FriendsBot';
 
 /** Outbound HTTP building blocks shared by extraction and the image proxy. */
 @Global()

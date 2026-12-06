@@ -1,5 +1,5 @@
-import app.wishlist2friends.buildlogic.lib
-import app.wishlist2friends.buildlogic.libs
+import br.com.wish2friends.buildlogic.lib
+import br.com.wish2friends.buildlogic.libs
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.LibraryExtension
 import org.gradle.api.Plugin

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "app.wishlist2friends.core.data"
+    namespace = "br.com.wish2friends.core.data"
 }
 
 room {

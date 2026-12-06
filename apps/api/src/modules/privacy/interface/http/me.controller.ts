@@ -19,7 +19,7 @@ export class MeController {
   }
 
   @Get('export')
-  @Header('content-disposition', 'attachment; filename="wishlist2friends-meus-dados.json"')
+  @Header('content-disposition', 'attachment; filename="wish2friends-meus-dados.json"')
   @Header('cache-control', 'no-store')
   async export(@User() user: CurrentUser): Promise<DataExport> {
     const data = await this.exporter.execute(user.id);

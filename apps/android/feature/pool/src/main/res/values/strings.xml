@@ -9,7 +9,7 @@
     <string name="pool_key">Chave: %1$s</string>
     <string name="pool_qr_description">QR Code Pix para pagar</string>
     <string name="pool_copy">Copiar código Pix (copia e cola)</string>
-    <string name="pool_no_intermediation">O Wishlist2Friends não recebe nem guarda dinheiro. O pagamento vai direto para quem criou a lista.</string>
+    <string name="pool_no_intermediation">O Wish2Friends não recebe nem guarda dinheiro. O pagamento vai direto para quem criou a lista.</string>
     <string name="pool_key_changed">Atenção: a chave Pix desta vaquinha foi trocada nas últimas 24 horas. Confirme com a pessoa antes de pagar.</string>
     <string name="pool_no_pix">%1$s ainda não cadastrou uma chave Pix.</string>
     <string name="pool_closed">Esta vaquinha foi encerrada.</string>

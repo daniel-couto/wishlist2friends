@@ -23,7 +23,7 @@ Date: 2026-12-05
 - Owner tools in the app (create pools, confirm contributions, edit Pix, list settings, reports): still on the web.
 - Accepting an invite inside the app (App Links need the final domain).
 - Release signing and Play Store listing: Phase 5; the Play developer account is paid (Dan decides).
-- The release build points to a placeholder origin until the domain is bought; `applicationId` `app.wishlist2friends` is provisional.
+- The release build points to a placeholder origin until the domain is bought; `applicationId` `br.com.wish2friends` is provisional.
 - The app has not been run on a device or emulator yet: only built and tested in CI (the agent's environment cannot reach Google's Maven repository).
 
 ## Commands (in `apps/android`, JDK 17 and the Android SDK installed)
@@ -43,5 +43,5 @@ Date: 2026-12-05
 - [Provável] Sign-in, refresh and offline cache work end to end on a device: each piece is tested in isolation (MockWebServer, fakes), but nothing has run against a live API from a phone.
 - [Provável] minSdk 26 covers nearly all active Android devices in Brazil.
 - [Provável] Robolectric 4.18.1 does not support API 37 yet, so tests run on API 35; screenshots are close to a real device, not identical.
-- [Chute] The provisional `applicationId` `app.wishlist2friends` is free on the Play Store.
+- [Chute] The provisional `applicationId` `br.com.wish2friends` is free on the Play Store.
 - Risk: Hilt 2.61 needs a newer `kotlin-metadata-jvm` for Kotlin 2.5 (added to the processor path). A Hilt release that bundles it makes this workaround removable.

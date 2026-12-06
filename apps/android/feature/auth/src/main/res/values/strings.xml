@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="auth_title">Wishlist2Friends</string>
+    <string name="auth_title">Wish2Friends</string>
     <string name="auth_subtitle">Entre para ver suas listas e as dos seus amigos.</string>
     <string name="auth_email">E-mail</string>
     <string name="auth_password">Senha</string>

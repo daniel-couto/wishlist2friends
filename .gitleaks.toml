@@ -1,7 +1,7 @@
 # gitleaks configuration: default rules, plus an allowlist for throwaway credentials that
 # tests create on purpose (passwords of fake users, test-only secrets). Scoped to the
 # generic-api-key rule and to test folders, so real key formats are still caught there.
-title = "wishlist2friends"
+title = "wish2friends"
 
 [extend]
 useDefault = true

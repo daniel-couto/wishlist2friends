@@ -22,7 +22,7 @@ test('privacy policy, terms and deletion page are public, linked and accessible'
 
   await footer.getByRole('link', { name: 'Excluir conta' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Excluir sua conta do Wishlist2Friends' }),
+    page.getByRole('heading', { level: 1, name: 'Excluir sua conta do Wish2Friends' }),
   ).toBeVisible();
   await expect(page.getByRole('link', { name: 'Entrar para excluir a conta' })).toBeVisible();
   await expectNoA11yViolations(page);

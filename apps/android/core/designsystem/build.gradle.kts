@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "app.wishlist2friends.core.designsystem"
+    namespace = "br.com.wish2friends.core.designsystem"
 }
 
 dependencies {

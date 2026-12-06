@@ -58,7 +58,7 @@ export function buildOpenApiDocument(
 ): ReturnType<typeof createDocument> {
   return createDocument({
     openapi: version,
-    info: { title: 'Wishlist2Friends API', version: '0.1.0' },
+    info: { title: 'Wish2Friends API', version: '0.1.0' },
     servers: [{ url: '/' }],
     paths: {
       '/health': {

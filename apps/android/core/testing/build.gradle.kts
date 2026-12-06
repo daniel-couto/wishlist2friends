@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "app.wishlist2friends.core.testing"
+    namespace = "br.com.wish2friends.core.testing"
 }
 
 dependencies {
