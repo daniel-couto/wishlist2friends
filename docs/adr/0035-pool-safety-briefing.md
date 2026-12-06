@@ -1,4 +1,4 @@
-# ADR-0034: Safety briefing before pools, and Pix keys for confirmed friends only
+# ADR-0035: Safety briefing before pools, and Pix keys for confirmed friends only
 
 - Status: Accepted (texts pending lawyer review)
 - Date: 2026-12-06

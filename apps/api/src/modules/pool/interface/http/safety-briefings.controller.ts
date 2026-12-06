@@ -20,7 +20,7 @@ const parseRole = (value: string): SafetyBriefingRole => {
   return role.data;
 };
 
-/** The pool safety briefing and its acceptance record (ADR-0034). */
+/** The pool safety briefing and its acceptance record (ADR-0035). */
 @Controller('v1/safety-briefings')
 @UseGuards(AuthGuard)
 export class SafetyBriefingsController {

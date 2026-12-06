@@ -14,7 +14,7 @@ export type SafetyBriefingError = { readonly kind: 'briefing_outdated' | 'wrong_
 
 /**
  * The short safety tutorial people finish before creating a pool or seeing a Pix key to pay
- * (ADR-0034). The acceptance is stored with the version, so a later text change asks again.
+ * (ADR-0035). The acceptance is stored with the version, so a later text change asks again.
  */
 export class SafetyBriefings {
   constructor(

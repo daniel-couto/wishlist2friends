@@ -322,7 +322,7 @@ describe('pools', () => {
       ).statusCode,
     ).toBe(409);
 
-    // A share link alone shows the pool's progress but never the Pix key (ADR-0034).
+    // A share link alone shows the pool's progress but never the Pix key (ADR-0035).
     const sharedPools = async (s: TestSession) => {
       const res = await s.request('GET', `/v1/shared/${list.shareToken}/pools`);
       expect(res.headers['cache-control']).toBe('private, no-store');

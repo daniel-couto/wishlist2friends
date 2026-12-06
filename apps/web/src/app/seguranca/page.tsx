@@ -27,7 +27,7 @@ function Section({ role, heading }: { role: SafetyBriefingRole; heading: string 
   );
 }
 
-/** The same text as the in-app briefing (ADR-0034), open to anyone. */
+/** The same text as the in-app briefing (ADR-0035), open to anyone. */
 export default function SafetyPage() {
   return (
     <article className="mx-auto max-w-2xl space-y-8">

@@ -7,7 +7,7 @@ import { clientFetch, errorMessage } from '@/lib/client-api';
 import { t } from '@/i18n';
 
 /**
- * The pool safety briefing (ADR-0034): a few short screens, one check question, then the
+ * The pool safety briefing (ADR-0035): a few short screens, one check question, then the
  * acceptance, which the api stores with the text version and the date. The api enforces it, so
  * closing the dialog only postpones the action that needed it.
  */

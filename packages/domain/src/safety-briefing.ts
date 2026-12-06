@@ -100,7 +100,7 @@ const briefings: Record<SafetyBriefingRole, SafetyBriefing> = {
       {
         title: 'Facilite a conferência para os seus amigos',
         paragraphs: [
-          'Prefira uma chave aleatória: ela não expõe seu CPF, telefone ou e-mail.',
+          'Use uma chave aleatória: ela não expõe seus dados pessoais.',
           'Use como recebedor o mesmo nome que o seu banco mostra. Seus amigos vão conferir esse nome antes de pagar.',
           'Avise sobre a vaquinha por um canal conhecido e nunca peça, por mensagem, para pagarem em outra chave.',
         ],

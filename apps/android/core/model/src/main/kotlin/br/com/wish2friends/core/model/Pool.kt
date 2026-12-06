@@ -34,7 +34,7 @@ data class Pool(
     val ownerName: String,
     val payment: PixPayment?,
     val myContributions: List<Contribution>,
-    /** The Pix key is hidden until this person finishes the safety briefing (ADR-0034). */
+    /** The Pix key is hidden until this person finishes the safety briefing (ADR-0035). */
     val briefingRequired: Boolean = false,
 ) {
     /** Confirmed share of the target, from 0 to 1. */
@@ -42,7 +42,7 @@ data class Pool(
         get() = if (target.cents <= 0) 0f else (confirmed.cents.toFloat() / target.cents).coerceIn(0f, 1f)
 }
 
-/** The short safety tutorial shown before the Pix key; the text comes from the API (ADR-0034). */
+/** The short safety tutorial shown before the Pix key; the text comes from the API (ADR-0035). */
 data class SafetyBriefing(
     val version: String,
     val title: String,

@@ -105,7 +105,7 @@ class PoolViewModel @Inject constructor(
         }
     }
 
-    /** Opens the safety briefing; the API keeps the Pix key hidden until it is accepted (ADR-0034). */
+    /** Opens the safety briefing; the API keeps the Pix key hidden until it is accepted (ADR-0035). */
     fun openBriefing() {
         _briefing.value = BriefingUi()
         viewModelScope.launch {

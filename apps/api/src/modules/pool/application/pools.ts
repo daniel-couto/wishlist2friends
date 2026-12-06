@@ -43,7 +43,7 @@ export interface OwnerPoolView {
   contributions: ContributionView[];
 }
 
-/** Why a viewer does not get the Pix details (ADR-0034). */
+/** Why a viewer does not get the Pix details (ADR-0035). */
 export type PaymentLock = 'sign_in' | 'friends_only' | 'safety_briefing';
 
 export interface FriendPoolView {
@@ -237,7 +237,7 @@ export class Pools {
 
   /**
    * Pix details go only to confirmed friends of the owner who finished the contributor briefing.
-   * A share link alone shows the gift and the progress, never the key (ADR-0034). The friend
+   * A share link alone shows the gift and the progress, never the key (ADR-0035). The friend
    * route already proved the friendship (ListAccessResolver); the link route did not.
    */
   private async paymentLock(

@@ -51,7 +51,7 @@ export class ListAccessResolver {
     return item?.wishlistId === wishlistId;
   }
 
-  /** Confirmed friendship, for features that need more than a share link (pools, ADR-0034). */
+  /** Confirmed friendship, for features that need more than a share link (pools, ADR-0035). */
   areFriends(a: string, b: string): Promise<boolean> {
     return this.friends.areFriends(a, b);
   }
