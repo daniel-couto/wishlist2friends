@@ -102,7 +102,7 @@ test('friends: invite, see a friends-only list, pay a pool by Pix and get it con
   // The pool shows Ana's Pix, a QR code and the no-intermediation notice.
   await expect(pool.getByRole('img', { name: 'QR Code Pix da vaquinha' })).toBeVisible();
   await expect(pool).toContainText('123e4567-e12b-12d1-a456-426655440000');
-  await expect(pool).toContainText('O Wishlist2Friends não processa nem garante pagamentos');
+  await expect(pool).toContainText('O Wish2Friends não processa nem garante pagamentos');
   await pool.getByRole('button', { name: 'Copiar código Pix (copia e cola)' }).click();
   const copied = await biaPage.evaluate(() => navigator.clipboard.readText());
   expect(copied).toMatch(/^000201.*0014br\.gov\.bcb\.pix.*6304[0-9A-F]{4}$/);

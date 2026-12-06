@@ -37,3 +37,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0030](0030-security-hardening-and-observability.md) | Security hardening and observability for a one-person deployment       | Accepted                          |
 | [0031](0031-android-release-signing.md)              | Android release builds and signing                                     | Accepted                          |
 | [0032](0032-push-notifications-deferred.md)          | Push notifications (FCM) deferred until after launch                   | Accepted                          |
+| [0033](0033-brand-wish2friends.md)                   | Brand renamed to Wish2Friends                                          | Accepted                          |

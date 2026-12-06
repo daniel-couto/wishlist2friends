@@ -28,7 +28,7 @@ Date: 2026-12-05 · Status: Accepted
   2. Every change or removal e-mails the owner.
   3. When a key replaces a different one (even one removed earlier), contributors see "dados de pagamento alterados recentemente" for 24 h.
   4. The change history keeps only a masked key and a SHA-256 fingerprint.
-  5. The contributor sees: "O pagamento vai direto para a conta de {nome}. O Wishlist2Friends não processa nem garante pagamentos."
+  5. The contributor sees: "O pagamento vai direto para a conta de {nome}. O Wish2Friends não processa nem garante pagamentos."
   6. Lists and pools can be reported and suspended (ADR-0023).
 - **Legal note** (not legal advice). [Provável] Money never flows through the app, so it does not act as a payment institution (Lei 12.865/2013, art. 6). This depends on keeping this architecture: no acquirer, gateway or PSP, no balances and no payment confirmation by the app. A lawyer should confirm it before public launch. A CPF, phone or e-mail used as a Pix key is personal data (LGPD). See the data map.
 

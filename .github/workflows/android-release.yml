@@ -53,6 +53,6 @@ jobs:
         run: rm -f "$RUNNER_TEMP/upload.jks"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: wishlist2friends-release-aab
+          name: wish2friends-release-aab
           path: apps/android/app/build/outputs/bundle/release/*.aab
           retention-days: 30

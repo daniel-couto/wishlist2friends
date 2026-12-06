@@ -3,7 +3,7 @@
     <string name="friends_title">Amigos</string>
     <string name="friends_invite">Convidar</string>
     <string name="friends_invite_chooser">Enviar convite</string>
-    <string name="friends_invite_text">Vamos ser amigos no Wishlist2Friends? Aceite o convite (vale por 7 dias):</string>
+    <string name="friends_invite_text">Vamos ser amigos no Wish2Friends? Aceite o convite (vale por 7 dias):</string>
     <string name="friends_empty">Você ainda não tem amigos aqui. Toque em Convidar e mande o link para quem quiser.</string>
     <string name="friends_back">Voltar</string>
     <string name="friends_no_lists">Nenhuma lista compartilhada com amigos por enquanto.</string>

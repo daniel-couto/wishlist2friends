@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "app.wishlist2friends.feature.pool"
+    namespace = "br.com.wish2friends.feature.pool"
 }
 
 dependencies {

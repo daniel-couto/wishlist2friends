@@ -9,7 +9,7 @@ Facts about Play were checked on 2026-12-05 against Play Console Help; re-check 
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
 | Play developer account    | Personal account, identity verification                                                                                                               | one-time registration fee (about US$ 25) [Provável] |
 | Closed test before launch | Personal accounts created after 2023-11-13 need **12 testers opted in for 14 consecutive days** before applying for production (Help answer 14151465) | free; needs 12 friends with Android                 |
-| `applicationId`           | Currently `app.wishlist2friends`. It can never change after the first upload. Use a domain you own, reversed (e.g. `br.com.seudominio.wishlist`)      | —                                                   |
+| `applicationId`           | `br.com.wish2friends`, the reversed site domain (ADR-0033). It can never change after the first upload                                                | —                                                   |
 | Site domain               | The app and the policy pages need the final `https://` address                                                                                        | already pending                                     |
 
 ## 2. Upload key (once, on your PC)
@@ -37,7 +37,7 @@ required reviewer), then add these environment secrets:
 ## 3. Build the bundle
 
 GitHub > Actions > **Android release** > Run workflow, with the site address
-(`https://your-domain/`). Download the `wishlist2friends-release-aab` artifact; it holds the `.aab`.
+(`https://wish2friends.com.br/`). Download the `wish2friends-release-aab` artifact; it holds the `.aab`.
 `versionCode` is the workflow run number, so every run can be uploaded.
 
 Every pull request already builds an unsigned release bundle, so R8 shrinking problems show up in CI
@@ -47,19 +47,19 @@ before a release.
 
 | Section                      | Answer                                                                                                                                                               |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Privacy policy               | `https://your-domain/privacidade`                                                                                                                                    |
+| Privacy policy               | `https://wish2friends.com.br/privacidade`                                                                                                                            |
 | App access                   | Sign-in required: create a demo account on the live site and give its e-mail and password                                                                            |
 | Ads                          | No ads                                                                                                                                                               |
 | Content rating (IARC)        | Fill in the questionnaire: users share lists with friends; no violence, no gambling, no purchases                                                                    |
 | Target audience              | 18 and over only (terms of use § 2)                                                                                                                                  |
 | Data safety                  | Copy from [docs/privacy/play-data-safety.md](../privacy/play-data-safety.md)                                                                                         |
-| Account deletion URL         | `https://your-domain/excluir-conta`                                                                                                                                  |
+| Account deletion URL         | `https://wish2friends.com.br/excluir-conta`                                                                                                                          |
 | Financial features           | [Chute] "My app doesn't provide financial features": it shows a Pix code and records what friends declare, but moves no money. Read Play's options before answering. |
 | Government app, news, health | No                                                                                                                                                                   |
 
 ## 5. Store listing (pt-BR)
 
-- **App name** (≤ 30): `Wishlist2Friends`
+- **App name** (≤ 30): `Wish2Friends`
 - **Short description** (≤ 80): `Listas de desejos para amigos, com reservas em segredo e vaquinha por Pix.`
 - **Full description** (≤ 4000):
 
@@ -69,7 +69,7 @@ Ganhe o presente certo, sem estragar a surpresa.
 Monte suas listas de desejos colando o link do produto de qualquer loja, ou compartilhando direto do app da loja. Nome, foto e preço são preenchidos para você.
 
 • Reservas em segredo: seus amigos marcam o que vão dar e ninguém compra presente repetido. Você não fica sabendo quem reservou o quê.
-• Vaquinha por Pix: para presentes maiores, os amigos pagam direto para você por Pix e avisam no app. O Wishlist2Friends não recebe nem guarda dinheiro.
+• Vaquinha por Pix: para presentes maiores, os amigos pagam direto para você por Pix e avisam no app. O Wish2Friends não recebe nem guarda dinheiro.
 • Alertas de preço: receba um e-mail quando um item da sua lista ficar mais barato.
 • Funciona sem conexão: as listas que você já abriu continuam disponíveis.
 

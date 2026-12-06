@@ -3,5 +3,5 @@ plugins {
 }
 
 android {
-    namespace = "app.wishlist2friends.feature.product"
+    namespace = "br.com.wish2friends.feature.product"
 }
