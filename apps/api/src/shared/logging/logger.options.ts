@@ -21,11 +21,15 @@ export function loggerOptions(env: Env): Params {
         remove: true,
       },
       serializers: {
-        // Runs on the already serialized request; share-link, invite and e-mail tokens stay out.
-        req: (req: { url?: string }) => {
-          if (typeof req.url === 'string') req.url = redactUrl(req.url);
-          return req;
-        },
+        // Data minimization (ADR-0034): a request line is id, method, path and status. No IP,
+        // headers (user agent, referer, cookies) or port. Runs on the already serialized
+        // request; share-link, invite and e-mail tokens stay out of the path.
+        req: (req: { id?: unknown; method?: string; url?: string }) => ({
+          id: req.id,
+          method: req.method,
+          url: typeof req.url === 'string' ? redactUrl(req.url) : req.url,
+        }),
+        res: (res: { statusCode?: number }) => ({ statusCode: res.statusCode }),
       },
       ...(env.NODE_ENV === 'development' ? { transport: { target: 'pino-pretty' } } : {}),
     },

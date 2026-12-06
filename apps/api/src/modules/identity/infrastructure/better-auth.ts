@@ -25,6 +25,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.PUBLIC_BASE_URL],
     telemetry: { enabled: false },
+    databaseHooks: minimizationHooks,
     database: drizzleAdapter(db, {
       provider: 'pg',
       usePlural: true,
@@ -108,6 +109,43 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
         : {},
   });
 }
+
+/**
+ * Data minimization (ADR-0034): Better Auth would store data the app never reads.
+ * - sessions: no IP address or user agent (no screen lists sessions; rate limiting is in memory);
+ * - accounts: no Google OAuth tokens (the app never calls Google APIs after sign-in);
+ * - users: no profile photo URL (never shown).
+ * Each hook rewrites the row before it is written, on create and on update.
+ */
+const NO_SESSION_METADATA = { ipAddress: null, userAgent: null };
+const NO_OAUTH_TOKENS = {
+  accessToken: null,
+  refreshToken: null,
+  idToken: null,
+  accessTokenExpiresAt: null,
+  refreshTokenExpiresAt: null,
+  scope: null,
+};
+const NO_PHOTO = { image: null };
+
+function strip<T extends object>(fields: object) {
+  return (data: T) => Promise.resolve({ data: { ...data, ...fields } });
+}
+
+const minimizationHooks = {
+  session: {
+    create: { before: strip(NO_SESSION_METADATA) },
+    update: { before: strip(NO_SESSION_METADATA) },
+  },
+  account: {
+    create: { before: strip(NO_OAUTH_TOKENS) },
+    update: { before: strip(NO_OAUTH_TOKENS) },
+  },
+  user: {
+    create: { before: strip(NO_PHOTO) },
+    update: { before: strip(NO_PHOTO) },
+  },
+};
 
 export type Auth = ReturnType<typeof createAuth>;
 export const AUTH = Symbol('Auth');

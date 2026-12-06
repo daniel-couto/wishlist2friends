@@ -228,8 +228,9 @@ export const ptBR = {
       cnpj: 'CNPJ',
     } as Record<string, string>,
     keyTypeHint:
-      'A chave aleatória não expõe seu CPF, telefone ou e-mail. Crie uma no app do seu banco.',
+      'Aceitamos só chave aleatória: CPF, CNPJ, celular e e-mail ficariam visíveis para todos que veem a vaquinha. Crie uma chave aleatória no app do seu banco em poucos segundos.',
     key: 'Chave Pix',
+    randomKey: 'Chave Pix aleatória',
     beneficiaryName: 'Nome do favorecido (para conferência)',
     city: 'Cidade',
     save: 'Salvar dados de Pix',
@@ -356,6 +357,8 @@ export const ptBR = {
       already_confirmed: 'A pessoa já confirmou esta contribuição.',
       reauth_required: 'Por segurança, entre de novo para alterar seus dados de Pix.',
       invalid_pix_key: 'Chave Pix inválida para o tipo escolhido.',
+      pix_key_type_not_accepted:
+        'Use uma chave aleatória. CPF, CNPJ, celular e e-mail ficariam visíveis para quem vê a vaquinha.',
       too_many_requests: 'Muitas tentativas. Tente mais tarde.',
     } as Record<string, string>,
   },

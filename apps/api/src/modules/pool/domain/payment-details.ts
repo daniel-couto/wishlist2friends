@@ -1,4 +1,4 @@
-import type { PixKey } from '@w2f/domain';
+import type { PixKey, PixKeyType } from '@w2f/domain';
 
 /** The owner's own Pix receiving details. The app shows them; it never receives money (prompt §7). */
 export interface PaymentDetails {
@@ -9,6 +9,18 @@ export interface PaymentDetails {
   updatedAt: Date;
   /** Last time the key replaced a different key (also after a removal). Drives the 24 h warning. */
   keyChangedAt: Date | null;
+}
+
+/**
+ * Key types accepted for new Pix details (ADR-0034). A CPF, phone or e-mail key would be shown
+ * to every friend and to anyone with a list link, so only a random key (any bank creates one) is
+ * taken. CNPJ is refused too: pools are gifts between friends, not a channel for businesses.
+ * Details saved before this rule still display until the owner changes or removes them.
+ */
+export const ACCEPTED_PIX_KEY_TYPES: readonly PixKeyType[] = ['random'];
+
+export function isAcceptedPixKeyType(type: PixKeyType): boolean {
+  return ACCEPTED_PIX_KEY_TYPES.includes(type);
 }
 
 /** Contributors see "Pix details changed recently" for this long after a key change. */

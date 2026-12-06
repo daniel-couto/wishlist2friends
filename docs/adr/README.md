@@ -38,3 +38,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0031](0031-android-release-signing.md)              | Android release builds and signing                                     | Accepted                          |
 | [0032](0032-push-notifications-deferred.md)          | Push notifications (FCM) deferred until after launch                   | Accepted                          |
 | [0033](0033-brand-wish2friends.md)                   | Brand renamed to Wish2Friends                                          | Accepted                          |
+| [0034](0034-data-minimization.md)                    | Data minimization and retention limits                                 | Accepted                          |

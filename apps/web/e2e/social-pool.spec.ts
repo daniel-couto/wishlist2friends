@@ -18,7 +18,7 @@ test('friends: invite, see a friends-only list, pay a pool by Pix and get it con
   await signUp(anaPage, ana);
   await signIn(anaPage, ana);
   await anaPage.goto('/conta/pix');
-  await anaPage.getByLabel('Chave Pix').fill('123e4567-e12b-12d1-a456-426655440000');
+  await anaPage.getByLabel('Chave Pix aleatória').fill('123e4567-e12b-12d1-a456-426655440000');
   await anaPage.getByLabel('Nome do favorecido (para conferência)').fill('Ana Souza');
   await anaPage.getByLabel('Cidade').fill('São Paulo');
   await anaPage.getByRole('button', { name: 'Salvar dados de Pix' }).click();

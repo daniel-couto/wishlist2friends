@@ -31,7 +31,7 @@ No data is used for advertising, marketing, analytics or profiling.
 | Financial info           | Other financial info         | Yes       | Optional             | App functionality                                             | Pool contributions the user declares (amount, message); no payment data passes through the app |
 | App activity             | Other user-generated content | Yes       | Optional             | App functionality                                             | Lists, items, product links shared to the app, reports                                         |
 | App activity             | Other actions                | Yes       | Optional             | App functionality                                             | Reservations, friend invites accepted, friendships                                             |
-| App info and performance | Diagnostics                  | Yes       | Required             | App functionality, Fraud prevention, security, and compliance | Server request logs (IP, user agent, path), kept ≤ 30 days                                     |
+| App info and performance | Diagnostics                  | Yes       | Required             | App functionality, Fraud prevention, security, and compliance | Server request logs (path, status; no IP or user agent since ADR-0034), kept ≤ 7 days          |
 
 Not collected by the app: location, phone number, address, contacts, photos or files, messages,
 calendar, health, web browsing history, installed apps, crash logs (no crash SDK), device or
@@ -43,9 +43,10 @@ collected from the app's user.
 
 ## Judgement calls to confirm
 
-- **IP address in server logs** [Provável]: reported above under Diagnostics because Google counts
-  data the app sends off the device, and every request carries the IP. We never derive location
-  from it, so "Approximate location" is not declared.
+- **Diagnostics** [Provável]: since ADR-0034 our logs keep no IP or user agent, but every request
+  still carries the IP to Cloudflare, our service provider. Declaring Diagnostics stays the
+  cautious answer. We never derive location from the IP, so "Approximate location" is not
+  declared.
 - **Required vs optional**: name, e-mail and ids are required to use the app; everything else
   exists only if the user creates it.
 - **Ephemeral processing**: none claimed.
