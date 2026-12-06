@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isAcceptedPixKeyType,
   isRecentlyChanged,
   keyChanged,
   needsReauth,
@@ -78,5 +79,15 @@ describe('payment details safeguards', () => {
     expect(keyChanged(null, 'a')).toBe(false);
     expect(keyChanged('a', 'a')).toBe(false);
     expect(keyChanged('a', 'b')).toBe(true);
+  });
+});
+
+describe('accepted Pix key types (ADR-0034)', () => {
+  it('takes random and CNPJ keys and refuses keys that identify a person', () => {
+    expect(isAcceptedPixKeyType('random')).toBe(true);
+    expect(isAcceptedPixKeyType('cnpj')).toBe(true);
+    expect(isAcceptedPixKeyType('cpf')).toBe(false);
+    expect(isAcceptedPixKeyType('phone')).toBe(false);
+    expect(isAcceptedPixKeyType('email')).toBe(false);
   });
 });

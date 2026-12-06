@@ -1,7 +1,12 @@
 import { err, maskPixKey, ok, parsePixKey, type PixKeyType, type Result } from '@w2f/domain';
 import type { Clock } from '../../../shared/kernel/clock.js';
 import type { Mailer } from '../../../shared/mail/mailer.js';
-import { keyChanged, needsReauth, type PaymentDetails } from '../domain/payment-details.js';
+import {
+  isAcceptedPixKeyType,
+  keyChanged,
+  needsReauth,
+  type PaymentDetails,
+} from '../domain/payment-details.js';
 import type {
   KeyFingerprinter,
   PaymentDetailsChange,
@@ -10,7 +15,9 @@ import type {
 } from './ports.js';
 
 export type PaymentDetailsError =
-  { readonly kind: 'reauth_required' } | { readonly kind: 'invalid_pix_key' };
+  | { readonly kind: 'reauth_required' }
+  | { readonly kind: 'invalid_pix_key' }
+  | { readonly kind: 'pix_key_type_not_accepted' };
 
 export interface MyPaymentDetailsView {
   details: PaymentDetails | null;
@@ -43,6 +50,7 @@ export class PaymentDetailsService {
   ): Promise<Result<MyPaymentDetailsView, PaymentDetailsError>> {
     const now = this.clock.now();
     if (needsReauth(sessionCreatedAt, now)) return err({ kind: 'reauth_required' });
+    if (!isAcceptedPixKeyType(input.keyType)) return err({ kind: 'pix_key_type_not_accepted' });
     const parsed = parsePixKey(input.keyType, input.key);
     if (!parsed.ok) return err({ kind: 'invalid_pix_key' });
     const key = parsed.value;

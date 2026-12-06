@@ -79,15 +79,20 @@ export function PaymentDetailsForm({ current }: { current: MyPaymentDetails }) {
           label={t.pix.keyType}
           hint={t.pix.keyTypeHint}
           name="keyType"
-          defaultValue={d?.keyType ?? 'random'}
-          options={Object.entries(t.pix.keyTypes).map(([value, label]) => ({ value, label }))}
+          defaultValue={
+            d && t.pix.acceptedKeyTypes.some((k) => k === d.keyType) ? d.keyType : 'random'
+          }
+          options={t.pix.acceptedKeyTypes.map((value) => ({
+            value,
+            label: t.pix.keyTypes[value] ?? value,
+          }))}
         />
         <TextField
           label={t.pix.key}
           name="key"
           required
           maxLength={120}
-          defaultValue={d?.key ?? ''}
+          defaultValue={d && t.pix.acceptedKeyTypes.some((k) => k === d.keyType) ? d.key : ''}
         />
         <TextField
           label={t.pix.beneficiaryName}
