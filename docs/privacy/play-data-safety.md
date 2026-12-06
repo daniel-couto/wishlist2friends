@@ -20,7 +20,7 @@ Google Play's Data safety section" (answer 10787469), read on 2026-12-05.
 ## Data collected
 
 "Collected" means sent off the device. Nothing is **shared**: the only recipients are service
-providers acting for us (Cloudflare, Brevo, the server host), which Play exempts.
+providers acting for us (Cloudflare, Resend, the server host), which Play exempts.
 No data is used for advertising, marketing, analytics or profiling.
 
 | Category                 | Data type                    | Collected | Required or optional | Purposes                                                      | What it is                                                                                     |

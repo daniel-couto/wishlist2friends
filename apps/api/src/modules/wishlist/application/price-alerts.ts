@@ -14,10 +14,6 @@ export interface PriceDropNotice {
   currency: string;
 }
 
-function formatMoney(cents: number, currency: string): string {
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency }).format(cents / 100);
-}
-
 /**
  * Reacts to `catalog.price_dropped` (via the outbox): e-mails owners whose alert threshold was
  * reached. Idempotent: an item is alerted once per lower price, so redelivery sends nothing new.
@@ -41,11 +37,11 @@ export class PriceAlerts {
       if (!owner) continue;
       await this.mailer.send({
         to: owner.email,
-        subject: `Baixou de preço: ${s.title}`,
+        // Minimal content: no item name, no prices, no recipient name. The e-mail provider keeps
+        // messages for 30 days (ADR-0036); the details are one click away, in the app.
+        subject: 'Um item da sua lista baixou de preço',
         text:
-          `Olá, ${owner.name}!\n\n"${s.title}" está por ${formatMoney(drop.toCents, drop.currency)} ` +
-          `(antes ${formatMoney(drop.fromCents, drop.currency)}). Você pediu aviso abaixo de ` +
-          `${formatMoney(s.priceAlertBelowCents!, drop.currency)}.\n\n` +
+          `Olá!\n\nUm item em que você pediu aviso de preço chegou ao valor que você escolheu.\n\n` +
           `Veja na sua lista: ${this.publicBaseUrl}/listas/${s.wishlistId}\n\n` +
           `Preços mudam rápido; confira na loja antes de comprar.\n` +
           `Para parar estes avisos, apague o valor de alerta do item.`,

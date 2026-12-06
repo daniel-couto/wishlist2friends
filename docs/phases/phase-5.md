@@ -32,7 +32,7 @@ Play Store guide, plus this summary).
 
 - **Push notifications (FCM)**: deferred until after launch by Dan's decision (2026-12-05); price
   alerts stay by e-mail. Design notes in ADR-0032.
-- **Dan's accounts and decisions**: domain; notebook setup; Brevo; `LEGAL_OPERATOR_NAME` and
+- **Dan's accounts and decisions**: domain; notebook setup; Resend (ADR-0036); `LEGAL_OPERATOR_NAME` and
   `CONTACT_EMAIL`; rclone crypt passwords; Play developer account (paid) and 12 testers for 14 days;
   upload key and GitHub secrets; final `applicationId`.
 - **Lawyer review** of the privacy policy, terms and the pool flow before public launch.

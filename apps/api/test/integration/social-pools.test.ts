@@ -224,6 +224,8 @@ describe('Pix details', () => {
     const mail = mailer.sent.at(-1);
     expect(mail?.to).toBe(emails.get(ana));
     expect(mail?.text).toContain('cadastrados');
+    // Minimal content (ADR-0036): neither the key (not even masked) nor the person's name.
+    expect(mail?.text).not.toMatch(/123\*\*\*00|123e4567|Ana/);
 
     const bad = await ana.request('PUT', '/v1/me/payment-details', {
       ...PIX,

@@ -6,42 +6,79 @@ Confidence tags: `[Certeza]` checked, `[Provável]` expected to work, to confirm
 
 ## What you need first
 
-| Item                                           | Cost                    | Status         |
-| ---------------------------------------------- | ----------------------- | -------------- |
-| A domain with DNS on Cloudflare                | ≈ R$40/year (`.com.br`) | to buy         |
-| Cloudflare account (Tunnel, DNS, R2)           | free                    | you have one   |
-| E-mail sending (SMTP) for verification e-mails | Brevo free tier         | chosen (Brevo) |
-| UptimeRobot and Healthchecks.io accounts       | free                    | to create      |
-| Google OAuth client (optional)                 | free                    | optional       |
+| Item                                           | Cost                    | Status          |
+| ---------------------------------------------- | ----------------------- | --------------- |
+| A domain with DNS on Cloudflare                | ≈ R$40/year (`.com.br`) | to buy          |
+| Cloudflare account (Tunnel, DNS, R2)           | free                    | you have one    |
+| E-mail sending (SMTP) for verification e-mails | Resend free tier        | chosen (Resend) |
+| UptimeRobot and Healthchecks.io accounts       | free                    | to create       |
+| Google OAuth client (optional)                 | free                    | optional        |
 
 Sign-up requires e-mail confirmation, so **the site cannot open to the public without SMTP**.
-Provider: **Brevo** (chosen 2026-12-05; free tier about 300 e-mails/day [Provável, check
-brevo.com/pricing]). Set it up once the domain exists:
+Provider: **Resend** (chosen 2026-12-06, ADR-0036; replaced Brevo, which asks for the
+maintainer's home address). Free plan: 3,000 e-mails/month, 100/day, 3 domains, 30-day data
+retention [Certeza: resend.com/pricing, read 2026-12-06]. Set it up once the domain is on
+Cloudflare:
 
-1. Create a Brevo account and, under **Senders, domains & dedicated IPs → Domains**, add your
-   domain. Brevo shows the DNS records (DKIM, DMARC, a verification code); add them in Cloudflare
-   DNS and wait for Brevo to mark the domain as authenticated.
-2. Add the sender `no-reply@wish2friends.com.br` under **Senders**.
-3. Under **SMTP & API → SMTP**, generate an **SMTP key** (not an API key). Brevo shows a login
-   such as `1234abc@smtp-brevo.com`.
+1. **Add the domain.** In Resend, **Domains → Add domain**, type `wish2friends.com.br` and choose
+   the region **São Paulo (sa-east-1)**. The region cannot be changed later without deleting and
+   re-adding the domain (Resend docs, "Choosing a Region"). Then click **Sign in to Cloudflare**:
+   Resend writes the records through Domain Connect. Manual alternative (Cloudflare → DNS →
+   Records), copying the values from the domain's **Records** tab:
+
+   | Type | Name                | Value (from Resend)                                    | Notes                 |
+   | ---- | ------------------- | ------------------------------------------------------ | --------------------- |
+   | TXT  | `resend._domainkey` | DKIM public key (`p=...`)                              | DNS only (grey cloud) |
+   | MX   | `send`              | as shown, e.g. `feedback-smtp.sa-east-1.amazonses.com` | priority 10           |
+   | TXT  | `send`              | as shown, e.g. `v=spf1 include:amazonses.com ~all`     |                       |
+
+   Wait until the domain shows **Verified** (usually ~15 minutes; up to 72 h).
+
+2. **Leave tracking off.** Open and click tracking is **disabled by default** on every domain
+   (Resend docs, "Open and Click Tracking"). In the domain's **Configuration** tab, check that
+   tracking stays off and never configure a tracking subdomain: click tracking would rewrite the
+   one-time links in our e-mails to pass through Resend's redirector, and open tracking adds a
+   pixel. The privacy policy says we do not track e-mail.
+3. **API key.** **API keys → Create API key**, name `wish2friends-prod`, permission **Sending
+   access**, domain `wish2friends.com.br`. Such a key "can only send emails" from that domain
+   (Resend API reference, create API key). Copy it now: Resend never shows it again.
 4. In `infra/deploy/.env` (step 4):
 
    ```
-   SMTP_URL=smtp://<login with @ written as %40>:<smtp key>@smtp-relay.brevo.com:587
+   SMTP_URL=smtp://resend:<API key>@smtp.resend.com:587
    MAIL_FROM=Wish2Friends <no-reply@wish2friends.com.br>
    ```
 
-   Port 587 starts plain and upgrades with STARTTLS (Brevo's Node example uses
-   `smtp-relay.brevo.com:587`, `secure: false`). The `@` inside the login must be URL-encoded, or
-   the URL breaks.
+   Values from Resend's "Send with SMTP" page: host `smtp.resend.com`, user `resend`, password =
+   the API key; port 587 starts plain and upgrades with STARTTLS (465 would be implicit TLS:
+   `smtps://...:465`). API keys start with `re_` and contain only letters, digits and `_`, so the
+   URL needs no encoding [Provável; if a key ever has another symbol, URL-encode it].
 
-5. **Privacy settings (required before launch; the privacy policy promises them, ADR-0034).**
-   Under **Settings → Transactional emails → Retention rules**: choose **Never store previews**
-   (the e-mail text holds one-time links) and limit transactional logs to **1 month**, the
-   shortest Brevo allows (Brevo help article 4415743225746, read 2026-12-06). If an option has
-   moved, search Brevo's help for "retention period of transactional logs".
-6. Test: create an account on the site and check that the confirmation e-mail arrives (and is not
-   in spam).
+5. **What Resend keeps (the privacy policy repeats this, ADR-0036).** Resend stores each e-mail,
+   content included, and its send log; on the free plan data is kept for 30 days. Turning content
+   storage off needs the Pro plan plus a paid add-on ($50/month, Resend knowledge base "How do I
+   ensure sensitive data isn't stored on Resend?"), so we live with it: the links inside expire in
+   at most 24 hours and work once. Do not raise retention, and do not add contacts, audiences or
+   broadcasts.
+6. **DNS of the root domain: keep it as it is.** The domain already has a null MX
+   (`MX 0 .`), `v=spf1 -all` on the root and DMARC `p=reject`. They coexist with Resend:
+   - SPF is checked on the envelope sender, which Resend sets to the `send` subdomain (its default
+     Return-Path), and `send` has its own SPF record. The root `-all` keeps saying "nobody sends as
+     the bare domain", which stays true. **Do not** add Resend's include to the root record.
+   - DMARC passes through DKIM: Resend signs with `resend._domainkey.wish2friends.com.br`, aligned
+     with the `From` domain. SPF also aligns in relaxed mode (`send.` is a subdomain). Check that
+     the DMARC record has no `adkim=s` or `aspf=s`: strict SPF alignment would fail, leaving DKIM
+     alone to carry `p=reject`. [Provável: DMARC rules from RFC 7489; Resend's docs only say a
+     verified domain passes SPF and DKIM.]
+   - Keep **one** `_dmarc` TXT record. If Resend suggests a DMARC record (`p=none`), do not add a
+     second one: two DMARC records make receivers ignore the policy.
+   - The null MX on the root means nobody can reply to `no-reply@`, which is the intent. The
+     envelope sender lives on `send.`, which has an MX, so bounces reach Resend. A few receivers
+     may distrust a `From` domain that accepts no mail [Chute: no data; watch the step 7 test].
+     If that happens, receive mail on the root with Cloudflare Email Routing (free) instead of
+     the null MX.
+7. **Test:** create an account on the site and check that the confirmation e-mail arrives, not in
+   spam. In Gmail, **Show original** must say `SPF: PASS`, `DKIM: PASS` and `DMARC: PASS`.
 
 ## 1. WSL 2 and Docker (once)
 

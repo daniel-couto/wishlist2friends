@@ -60,9 +60,10 @@ describe('PriceAlerts', () => {
     expect(await alerts.handle(drop(34_900))).toBe(1);
     expect(sent[0]).toMatchObject({
       to: 'ana@example.test',
-      subject: 'Baixou de preço: Air Fryer',
+      subject: 'Um item da sua lista baixou de preço',
     });
-    expect(sent[0]?.text).toMatch(/R\$\s349,00/);
+    // Minimal content (ADR-0036): no item name, price or recipient name.
+    expect(`${sent[0]?.subject} ${sent[0]?.text}`).not.toMatch(/Air Fryer|R\$|Ana/);
     expect(sent[0]?.text).toContain('https://w2f.example/listas/w1');
     // Redelivery of the same event sends nothing new.
     expect(await alerts.handle(drop(34_900))).toBe(0);

@@ -79,7 +79,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
           void mailer.send({
             to: user.email,
             subject: 'Confirme a exclusão da sua conta no Wish2Friends',
-            text: `Olá, ${user.name}.\n\nPara excluir definitivamente sua conta e todas as suas listas, abra o link:\n${url}\n\nSe não foi você, ignore este e-mail e troque sua senha.`,
+            text: `Olá.\n\nPara excluir definitivamente sua conta e todas as suas listas, abra o link:\n${url}\n\nSe não foi você, ignore este e-mail e troque sua senha.`,
           });
           return Promise.resolve();
         },
@@ -92,7 +92,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
         void mailer.send({
           to: user.email,
           subject: 'Confirme seu e-mail no Wish2Friends',
-          text: `Olá, ${user.name}!\n\nConfirme seu e-mail abrindo o link abaixo:\n${url}\n\nSe você não criou uma conta, ignore este e-mail.`,
+          text: `Olá!\n\nConfirme seu e-mail abrindo o link abaixo:\n${url}\n\nSe você não criou uma conta, ignore este e-mail.`,
         });
         return Promise.resolve();
       },
