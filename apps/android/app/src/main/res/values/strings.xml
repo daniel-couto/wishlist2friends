@@ -3,6 +3,13 @@
     <string name="app_name">Wishlist2Friends</string>
     <string name="nav_lists">Listas</string>
     <string name="nav_friends">Amigos</string>
+    <string name="nav_account">Conta</string>
     <string name="nav_sign_out">Sair</string>
     <string name="share_no_link">Não encontramos um link no que foi compartilhado.</string>
+    <string name="account_title">Conta</string>
+    <string name="account_web_hint">Dados Pix, download dos seus dados e exclusão da conta ficam no site.</string>
+    <string name="account_manage_on_web">Gerenciar conta no site</string>
+    <string name="account_privacy">Política de privacidade</string>
+    <string name="account_terms">Termos de uso</string>
+    <string name="account_delete">Excluir minha conta</string>
 </resources>

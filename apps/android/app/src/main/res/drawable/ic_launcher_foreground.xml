@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The gift from the web icons (apps/web/public/icons), inside the adaptive icon's 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- lid -->
+    <path android:fillColor="#FFFFFF" android:pathData="M31,44h46v8h-46z" />
+    <!-- box -->
+    <path android:fillColor="#FFFFFF" android:pathData="M34,54h40v26h-40z" />
+    <!-- ribbon (cut out by drawing the background color) -->
+    <path android:fillColor="#B4235A" android:pathData="M52,44h4v36h-4z" />
+    <!-- bow -->
+    <path
+        android:pathData="M47,37m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF" />
+    <path
+        android:pathData="M61,37m-6,0a6,6 0,1 1,12 0a6,6 0,1 1,-12 0"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF" />
+</vector>

@@ -6,12 +6,25 @@
 # through the outbound Cloudflare Tunnel connection; web proxies /v1 and /api/auth to api.
 name: w2f
 
+# Hardening shared by every service (ADR-0030): no privilege escalation through setuid binaries,
+# and Docker's own log files capped per service. Logs also vanish when a container is recreated,
+# which the weekly cron job in the deploy guide does, so request logs (IP, user agent) live at most
+# 7 days, inside the 30 days the privacy policy promises.
+x-hardening: &hardening
+  security_opt: ['no-new-privileges:true']
+  logging:
+    driver: json-file
+    options: { max-size: '10m', max-file: '3' }
+
 x-api-image: &api-image
   build:
     context: ../..
     dockerfile: apps/api/Dockerfile
   image: w2f-api:local
   restart: unless-stopped
+  <<: *hardening
+  # Node needs no Linux capabilities: it runs as the unprivileged "node" user on a high port.
+  cap_drop: [ALL]
   environment: &api-env
     NODE_ENV: production
     LOG_LEVEL: info
@@ -32,6 +45,8 @@ services:
   postgres:
     image: postgres:19-alpine
     restart: unless-stopped
+    # Keeps its capabilities: the entrypoint changes file ownership and drops to the postgres user.
+    <<: *hardening
     environment:
       POSTGRES_USER: w2f
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -77,16 +92,22 @@ services:
         API_INTERNAL_URL: http://api:3001
     image: w2f-web:local
     restart: unless-stopped
+    <<: *hardening
+    cap_drop: [ALL]
     environment:
       API_INTERNAL_URL: http://api:3001
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
       GOOGLE_SIGN_IN: ${GOOGLE_SIGN_IN:-off}
+      LEGAL_OPERATOR_NAME: ${LEGAL_OPERATOR_NAME}
+      CONTACT_EMAIL: ${CONTACT_EMAIL}
     depends_on:
       - api
 
   cloudflared:
     image: cloudflare/cloudflared:2026.12.0
     restart: unless-stopped
+    <<: *hardening
+    cap_drop: [ALL]
     command: ['tunnel', '--no-autoupdate', 'run']
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}

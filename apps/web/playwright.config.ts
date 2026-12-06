@@ -50,7 +50,13 @@ export default defineConfig({
       command: 'node .next/standalone/apps/web/server.js',
       url: WEB,
       reuseExistingServer: false,
-      env: { PORT: '3000', HOSTNAME: '127.0.0.1', PUBLIC_BASE_URL: WEB },
+      env: {
+        PORT: '3000',
+        HOSTNAME: '127.0.0.1',
+        PUBLIC_BASE_URL: WEB,
+        LEGAL_OPERATOR_NAME: 'Pessoa de Teste',
+        CONTACT_EMAIL: 'privacidade@example.com',
+      },
     },
   ],
 });
