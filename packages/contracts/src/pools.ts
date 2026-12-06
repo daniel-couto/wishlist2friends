@@ -142,18 +142,30 @@ export const SafetyBriefingRoleSchema = z
   .describe('owner: before creating a pool; contributor: before seeing a Pix key to pay')
   .meta({ id: 'SafetyBriefingRole' });
 
+export const SafetyBriefingStepSchema = z
+  .object({ title: z.string(), paragraphs: z.array(z.string()) })
+  .meta({ id: 'SafetyBriefingStep' });
+
+export const SafetyBriefingOptionSchema = z
+  .object({ id: z.string(), text: z.string() })
+  .meta({ id: 'SafetyBriefingOption' });
+
+export const SafetyBriefingQuizSchema = z
+  .object({
+    question: z.string(),
+    options: z.array(SafetyBriefingOptionSchema),
+    correctOptionId: z.string(),
+    explanation: z.string().describe('Show after any answer'),
+  })
+  .meta({ id: 'SafetyBriefingQuiz' });
+
 export const SafetyBriefingSchema = z
   .object({
     role: SafetyBriefingRoleSchema,
     version: z.string(),
     title: z.string(),
-    steps: z.array(z.object({ title: z.string(), paragraphs: z.array(z.string()) })),
-    quiz: z.object({
-      question: z.string(),
-      options: z.array(z.object({ id: z.string(), text: z.string() })),
-      correctOptionId: z.string(),
-      explanation: z.string().describe('Show after any answer'),
-    }),
+    steps: z.array(SafetyBriefingStepSchema),
+    quiz: SafetyBriefingQuizSchema,
     acknowledgement: z.string().describe('What the person declares by finishing'),
     acceptedAt: z.iso
       .datetime()

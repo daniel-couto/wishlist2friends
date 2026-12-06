@@ -2125,12 +2125,9 @@
             "in": "path",
             "name": "role",
             "required": true,
+            "description": "owner or contributor (SafetyBriefingRole)",
             "schema": {
-              "type": "string",
-              "enum": [
-                "owner",
-                "contributor"
-              ]
+              "type": "string"
             }
           }
         ],
@@ -2187,12 +2184,9 @@
             "in": "path",
             "name": "role",
             "required": true,
+            "description": "owner or contributor (SafetyBriefingRole)",
             "schema": {
-              "type": "string",
-              "enum": [
-                "owner",
-                "contributor"
-              ]
+              "type": "string"
             }
           }
         ],
@@ -5188,65 +5182,11 @@
           "steps": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "title": {
-                  "type": "string"
-                },
-                "paragraphs": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              },
-              "required": [
-                "title",
-                "paragraphs"
-              ],
-              "additionalProperties": false
+              "$ref": "#/components/schemas/SafetyBriefingStep"
             }
           },
           "quiz": {
-            "type": "object",
-            "properties": {
-              "question": {
-                "type": "string"
-              },
-              "options": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "text": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "text"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "correctOptionId": {
-                "type": "string"
-              },
-              "explanation": {
-                "type": "string",
-                "description": "Show after any answer"
-              }
-            },
-            "required": [
-              "question",
-              "options",
-              "correctOptionId",
-              "explanation"
-            ],
-            "additionalProperties": false
+            "$ref": "#/components/schemas/SafetyBriefingQuiz"
           },
           "acknowledgement": {
             "type": "string",
@@ -5278,6 +5218,69 @@
           "contributor"
         ],
         "description": "owner: before creating a pool; contributor: before seeing a Pix key to pay"
+      },
+      "SafetyBriefingStep": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "paragraphs"
+        ],
+        "additionalProperties": false
+      },
+      "SafetyBriefingQuiz": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SafetyBriefingOption"
+            }
+          },
+          "correctOptionId": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Show after any answer"
+          }
+        },
+        "required": [
+          "question",
+          "options",
+          "correctOptionId",
+          "explanation"
+        ],
+        "additionalProperties": false
+      },
+      "SafetyBriefingOption": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "additionalProperties": false
       },
       "SafetyBriefingAcceptance": {
         "type": "object",

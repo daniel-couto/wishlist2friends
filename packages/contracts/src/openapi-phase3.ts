@@ -248,7 +248,8 @@ const roleParam = {
   in: 'path' as const,
   name: 'role',
   required: true,
-  schema: { type: 'string' as const, enum: ['owner', 'contributor'] },
+  description: 'owner or contributor (SafetyBriefingRole)',
+  schema: { type: 'string' as const },
 };
 
 /** Pix details and pools ("vaquinhas"); the app never moves money (Phase 3, ADR-0024). */
