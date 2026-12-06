@@ -40,3 +40,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0033](0033-brand-wish2friends.md)                   | Brand renamed to Wish2Friends                                          | Accepted                               |
 | [0034](0034-data-minimization.md)                    | Data minimization and retention limits                                 | Accepted                               |
 | [0035](0035-pool-safety-briefing.md)                 | Safety briefing before pools; Pix keys for confirmed friends only      | Accepted (texts pending lawyer review) |
+| [0036](0036-email-provider-resend.md)                | E-mail provider changed from Brevo to Resend                           | Accepted                               |

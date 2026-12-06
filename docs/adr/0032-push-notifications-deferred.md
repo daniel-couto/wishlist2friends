@@ -22,4 +22,4 @@ user can turn off; Android 13+ runtime permission asked only when the user enabl
 ## Consequences
 
 No Firebase dependency, credential or extra personal data for launch. Alerts depend on e-mail
-delivery (Brevo).
+delivery (Resend since ADR-0036; Brevo before).

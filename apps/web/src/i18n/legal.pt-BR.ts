@@ -104,7 +104,7 @@ export const legalPtBR = {
         ],
         items: [
           'Cloudflare: proteção e entrega do site (o tráfego passa pela rede dela, que vê o seu endereço IP para bloquear ataques) e armazenamento das cópias de segurança, que são criptografadas antes de sair do servidor.',
-          'Brevo: envio dos e-mails da conta. A Brevo guarda o registro de envio (destinatário, assunto, data) por até 30 dias e não guarda o conteúdo dos e-mails.',
+          'Resend: envio dos e-mails da conta (confirmação, redefinição de senha, exclusão e alertas de preço). A Resend guarda cada e-mail enviado, com destinatário, assunto, conteúdo e registro de entrega, por até 30 dias. Os links dentro desses e-mails expiram em no máximo 24 horas e só funcionam uma vez. Não usamos rastreamento de abertura nem de cliques.',
           'Google: somente se você escolher entrar com o Google.',
           'Lojas: quando você cola um link, nosso servidor acessa a página da loja para ler nome, foto e preço. Nenhum dado seu é enviado à loja.',
         ],
@@ -112,7 +112,7 @@ export const legalPtBR = {
       {
         heading: '6. Transferência internacional',
         paragraphs: [
-          'Alguns desses fornecedores podem tratar dados fora do Brasil. Essas transferências se apoiam nas garantias contratuais oferecidas por eles, nos termos do art. 33 da LGPD e da regulamentação da ANPD.',
+          'Alguns desses fornecedores tratam dados fora do Brasil, como a Resend, que guarda os dados nos Estados Unidos. Essas transferências se apoiam nas garantias contratuais oferecidas por eles, nos termos do art. 33 da LGPD e da regulamentação da ANPD.',
         ],
       },
       {
@@ -274,7 +274,7 @@ export const legalPtBR = {
           'Denúncias que você enviou ficam com a lista denunciada, sem o seu nome, até 180 dias depois de resolvidas.',
           'Registros de acesso ao servidor (sem IP e sem navegador): até 7 dias.',
           'Cópias de segurança (criptografadas): até 30 dias, quando são substituídas.',
-          'Registro de envio de e-mails na Brevo: até 30 dias.',
+          'E-mails enviados e o registro de envio na Resend: até 30 dias.',
           'No celular, os dados do app somem quando você sai da conta ou desinstala o app.',
         ],
       },
