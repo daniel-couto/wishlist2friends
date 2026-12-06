@@ -28,7 +28,7 @@ test('privacy policy, terms and deletion page are public, linked and accessible'
   await expectNoA11yViolations(page);
 
   await page.goto('/criar-conta');
-  await expect(page.getByRole('link', { name: 'termos de uso' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'termos de uso', exact: true })).toHaveAttribute(
     'href',
     '/termos',
   );

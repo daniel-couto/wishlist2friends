@@ -7,22 +7,24 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-// Same teal accent as the web app, so both clients read as one product.
-private val Teal = Color(0xFF0F766E)
-private val TealLight = Color(0xFF5EEAD4)
+// Same tokens as the web app (apps/web/src/app/globals.css), so both clients read as one product.
+private val Accent = Color(0xFFB4235A)
+private val AccentDark = Color(0xFFF472A6)
 
 private val LightColors = lightColorScheme(
-    primary = Teal,
+    primary = Accent,
     onPrimary = Color.White,
-    secondary = Color(0xFF475569),
-    background = Color(0xFFFAFAF9),
+    secondary = Color(0xFF57534E),
+    background = Color(0xFFFBFAF8),
     surface = Color.White,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = TealLight,
-    onPrimary = Color(0xFF042F2E),
-    secondary = Color(0xFFCBD5E1),
+    primary = AccentDark,
+    onPrimary = Color(0xFF1C1917),
+    secondary = Color(0xFFB8B2AD),
+    background = Color(0xFF141210),
+    surface = Color(0xFF1F1C1A),
 )
 
 @Composable
