@@ -70,7 +70,7 @@ export const legalPtBR = {
         items: [
           'Conta: nome (pode ser um apelido), e-mail, se o e-mail foi confirmado e, se você entrar com o Google, só o identificador da sua conta Google. Não guardamos sua foto do Google nem os tokens de acesso dela. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
           'O que você cria: listas, itens, links e preços, reservas que você faz, convites e amizades, denúncias que você envia.',
-          'Vaquinha: se você cadastrar dados Pix, guardamos a chave, o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Só aceitamos chave aleatória (ou CNPJ): não pedimos nem guardamos CPF, e uma chave de CPF, celular ou e-mail ficaria visível para quem vê a vaquinha. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
+          'Vaquinha: se você cadastrar dados Pix, guardamos a chave, o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Só aceitamos chave aleatória: não pedimos nem guardamos CPF, e uma chave de CPF, CNPJ, celular ou e-mail ficaria visível para quem vê a vaquinha. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
           'Dados técnicos: sessões (só a validade; não guardamos seu endereço IP nem o navegador) e registros de acesso ao servidor (endereço da página, horário e resultado, sem IP e sem navegador).',
           'No celular, o app guarda os tokens de acesso criptografados com o Android Keystore e uma cópia das telas que você abriu, para funcionar sem conexão. Esses dados são apagados quando você sai da conta ou desinstala o app e ficam fora do backup do Android.',
         ],

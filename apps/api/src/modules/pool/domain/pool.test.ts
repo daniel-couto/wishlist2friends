@@ -83,9 +83,9 @@ describe('payment details safeguards', () => {
 });
 
 describe('accepted Pix key types (ADR-0034)', () => {
-  it('takes random and CNPJ keys and refuses keys that identify a person', () => {
+  it('takes only random keys: no person identifiers and no businesses', () => {
     expect(isAcceptedPixKeyType('random')).toBe(true);
-    expect(isAcceptedPixKeyType('cnpj')).toBe(true);
+    expect(isAcceptedPixKeyType('cnpj')).toBe(false);
     expect(isAcceptedPixKeyType('cpf')).toBe(false);
     expect(isAcceptedPixKeyType('phone')).toBe(false);
     expect(isAcceptedPixKeyType('email')).toBe(false);

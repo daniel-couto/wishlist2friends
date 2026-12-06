@@ -3497,7 +3497,7 @@
         "type": "object",
         "properties": {
           "keyType": {
-            "description": "New details accept only random and cnpj keys (pix_key_type_not_accepted otherwise): a CPF, phone or e-mail key would be shown to everyone who sees the pool",
+            "description": "New details accept only random keys (pix_key_type_not_accepted otherwise): a CPF, CNPJ, phone or e-mail key would be shown to everyone who sees the pool",
             "$ref": "#/components/schemas/PixKeyType"
           },
           "key": {

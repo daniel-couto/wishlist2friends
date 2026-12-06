@@ -13,11 +13,11 @@ export interface PaymentDetails {
 
 /**
  * Key types accepted for new Pix details (ADR-0034). A CPF, phone or e-mail key would be shown
- * to every friend and to anyone with a list link, so only keys that identify no natural person
- * are taken: a random key (any bank creates one) or a company's CNPJ. Details saved before this
- * rule still display until the owner changes or removes them.
+ * to every friend and to anyone with a list link, so only a random key (any bank creates one) is
+ * taken. CNPJ is refused too: pools are gifts between friends, not a channel for businesses.
+ * Details saved before this rule still display until the owner changes or removes them.
  */
-export const ACCEPTED_PIX_KEY_TYPES: readonly PixKeyType[] = ['random', 'cnpj'];
+export const ACCEPTED_PIX_KEY_TYPES: readonly PixKeyType[] = ['random'];
 
 export function isAcceptedPixKeyType(type: PixKeyType): boolean {
   return ACCEPTED_PIX_KEY_TYPES.includes(type);

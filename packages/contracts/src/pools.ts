@@ -10,7 +10,7 @@ const cents = z.number().int().min(1).max(10_000_000);
 export const PaymentDetailsRequestSchema = z
   .object({
     keyType: PixKeyTypeSchema.describe(
-      'New details accept only random and cnpj keys (pix_key_type_not_accepted otherwise): a CPF, phone or e-mail key would be shown to everyone who sees the pool',
+      'New details accept only random keys (pix_key_type_not_accepted otherwise): a CPF, CNPJ, phone or e-mail key would be shown to everyone who sees the pool',
     ),
     key: z.string().trim().min(1).max(120),
     beneficiaryName: z.string().trim().min(1).max(60),

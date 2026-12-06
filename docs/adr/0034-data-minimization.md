@@ -39,8 +39,9 @@ already proves control of the address, and an extra token would be one more secr
    accounts whose e-mail was not confirmed within 7 days; reports 180 days after resolution; Pix
    change history older than 12 months, except each user's newest row, which detects the next key
    swap. Limits live in `modules/privacy/domain/retention-policy.ts`.
-4. **Pix keys:** new details accept only random keys and CNPJ (`pix_key_type_not_accepted`
-   otherwise). Details saved earlier keep working until changed or removed. The app never asks for
+4. **Pix keys:** new details accept only random keys (`pix_key_type_not_accepted` otherwise).
+   CNPJ is refused as well (Dan, 2026-12-06): pools are gifts between friends, not a channel for
+   businesses. Details saved earlier keep working until changed or removed. The app never asks for
    CPF or any identity document.
 5. **The console mailer is refused in production** (`NODE_ENV=production` with
    `MAIL_TRANSPORT=console` fails at start), since it writes whole e-mails, links included, to the

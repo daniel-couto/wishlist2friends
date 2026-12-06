@@ -123,7 +123,7 @@ export function toPoolProblem(error: PoolError | PaymentDetailsError): ProblemEx
     case 'pix_key_type_not_accepted':
       return ProblemException.badRequest(
         'pix_key_type_not_accepted',
-        'Use uma chave aleatória (ou CNPJ): CPF, celular e e-mail ficariam visíveis para quem vê a vaquinha',
+        'Use uma chave aleatória: CPF, CNPJ, celular e e-mail ficariam visíveis para quem vê a vaquinha',
       );
   }
 }

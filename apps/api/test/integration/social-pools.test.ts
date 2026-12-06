@@ -223,6 +223,7 @@ describe('Pix details', () => {
       { keyType: 'email', key: 'ana@example.com' },
       { keyType: 'phone', key: '11987654321' },
       { keyType: 'cpf', key: '52998224725' },
+      { keyType: 'cnpj', key: '11222333000181' },
     ]) {
       const refused = await ana.request('PUT', '/v1/me/payment-details', { ...PIX, ...personal });
       expect(refused.statusCode).toBe(400);

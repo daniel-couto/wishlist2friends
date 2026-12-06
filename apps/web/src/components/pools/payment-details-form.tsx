@@ -5,7 +5,7 @@ import { useState } from 'react';
 import type { MyPaymentDetails } from '@w2f/contracts';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
-import { SelectField, TextField } from '@/components/ui/field';
+import { TextField } from '@/components/ui/field';
 import { ApiError } from '@/lib/api-error';
 import { clientFetch, errorMessage } from '@/lib/client-api';
 import { formText } from '@/lib/form';
@@ -75,24 +75,15 @@ export function PaymentDetailsForm({ current }: { current: MyPaymentDetails }) {
           }
         }}
       >
-        <SelectField
-          label={t.pix.keyType}
-          hint={t.pix.keyTypeHint}
-          name="keyType"
-          defaultValue={
-            d && t.pix.acceptedKeyTypes.some((k) => k === d.keyType) ? d.keyType : 'random'
-          }
-          options={t.pix.acceptedKeyTypes.map((value) => ({
-            value,
-            label: t.pix.keyTypes[value] ?? value,
-          }))}
-        />
+        {/* Only random keys are accepted (ADR-0034); a key saved earlier of another type is not prefilled. */}
+        <input type="hidden" name="keyType" value="random" />
         <TextField
-          label={t.pix.key}
+          label={t.pix.randomKey}
+          hint={t.pix.keyTypeHint}
           name="key"
           required
           maxLength={120}
-          defaultValue={d && t.pix.acceptedKeyTypes.some((k) => k === d.keyType) ? d.key : ''}
+          defaultValue={d?.key && d.keyType === 'random' ? d.key : ''}
         />
         <TextField
           label={t.pix.beneficiaryName}
