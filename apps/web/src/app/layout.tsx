@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { ServiceWorker } from '@/components/service-worker';
+import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { locale, t } from '@/i18n';
 import './globals.css';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <main id="conteudo" className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">
           {children}
         </main>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -33,3 +33,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0026](0026-android-architecture.md)             | Android app architecture, network client and offline cache             | Accepted                          |
 | [0027](0027-android-screenshot-tests.md)         | Android screenshot tests with Roborazzi                                | Accepted                          |
 | [0028](0028-pwa.md)                              | Installable website (PWA) without offline data                         | Accepted                          |
+| [0029](0029-legal-pages-and-account-deletion.md) | Privacy policy, terms of use and the public account deletion page      | Accepted (pending lawyer review)  |
