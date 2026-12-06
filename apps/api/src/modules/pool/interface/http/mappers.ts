@@ -133,5 +133,10 @@ export function toPoolProblem(error: PoolError | PaymentDetailsError): ProblemEx
         'invalid_pix_key',
         'Chave Pix inválida para o tipo escolhido',
       );
+    case 'pix_key_type_not_accepted':
+      return ProblemException.badRequest(
+        'pix_key_type_not_accepted',
+        'Use uma chave aleatória: CPF, CNPJ, celular e e-mail ficariam visíveis para quem vê a vaquinha',
+      );
   }
 }

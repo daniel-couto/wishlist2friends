@@ -35,7 +35,12 @@ brevo.com/pricing]). Set it up once the domain exists:
    `smtp-relay.brevo.com:587`, `secure: false`). The `@` inside the login must be URL-encoded, or
    the URL breaks.
 
-5. Test: create an account on the site and check that the confirmation e-mail arrives (and is not
+5. **Privacy settings (required before launch; the privacy policy promises them, ADR-0034).**
+   Under **Settings → Transactional emails → Retention rules**: choose **Never store previews**
+   (the e-mail text holds one-time links) and limit transactional logs to **1 month**, the
+   shortest Brevo allows (Brevo help article 4415743225746, read 2026-12-06). If an option has
+   moved, search Brevo's help for "retention period of transactional logs".
+6. Test: create an account on the site and check that the confirmation e-mail arrives (and is not
    in spam).
 
 ## 1. WSL 2 and Docker (once)

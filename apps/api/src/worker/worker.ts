@@ -8,6 +8,7 @@ import {
   RefreshOfferPrices,
   type PriceDroppedEvent,
 } from '../modules/catalog/catalog.public.js';
+import { PurgeExpiredData } from '../modules/privacy/privacy.public.js';
 import { PriceAlerts } from '../modules/wishlist/wishlist.public.js';
 import { DATABASE, type Database } from '../shared/db/database.js';
 import { pruneOutbox, relayOutbox } from '../shared/outbox/outbox-relay.js';
@@ -19,6 +20,7 @@ import { pruneOutbox, relayOutbox } from '../shared/outbox/outbox-relay.js';
 export const HEARTBEAT_QUEUE = 'system.heartbeat';
 export const OUTBOX_QUEUE = 'system.outbox-relay';
 export const REFRESH_PRICES_QUEUE = 'catalog.refresh-prices';
+export const PURGE_EXPIRED_QUEUE = 'privacy.purge-expired';
 
 /** Offers re-checked per run; with a run every 10 minutes that is up to 4,320 checks a day. */
 const OFFERS_PER_RUN = 30;
@@ -31,11 +33,18 @@ export async function runWorker(env: Env): Promise<PgBoss> {
   const db = app.get<Database>(DATABASE);
   const refresh = app.get(RefreshOfferPrices);
   const alerts = app.get(PriceAlerts);
+  const purge = app.get(PurgeExpiredData);
 
   const boss = new PgBoss({ connectionString: env.DATABASE_URL, max: 3 });
   boss.on('error', (error) => logger.error({ err: error }, 'pg-boss error'));
   await boss.start();
-  for (const q of [HEARTBEAT_QUEUE, OUTBOX_QUEUE, REFRESH_PRICES_QUEUE, PRICE_DROPPED]) {
+  for (const q of [
+    HEARTBEAT_QUEUE,
+    OUTBOX_QUEUE,
+    REFRESH_PRICES_QUEUE,
+    PURGE_EXPIRED_QUEUE,
+    PRICE_DROPPED,
+  ]) {
     await boss.createQueue(q);
   }
 
@@ -70,6 +79,13 @@ export async function runWorker(env: Env): Promise<PgBoss> {
     const report = await refresh.execute(OFFERS_PER_RUN);
     // Job metrics (prompt §2): success/failure per store domain, as structured log fields.
     logger.info({ job: REFRESH_PRICES_QUEUE, ...report }, 'price refresh');
+  });
+
+  // Data minimization (ADR-0034): delete what is past its retention limit, daily at 03:17 UTC.
+  await boss.schedule(PURGE_EXPIRED_QUEUE, '17 3 * * *');
+  await boss.work(PURGE_EXPIRED_QUEUE, async () => {
+    const deleted = await purge.execute();
+    logger.info({ job: PURGE_EXPIRED_QUEUE, deleted }, 'expired data purged');
   });
 
   await boss.work<{ eventId: string; payload: PriceDroppedEvent['payload'] }>(

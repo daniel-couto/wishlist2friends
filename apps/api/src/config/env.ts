@@ -55,6 +55,14 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
         message: 'required when MAIL_TRANSPORT=smtp',
       });
     }
+    // The console transport logs whole e-mails (address and one-time links): never in production.
+    if (env.NODE_ENV === 'production' && env.MAIL_TRANSPORT === 'console') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['MAIL_TRANSPORT'],
+        message: 'console would log e-mails in production; use smtp',
+      });
+    }
     if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
       ctx.addIssue({
         code: 'custom',

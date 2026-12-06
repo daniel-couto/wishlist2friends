@@ -26,6 +26,10 @@ describe('loadEnv', () => {
     expect(() => loadEnv({ ...base, MAIL_TRANSPORT: 'smtp' })).toThrow(/SMTP_URL/);
   });
 
+  it('refuses the console mail transport in production (it logs e-mails)', () => {
+    expect(() => loadEnv({ ...base, NODE_ENV: 'production' })).toThrow(/MAIL_TRANSPORT/);
+  });
+
   it('treats empty values as unset', () => {
     const env = loadEnv({ ...base, HEALTHCHECK_PING_URL: '', GOOGLE_CLIENT_ID: '' });
     expect(env.HEALTHCHECK_PING_URL).toBeUndefined();

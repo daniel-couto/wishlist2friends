@@ -227,23 +227,33 @@ describe('Pix details', () => {
 
     const bad = await ana.request('PUT', '/v1/me/payment-details', {
       ...PIX,
-      keyType: 'cpf',
       key: '123',
     });
     expect(bad.statusCode).toBe(400);
+    expect(bad.json<{ type: string }>().type).toBe('invalid_pix_key');
+
+    // Data minimization (ADR-0034): keys that identify a person are refused, even when valid.
+    for (const personal of [
+      { keyType: 'email', key: 'ana@example.com' },
+      { keyType: 'phone', key: '11987654321' },
+      { keyType: 'cpf', key: '52998224725' },
+      { keyType: 'cnpj', key: '11222333000181' },
+    ]) {
+      const refused = await ana.request('PUT', '/v1/me/payment-details', { ...PIX, ...personal });
+      expect(refused.statusCode).toBe(400);
+      expect(refused.json<{ type: string }>().type).toBe('pix_key_type_not_accepted');
+    }
 
     const changed = MyPaymentDetailsSchema.parse(
       (
         await ana.request('PUT', '/v1/me/payment-details', {
           ...PIX,
-          keyType: 'email',
-          key: 'ana@example.com',
+          key: '0f9e8d7c-6b5a-4f3e-9d2c-1b0a99887766',
         })
       ).json(),
     );
     expect(changed.details?.keyChangedAt).not.toBeNull();
-    expect(changed.history.map((h) => h.maskedKey)).toEqual(['an***@example.com', '123***00']);
-    expect(JSON.stringify(changed.history)).not.toContain('ana@example.com');
+    expect(changed.history.map((h) => h.maskedKey)).toEqual(['0f9***66', '123***00']);
 
     expect((await ana.request('DELETE', '/v1/me/payment-details')).statusCode).toBe(204);
     const removed = MyPaymentDetailsSchema.parse(

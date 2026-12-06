@@ -5,7 +5,7 @@ import { testEnv } from '../../../test/support/test-env.js';
 import { loggerOptions } from './logger.options.js';
 
 describe('loggerOptions', () => {
-  it('keeps secrets out of request logs: cookies, set-cookie and URL tokens', async () => {
+  it('keeps secrets and personal data out of request logs: cookies, tokens, IP, user agent', async () => {
     const lines: string[] = [];
     const sink = new Writable({
       write(chunk: Buffer, _enc, done) {
@@ -21,7 +21,13 @@ describe('loggerOptions', () => {
     const req = new IncomingMessage(new Socket());
     req.method = 'GET';
     req.url = '/api/auth/verify-email?token=secret-token&callbackURL=/listas';
-    req.headers = { cookie: 'session=secret-cookie', 'user-agent': 'test' };
+    req.headers = {
+      cookie: 'session=secret-cookie',
+      'user-agent': 'SecretBrowser/1.0',
+      'cf-connecting-ip': '203.0.113.7',
+      'x-forwarded-for': '203.0.113.7',
+      referer: 'https://example.test/l/secret-share-token',
+    };
     Object.assign(req, { id: 'req-1' });
     const res = new ServerResponse(req);
     res.setHeader('set-cookie', 'session=secret-session');
@@ -37,5 +43,10 @@ describe('loggerOptions', () => {
     expect(log).not.toContain('secret-token');
     expect(log).not.toContain('secret-cookie');
     expect(log).not.toContain('secret-session');
+    // Data minimization (ADR-0034): no IP, user agent or referer in request logs.
+    expect(log).not.toContain('203.0.113.7');
+    expect(log).not.toContain('SecretBrowser');
+    expect(log).not.toContain('secret-share-token');
+    expect(log).not.toContain('remoteAddress');
   });
 });
