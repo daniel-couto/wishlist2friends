@@ -9,6 +9,8 @@ import {
 import { APIError } from 'better-auth/api';
 import { fromNodeHeaders } from 'better-auth/node';
 import type { FastifyRequest } from 'fastify';
+import { ENV, type Env } from '../../../../config/env.js';
+import { clientIp } from '../../../../shared/http/client-ip.js';
 import { FixedWindowLimiter } from '../../../../shared/http/fixed-window-limiter.js';
 import { ProblemException } from '../../../../shared/http/problem.js';
 import { ZodValidationPipe } from '../../../../shared/http/zod-validation.pipe.js';
@@ -32,6 +34,7 @@ export class MobileAuthController {
   constructor(
     @Inject(AUTH) private readonly auth: Auth,
     @Inject(MOBILE_TOKENS) private readonly tokens: MobileTokens,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   @Post('sign-in')
@@ -41,7 +44,10 @@ export class MobileAuthController {
     @Body(new ZodValidationPipe(MobileSignInRequestSchema)) body: MobileSignInRequest,
   ): Promise<MobileTokenPair> {
     const email = body.email.toLowerCase();
-    if (!this.ipLimiter.hit(request.ip) || !this.emailLimiter.hit(email)) {
+    if (
+      !this.ipLimiter.hit(clientIp(request, this.env.CLIENT_IP_HEADER)) ||
+      !this.emailLimiter.hit(email)
+    ) {
       throw new ProblemException({
         type: 'too_many_requests',
         title: 'Muitas tentativas. Aguarde um minuto.',

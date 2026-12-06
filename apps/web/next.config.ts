@@ -8,7 +8,35 @@ import type { NextConfig } from 'next';
  */
 const apiUrl = process.env.API_INTERNAL_URL ?? 'http://localhost:3001';
 
+const isDev = process.env.NODE_ENV === 'development';
+
+/**
+ * Content Security Policy without nonces: nonces need every page rendered per request, which
+ * Partial Prerendering cannot do (node_modules/next/dist/docs/app/guides/content-security-policy.md).
+ * Inline scripts are therefore allowed, but every script, style, image, font and request must come
+ * from this origin; product images already go through our own image proxy (ADR-0030).
+ */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' blob: data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "manifest-src 'self'",
+  "worker-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(isDev ? [] : ['upgrade-insecure-requests']),
+].join('; ');
+
 const securityHeaders = [
+  { key: 'Content-Security-Policy', value: contentSecurityPolicy },
+  // Two years; the site is HTTPS-only behind Cloudflare. Browsers ignore it on plain-HTTP localhost.
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'X-Frame-Options', value: 'DENY' },
