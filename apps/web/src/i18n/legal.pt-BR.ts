@@ -27,7 +27,7 @@ export type LegalDocument = {
 };
 
 /** Bump when the text changes in substance, and tell users by e-mail when it matters (terms § 11). */
-const updatedAt = '2026-12-05';
+const updatedAt = '2026-12-06';
 
 export const legalPtBR = {
   footer: {
@@ -68,10 +68,10 @@ export const legalPtBR = {
       {
         heading: '2. O que guardamos',
         items: [
-          'Conta: nome, e-mail, se o e-mail foi confirmado e, se você entrar com o Google, o identificador da sua conta Google e a foto de perfil. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
+          'Conta: nome (pode ser um apelido), e-mail, se o e-mail foi confirmado e, se você entrar com o Google, só o identificador da sua conta Google. Não guardamos sua foto do Google nem os tokens de acesso dela. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
           'O que você cria: listas, itens, links e preços, reservas que você faz, convites e amizades, denúncias que você envia.',
-          'Vaquinha: se você cadastrar dados Pix, guardamos a chave (que pode ser CPF, telefone ou e-mail), o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
-          'Dados técnicos: sessões (endereço IP, navegador ou app, validade) e registros de acesso ao servidor (IP, navegador, endereço da página, horário).',
+          'Vaquinha: se você cadastrar dados Pix, guardamos a chave, o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Só aceitamos chave aleatória (ou CNPJ): não pedimos nem guardamos CPF, e uma chave de CPF, celular ou e-mail ficaria visível para quem vê a vaquinha. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
+          'Dados técnicos: sessões (só a validade; não guardamos seu endereço IP nem o navegador) e registros de acesso ao servidor (endereço da página, horário e resultado, sem IP e sem navegador).',
           'No celular, o app guarda os tokens de acesso criptografados com o Android Keystore e uma cópia das telas que você abriu, para funcionar sem conexão. Esses dados são apagados quando você sai da conta ou desinstala o app e ficam fora do backup do Android.',
         ],
         paragraphs: [
@@ -84,6 +84,7 @@ export const legalPtBR = {
           'Prestar o serviço (contas, listas, reservas, amizades, vaquinhas, alertas de queda de preço por e-mail): execução de contrato (LGPD art. 7º, V).',
           'Exibir seus dados Pix nas suas vaquinhas: consentimento (art. 7º, I), que você revoga a qualquer momento removendo os dados em Conta > Pix.',
           'Segurança, prevenção de fraude (por exemplo, o histórico de trocas da chave Pix), moderação de denúncias e registros de acesso: legítimo interesse (art. 7º, IX).',
+          'Guardamos só o necessário para essas finalidades e apagamos automaticamente o que passou do prazo (veja a seção 7).',
           'Enviar e-mails da conta (confirmação, redefinição de senha, exclusão, alertas de preço). Não enviamos propaganda.',
         ],
       },
@@ -102,8 +103,8 @@ export const legalPtBR = {
           'Não vendemos nem alugamos dados. Usamos apenas os fornecedores necessários para o serviço funcionar, que tratam os dados em nosso nome:',
         ],
         items: [
-          'Cloudflare: proteção e entrega do site (o tráfego passa pela rede dela) e armazenamento das cópias de segurança.',
-          'Brevo: envio dos e-mails da conta.',
+          'Cloudflare: proteção e entrega do site (o tráfego passa pela rede dela, que vê o seu endereço IP para bloquear ataques) e armazenamento das cópias de segurança, que são criptografadas antes de sair do servidor.',
+          'Brevo: envio dos e-mails da conta. A Brevo guarda o registro de envio (destinatário, assunto, data) por até 30 dias e não guarda o conteúdo dos e-mails.',
           'Google: somente se você escolher entrar com o Google.',
           'Lojas: quando você cola um link, nosso servidor acessa a página da loja para ler nome, foto e preço. Nenhum dado seu é enviado à loja.',
         ],
@@ -118,9 +119,13 @@ export const legalPtBR = {
         heading: '7. Por quanto tempo',
         items: [
           'Conta e tudo o que você criou: até você excluir a conta.',
-          'Sessões: até 30 dias depois do último uso.',
+          'Sessões: até 30 dias depois do último uso; sessões vencidas são apagadas no dia seguinte.',
           'Links de confirmação e de redefinição de senha: até serem usados ou expirarem (no máximo 24 horas).',
-          'Registros de acesso ao servidor: até 30 dias.',
+          'Cadastro cujo e-mail nunca foi confirmado: apagado depois de 7 dias.',
+          'Convites de amizade: apagados quando vencem (7 dias).',
+          'Histórico de trocas da chave Pix: 12 meses; o registro mais recente fica enquanto a conta existir, para detectar a próxima troca.',
+          'Denúncias: até 180 dias depois de resolvidas.',
+          'Registros de acesso ao servidor: até 7 dias.',
           'Cópias de segurança: até 30 dias; depois disso, dados excluídos deixam de existir também nelas.',
           'Contribuições que você declarou em vaquinhas de outras pessoas continuam no registro do dono da vaquinha, sem o seu nome, depois que você exclui a sua conta.',
         ],
@@ -266,9 +271,10 @@ export const legalPtBR = {
         heading: 'O que fica, e por quanto tempo',
         items: [
           'Contribuições que você declarou em vaquinhas de outras pessoas ficam no registro do dono, sem o seu nome.',
-          'Denúncias que você enviou ficam com a lista denunciada, sem o seu nome, para moderação.',
-          'Registros de acesso ao servidor: até 30 dias, por segurança.',
-          'Cópias de segurança: até 30 dias, quando são substituídas.',
+          'Denúncias que você enviou ficam com a lista denunciada, sem o seu nome, até 180 dias depois de resolvidas.',
+          'Registros de acesso ao servidor (sem IP e sem navegador): até 7 dias.',
+          'Cópias de segurança (criptografadas): até 30 dias, quando são substituídas.',
+          'Registro de envio de e-mails na Brevo: até 30 dias.',
           'No celular, os dados do app somem quando você sai da conta ou desinstala o app.',
         ],
       },

@@ -20,11 +20,16 @@ logs, three external alerts and the Cloudflare dashboard. No metrics server, no 
 `err` (stack on errors).
 
 Never in the logs: passwords, cookies (request and `set-cookie`), authorization headers, the admin
-token, share-link and invite tokens in paths, and one-time tokens or OAuth codes in query strings
-(`apps/api/src/shared/logging/`, with tests).
+token, share-link and invite tokens in paths, one-time tokens or OAuth codes in query strings, and,
+for data minimization (ADR-0034), IP addresses, user agents and every other request header
+(`apps/api/src/shared/logging/`, with tests). To trace an attacker's IP, use Cloudflare's
+Security > Events.
+
+The worker also logs one line a day from `privacy.purge-expired` with how many expired rows it
+deleted (`deleted.sessions`, `deleted.unverifiedAccounts`, …).
 
 Retention: Docker keeps at most 3 × 10 MB per container, and the weekly cron job recreates the app
-containers, so request logs live at most 7 days (the privacy policy promises at most 30).
+containers, so request logs live at most 7 days (the privacy policy promises the same).
 
 Commands, from the repository root inside WSL (`dc` is just shorthand):
 
