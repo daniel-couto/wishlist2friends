@@ -104,7 +104,7 @@ export const legalPtBR = {
         ],
         items: [
           'Cloudflare: proteção e entrega do site (o tráfego passa pela rede dela, que vê o seu endereço IP para bloquear ataques) e armazenamento das cópias de segurança, que são criptografadas antes de sair do servidor.',
-          'Resend: envio dos e-mails da conta (confirmação, redefinição de senha, exclusão e alertas de preço). A Resend guarda cada e-mail enviado, com destinatário, assunto, conteúdo e registro de entrega, por até 30 dias. Os links dentro desses e-mails expiram em no máximo 24 horas e só funcionam uma vez. Não usamos rastreamento de abertura nem de cliques.',
+          'Resend: envio dos e-mails da conta (confirmação, redefinição de senha, exclusão, aviso de mudança no Pix e alertas de preço). A Resend guarda cada e-mail enviado, com destinatário, assunto, conteúdo e registro de entrega, por até 30 dias. Por isso os e-mails levam o mínimo: não trazem seu nome, nomes ou preços de itens, nem dados de Pix, e os links dentro deles expiram em no máximo 24 horas e só funcionam uma vez. Não usamos rastreamento de abertura nem de cliques.',
           'Google: somente se você escolher entrar com o Google.',
           'Lojas: quando você cola um link, nosso servidor acessa a página da loja para ler nome, foto e preço. Nenhum dado seu é enviado à loja.',
         ],
@@ -112,7 +112,7 @@ export const legalPtBR = {
       {
         heading: '6. Transferência internacional',
         paragraphs: [
-          'Alguns desses fornecedores tratam dados fora do Brasil, como a Resend, que guarda os dados nos Estados Unidos. Essas transferências se apoiam nas garantias contratuais oferecidas por eles, nos termos do art. 33 da LGPD e da regulamentação da ANPD.',
+          'A Cloudflare e a Resend são empresas dos Estados Unidos e podem tratar dados fora do Brasil: a Cloudflare, o tráfego do site e as cópias de segurança criptografadas; a Resend, os e-mails da conta (endereço de e-mail, assunto e conteúdo descritos acima). Essas transferências internacionais se apoiam nas garantias contratuais oferecidas por esses fornecedores, nos termos do art. 33 da LGPD e da regulamentação da ANPD (Resolução CD/ANPD nº 19/2024).',
         ],
       },
       {

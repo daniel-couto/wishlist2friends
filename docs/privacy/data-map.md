@@ -40,3 +40,8 @@ erasure via **Conta > Excluir minha conta** (e-mail confirmation; cascades to al
 
 Never logged: passwords, cookies, authorization headers, admin token, URL tokens, IP addresses,
 user agents and other request headers (`apps/api/src/shared/logging/`, with tests).
+
+International transfer (LGPD art. 33): Cloudflare and Resend are US companies. Their DPAs cite
+EU/UK clauses, not the ANPD standard clauses (Resolução CD/ANPD nº 19/2024). Open legal
+question and launch blocker: [ADR-0036](../adr/0036-email-provider-resend.md#open-legal-question-launch-blocker-with-adr-0029s-review).
+E-mails carry no name, item, price or Pix data (ADR-0036), because Resend keeps them 30 days.

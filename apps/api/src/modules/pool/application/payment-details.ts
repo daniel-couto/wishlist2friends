@@ -74,7 +74,8 @@ export class PaymentDetailsService {
     });
     await this.notify(
       userId,
-      `Seus dados de Pix foram ${current ? 'alterados' : 'cadastrados'}: chave ${maskPixKey(key)}.`,
+      // No key, not even masked, and no name: the provider keeps e-mails for 30 days (ADR-0036).
+      `Seus dados de Pix foram ${current ? 'alterados' : 'cadastrados'}.`,
     );
     return ok(await this.get(userId));
   }
@@ -102,7 +103,7 @@ export class PaymentDetailsService {
       to: contact.email,
       subject: 'Seus dados de Pix no Wish2Friends mudaram',
       text: [
-        `Olá, ${contact.name}.`,
+        'Olá.',
         '',
         what,
         '',

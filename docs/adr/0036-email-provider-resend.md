@@ -43,6 +43,27 @@ Facts checked on 2026-12-06 in Resend's own pages:
   relaxed (no `aspf=s`) and there must be one DMARC record. Steps in the deploy guide § 0.
 - The privacy policy, data map and Play Data safety notes name Resend and state that e-mails,
   content included, are kept up to 30 days.
+- **E-mails carry the minimum**, since the provider keeps them: no recipient name, no item name
+  or price (the price alert only says that an item reached the chosen value and links to the
+  list), no Pix key, not even masked. Unit and integration tests assert this.
+- The privacy policy names the international transfer (LGPD art. 33) to Resend and Cloudflare.
+
+## Open legal question (launch blocker, with ADR-0029's review)
+
+Since the grace period of Resolução CD/ANPD nº 19/2024 ended (August 2025), a transfer based on
+contractual clauses needs the ANPD's standard clauses (or another art. 33 mechanism). Checked on
+2026-12-06:
+
+- Resend's DPA (resend.com/legal/dpa) cites only the EU and UK SCCs; it does not mention Brazil,
+  the LGPD or the ANPD.
+- Cloudflare's LGPD page (cloudflare.com/trust-hub/brazil-lgpd) says its DPA offers "additional
+  safeguards" and "comparable protection", but does not mention the ANPD clauses.
+
+So the policy sentence "essas transferências se apoiam nas garantias contratuais ... (Resolução
+CD/ANPD nº 19/2024)" is **not yet backed by a document we can point to**. A lawyer must say
+which art. 33 basis applies (ANPD clauses signed with or offered by each provider, another
+mechanism, or a change of provider) before the site opens to the public, and the sentence must
+be adjusted to match.
 
 ## Consequences
 
@@ -55,4 +76,5 @@ Facts checked on 2026-12-06 in Resend's own pages:
   Resend Pro or another provider is an `SMTP_URL` change.
 - [Chute] A few receivers may distrust a `From` domain with a null MX. The deploy guide's test
   checks delivery; the fallback is Cloudflare Email Routing on the root.
-- Lawyer review of the privacy policy (ADR-0029) must include the new text.
+- Lawyer review of the privacy policy (ADR-0029) must include the new text and the open
+  question above.
