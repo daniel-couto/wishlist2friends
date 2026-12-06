@@ -208,7 +208,9 @@ describe('price monitoring and alerts', () => {
     const alerts = app.get(PriceAlerts);
     const before = mailer.sent.length;
     expect(await alerts.handle(event!.payload as never)).toBe(1);
-    expect(mailer.sent.at(-1)?.subject).toBe('Baixou de preço: Bicicleta Aro 29');
+    // Minimal content (ADR-0036): no item name or price in the e-mail.
+    expect(mailer.sent.at(-1)?.subject).toBe('Um item da sua lista baixou de preço');
+    expect(mailer.sent.at(-1)?.text).not.toMatch(/Bicicleta|R\$/);
     expect(await alerts.handle(event!.payload as never)).toBe(0);
     expect(mailer.sent.length).toBe(before + 1);
 
