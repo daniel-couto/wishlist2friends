@@ -32,3 +32,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0025](0025-mobile-tokens.md)                    | Android sign-in: short-lived access tokens and rotating refresh tokens | Accepted                          |
 | [0026](0026-android-architecture.md)             | Android app architecture, network client and offline cache             | Accepted                          |
 | [0027](0027-android-screenshot-tests.md)         | Android screenshot tests with Roborazzi                                | Accepted                          |
+| [0028](0028-pwa.md)                              | Installable website (PWA) without offline data                         | Accepted                          |
