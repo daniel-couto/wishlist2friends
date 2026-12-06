@@ -6,6 +6,7 @@ import {
   integer,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uuid,
@@ -97,4 +98,23 @@ export const poolContributions = pgTable(
     index('pool_contributions_contributor_idx').on(t.contributorId),
     check('pool_contributions_amount_positive', sql`${t.amountCents} > 0`),
   ],
+);
+
+export const safetyBriefingRoleEnum = pgEnum('safety_briefing_role', ['owner', 'contributor']);
+
+/**
+ * Who finished which version of the safety briefing, and when (the record of informed use).
+ * Rows go with the account: deleting it deletes them (LGPD art. 16).
+ */
+export const safetyBriefingAcceptances = pgTable(
+  'safety_briefing_acceptances',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    role: safetyBriefingRoleEnum('role').notNull(),
+    version: text('version').notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.role, t.version] })],
 );

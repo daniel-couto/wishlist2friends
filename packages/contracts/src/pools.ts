@@ -114,11 +114,21 @@ export const PoolPaymentSchema = z
   })
   .meta({ id: 'PoolPayment' });
 
+export const PoolPaymentLockSchema = z
+  .enum(['sign_in', 'friends_only', 'safety_briefing'])
+  .describe(
+    'Why the Pix details are hidden: sign in, become a confirmed friend of the owner, or finish the safety briefing',
+  )
+  .meta({ id: 'PoolPaymentLock' });
+
 export const PoolViewSchema = z
   .object({
     ...poolBase,
     ownerName: z.string(),
-    payment: PoolPaymentSchema.nullable().describe('Null when the owner removed the Pix details'),
+    payment: PoolPaymentSchema.nullable().describe(
+      'Null when the owner removed the Pix details, or when paymentLock is set',
+    ),
+    paymentLock: PoolPaymentLockSchema.nullable(),
     myContributions: z.array(ContributionSchema),
   })
   .meta({ id: 'PoolView' });
@@ -126,6 +136,42 @@ export const PoolViewSchema = z
 export const PoolViewListSchema = z
   .object({ items: z.array(PoolViewSchema) })
   .meta({ id: 'PoolViewList' });
+
+export const SafetyBriefingRoleSchema = z
+  .enum(['owner', 'contributor'])
+  .describe('owner: before creating a pool; contributor: before seeing a Pix key to pay')
+  .meta({ id: 'SafetyBriefingRole' });
+
+export const SafetyBriefingSchema = z
+  .object({
+    role: SafetyBriefingRoleSchema,
+    version: z.string(),
+    title: z.string(),
+    steps: z.array(z.object({ title: z.string(), paragraphs: z.array(z.string()) })),
+    quiz: z.object({
+      question: z.string(),
+      options: z.array(z.object({ id: z.string(), text: z.string() })),
+      correctOptionId: z.string(),
+      explanation: z.string().describe('Show after any answer'),
+    }),
+    acknowledgement: z.string().describe('What the person declares by finishing'),
+    acceptedAt: z.iso
+      .datetime()
+      .nullable()
+      .describe('When I accepted this version; null means the briefing is still due'),
+  })
+  .meta({ id: 'SafetyBriefing' });
+
+export const AcceptSafetyBriefingRequestSchema = z
+  .object({
+    version: z.string().min(1).max(40),
+    answerId: z.string().min(1).max(40).describe('The option picked in the quiz'),
+  })
+  .meta({ id: 'AcceptSafetyBriefingRequest' });
+
+export const SafetyBriefingAcceptanceSchema = z
+  .object({ role: SafetyBriefingRoleSchema, version: z.string(), acceptedAt: z.iso.datetime() })
+  .meta({ id: 'SafetyBriefingAcceptance' });
 
 export type PixKeyType = z.infer<typeof PixKeyTypeSchema>;
 export type PaymentDetailsRequest = z.infer<typeof PaymentDetailsRequestSchema>;
@@ -138,3 +184,8 @@ export type OwnerPool = z.infer<typeof OwnerPoolSchema>;
 export type OwnerPoolList = z.infer<typeof OwnerPoolListSchema>;
 export type PoolView = z.infer<typeof PoolViewSchema>;
 export type PoolViewList = z.infer<typeof PoolViewListSchema>;
+export type PoolPaymentLock = z.infer<typeof PoolPaymentLockSchema>;
+export type SafetyBriefingRole = z.infer<typeof SafetyBriefingRoleSchema>;
+export type SafetyBriefingDto = z.infer<typeof SafetyBriefingSchema>;
+export type AcceptSafetyBriefingRequest = z.infer<typeof AcceptSafetyBriefingRequestSchema>;
+export type SafetyBriefingAcceptance = z.infer<typeof SafetyBriefingAcceptanceSchema>;

@@ -1,4 +1,4 @@
-import type { PixKeyType } from '@w2f/domain';
+import type { PixKeyType, SafetyBriefingRole } from '@w2f/domain';
 import type { PaymentDetails } from '../domain/payment-details.js';
 import type { Contribution, Pool } from '../domain/pool.js';
 
@@ -21,6 +21,12 @@ export interface PaymentDetailsRepository {
     change: PaymentDetailsChange & { keyFingerprint: string },
   ): Promise<void>;
   history(userId: string, limit: number): Promise<PaymentDetailsChange[]>;
+}
+
+export interface SafetyBriefingRepository {
+  acceptedAt(userId: string, role: SafetyBriefingRole, version: string): Promise<Date | null>;
+  /** Records the acceptance once; a repeat keeps the first date and returns it. */
+  accept(userId: string, role: SafetyBriefingRole, version: string, at: Date): Promise<Date>;
 }
 
 export interface PoolRepository {
@@ -51,6 +57,7 @@ export interface ListGate {
   viewable(access: ListAccess): Promise<{ wishlistId: string; ownerId: string } | null>;
   ownsList(ownerId: string, wishlistId: string): Promise<boolean>;
   ownsItem(ownerId: string, wishlistId: string, itemId: string): Promise<boolean>;
+  areFriends(a: string, b: string): Promise<boolean>;
 }
 
 export interface People {
@@ -64,6 +71,7 @@ export interface KeyFingerprinter {
 }
 
 export const PAYMENT_DETAILS_REPOSITORY = Symbol('PaymentDetailsRepository');
+export const SAFETY_BRIEFING_REPOSITORY = Symbol('SafetyBriefingRepository');
 export const POOL_REPOSITORY = Symbol('PoolRepository');
 export const LIST_GATE = Symbol('ListGate');
 export const PEOPLE = Symbol('People');

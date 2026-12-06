@@ -6,6 +6,7 @@ import {
   paymentDetails,
   poolContributions,
   pools,
+  safetyBriefingAcceptances,
 } from '../../pool/infrastructure/pool.schema.js';
 import { friendships } from '../../social/infrastructure/social.schema.js';
 import {
@@ -142,6 +143,14 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       .from(wishlistReports)
       .innerJoin(wishlists, eq(wishlists.id, wishlistReports.wishlistId))
       .where(eq(wishlistReports.reporterId, userId));
+    const briefings = await this.db
+      .select({
+        role: safetyBriefingAcceptances.role,
+        version: safetyBriefingAcceptances.version,
+        acceptedAt: safetyBriefingAcceptances.acceptedAt,
+      })
+      .from(safetyBriefingAcceptances)
+      .where(eq(safetyBriefingAcceptances.userId, userId));
 
     return {
       profile: {
@@ -173,6 +182,7 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       })),
       contributionsMade: contributed,
       reportsMade: reports,
+      safetyBriefingsAccepted: briefings,
     };
   }
 }

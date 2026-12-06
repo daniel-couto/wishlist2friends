@@ -51,6 +51,11 @@ export class ListAccessResolver {
     return item?.wishlistId === wishlistId;
   }
 
+  /** Confirmed friendship, for features that need more than a share link (pools, ADR-0034). */
+  areFriends(a: string, b: string): Promise<boolean> {
+    return this.friends.areFriends(a, b);
+  }
+
   async ownsList(ownerId: string, wishlistId: string): Promise<boolean> {
     return (await this.lists.findById(wishlistId))?.isOwnedBy(ownerId) ?? false;
   }
