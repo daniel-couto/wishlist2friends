@@ -11,6 +11,8 @@ import br.com.wish2friends.core.model.Pool
 import br.com.wish2friends.core.testing.FakePoolRepository
 import br.com.wish2friends.core.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -71,5 +73,39 @@ class PoolViewModelTest {
         vm.declare()
         assertEquals("10", vm.form.value.amount)
         assertEquals(AppError.Rejected("pool_closed", null), vm.form.value.error)
+    }
+
+    @Test
+    fun `briefing walks the steps, checks the answer and records the acceptance`() {
+        repository.pools.value = mapOf("l1" to listOf(samplePool().copy(payment = null, briefingRequired = true)))
+        val vm = viewModel()
+        vm.openBriefing()
+        assertEquals("v1", vm.briefing.value?.briefing?.version)
+        vm.nextStep()
+        assertTrue(vm.briefing.value?.onQuiz == true)
+
+        vm.chooseAnswer("pay")
+        vm.checkAnswer()
+        assertFalse(vm.briefing.value?.correct == true)
+        vm.acceptBriefing()
+        assertEquals(emptyList<Pair<String, String>>(), repository.accepted)
+
+        vm.chooseAnswer("stop")
+        vm.checkAnswer()
+        vm.acceptBriefing()
+        assertEquals(listOf("v1" to "stop"), repository.accepted)
+        assertNull(vm.briefing.value)
+    }
+
+    @Test
+    fun `keeps the briefing open when the API refuses the acceptance`() {
+        val vm = viewModel()
+        vm.openBriefing()
+        vm.nextStep()
+        vm.chooseAnswer("stop")
+        vm.checkAnswer()
+        repository.failWith = AppError.Rejected("briefing_outdated", null)
+        vm.acceptBriefing()
+        assertEquals(AppError.Rejected("briefing_outdated", null), vm.briefing.value?.error)
     }
 }

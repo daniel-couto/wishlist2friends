@@ -25,4 +25,14 @@
     <string name="pool_status_confirmed">confirmada</string>
     <string name="pool_status_rejected">não recebida</string>
     <string name="pool_withdraw">Retirar</string>
+    <string name="pool_briefing_needed">Antes de ver a chave Pix, veja 4 cuidados rápidos para não cair em golpe. Leva menos de um minuto.</string>
+    <string name="pool_briefing_open">Ver cuidados e contribuir</string>
+    <string name="pool_briefing_loading">Carregando…</string>
+    <string name="pool_briefing_step">Etapa %1$d de %2$d</string>
+    <string name="pool_briefing_next">Continuar</string>
+    <string name="pool_briefing_check">Responder</string>
+    <string name="pool_briefing_accept">Entendi e concordo</string>
+    <string name="pool_briefing_later">Agora não</string>
+    <string name="pool_briefing_right">Isso mesmo.</string>
+    <string name="pool_briefing_wrong">Não é bem assim.</string>
 </resources>

@@ -10,6 +10,7 @@ import br.com.wish2friends.core.model.AppError
 import br.com.wish2friends.core.model.Loadable
 import br.com.wish2friends.core.model.Money
 import br.com.wish2friends.core.model.Pool
+import br.com.wish2friends.core.model.SafetyBriefing
 import br.com.wish2friends.core.model.toAppError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -30,6 +31,20 @@ data class DeclareForm(
     val sent: Boolean = false,
 )
 
+/** Progress through the safety briefing dialog; `briefing` is null while it loads. */
+data class BriefingUi(
+    val briefing: SafetyBriefing? = null,
+    val step: Int = 0,
+    val answer: String? = null,
+    val checked: Boolean = false,
+    val sending: Boolean = false,
+    val error: AppError? = null,
+) {
+    val onQuiz: Boolean get() = briefing != null && step >= briefing.steps.size
+    val correct: Boolean get() = checked && answer != null && answer == briefing?.correctOptionId
+    val total: Int get() = (briefing?.steps?.size ?: 0) + 1
+}
+
 @HiltViewModel
 class PoolViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -44,6 +59,9 @@ class PoolViewModel @Inject constructor(
 
     private val _form = MutableStateFlow(DeclareForm())
     val form: StateFlow<DeclareForm> = _form.asStateFlow()
+
+    private val _briefing = MutableStateFlow<BriefingUi?>(null)
+    val briefing: StateFlow<BriefingUi?> = _briefing.asStateFlow()
 
     init {
         refresher.refresh()
@@ -84,6 +102,46 @@ class PoolViewModel @Inject constructor(
             val error = repository.withdraw(route.listId, pool.id, contributionId).exceptionOrNull()?.toAppError()
             _form.update { it.copy(error = error) }
             if (error == null) refresher.refresh()
+        }
+    }
+
+    /** Opens the safety briefing; the API keeps the Pix key hidden until it is accepted (ADR-0034). */
+    fun openBriefing() {
+        _briefing.value = BriefingUi()
+        viewModelScope.launch {
+            val result = repository.safetyBriefing()
+            _briefing.update { ui ->
+                ui?.copy(briefing = result.getOrNull(), error = result.exceptionOrNull()?.toAppError())
+            }
+        }
+    }
+
+    fun closeBriefing() {
+        _briefing.value = null
+    }
+
+    fun nextStep() = _briefing.update { it?.copy(step = it.step + 1) }
+
+    fun previousStep() = _briefing.update { it?.copy(step = (it.step - 1).coerceAtLeast(0)) }
+
+    fun chooseAnswer(optionId: String) = _briefing.update { it?.copy(answer = optionId, checked = false) }
+
+    fun checkAnswer() = _briefing.update { if (it?.answer == null) it else it.copy(checked = true) }
+
+    fun acceptBriefing() {
+        val ui = _briefing.value ?: return
+        val briefing = ui.briefing ?: return
+        val answer = ui.answer ?: return
+        if (!ui.correct || ui.sending) return
+        _briefing.value = ui.copy(sending = true, error = null)
+        viewModelScope.launch {
+            val error = repository.acceptSafetyBriefing(briefing.version, answer).exceptionOrNull()?.toAppError()
+            if (error == null) {
+                _briefing.value = null
+                refresher.refresh()
+            } else {
+                _briefing.update { it?.copy(sending = false, error = error) }
+            }
         }
     }
 

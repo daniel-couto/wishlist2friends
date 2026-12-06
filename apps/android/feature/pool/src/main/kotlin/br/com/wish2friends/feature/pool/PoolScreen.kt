@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -19,6 +22,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,6 +36,7 @@ import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -47,6 +52,7 @@ import br.com.wish2friends.core.model.ContributionStatus
 import br.com.wish2friends.core.model.Loadable
 import br.com.wish2friends.core.model.PixPayment
 import br.com.wish2friends.core.model.Pool
+import br.com.wish2friends.core.model.SafetyBriefing
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -58,9 +64,11 @@ fun NavGraphBuilder.poolScreens(onBack: () -> Unit) {
         val viewModel: PoolViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val form by viewModel.form.collectAsStateWithLifecycle()
+        val briefing by viewModel.briefing.collectAsStateWithLifecycle()
         PoolScreen(
             state = state,
             form = form,
+            briefing = briefing,
             actions = PoolActions(
                 onAmount = viewModel::onAmount,
                 onMessage = viewModel::onMessage,
@@ -69,6 +77,15 @@ fun NavGraphBuilder.poolScreens(onBack: () -> Unit) {
                 onWithdraw = viewModel::withdraw,
                 onRefresh = viewModel::refresh,
                 onBack = onBack,
+                briefing = BriefingActions(
+                    onOpen = viewModel::openBriefing,
+                    onClose = viewModel::closeBriefing,
+                    onNext = viewModel::nextStep,
+                    onPrevious = viewModel::previousStep,
+                    onChoose = viewModel::chooseAnswer,
+                    onCheck = viewModel::checkAnswer,
+                    onAccept = viewModel::acceptBriefing,
+                ),
             ),
         )
     }
@@ -82,11 +99,23 @@ data class PoolActions(
     val onWithdraw: (String) -> Unit = {},
     val onRefresh: () -> Unit = {},
     val onBack: () -> Unit = {},
+    val briefing: BriefingActions = BriefingActions(),
+)
+
+data class BriefingActions(
+    val onOpen: () -> Unit = {},
+    val onClose: () -> Unit = {},
+    val onNext: () -> Unit = {},
+    val onPrevious: () -> Unit = {},
+    val onChoose: (String) -> Unit = {},
+    val onCheck: () -> Unit = {},
+    val onAccept: () -> Unit = {},
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PoolScreen(state: Loadable<Pool>, form: DeclareForm, actions: PoolActions) {
+fun PoolScreen(state: Loadable<Pool>, form: DeclareForm, actions: PoolActions, briefing: BriefingUi? = null) {
+    briefing?.let { SafetyBriefingDialog(it, actions.briefing) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -106,7 +135,13 @@ fun PoolScreen(state: Loadable<Pool>, form: DeclareForm, actions: PoolActions) {
                 state.error?.let { MessageBanner(errorMessage(it), onRetry = actions.onRefresh) }
                 Progress(pool)
                 val payment = pool.payment
-                if (pool.open && payment != null) {
+                if (pool.open && pool.briefingRequired) {
+                    Text(stringResource(R.string.pool_briefing_needed))
+                    Button(
+                        onClick = actions.briefing.onOpen,
+                        modifier = Modifier.fillMaxWidth().testTag("open-briefing"),
+                    ) { Text(stringResource(R.string.pool_briefing_open)) }
+                } else if (pool.open && payment != null) {
                     PayWithPix(payment)
                     DeclareSection(form, actions)
                 } else if (pool.open) {
@@ -209,4 +244,93 @@ private fun MyContributions(contributions: List<Contribution>, onWithdraw: (Stri
             }
         }
     }
+}
+
+@Composable
+private fun SafetyBriefingDialog(ui: BriefingUi, actions: BriefingActions) {
+    val briefing = ui.briefing
+    AlertDialog(
+        onDismissRequest = actions.onClose,
+        modifier = Modifier.testTag("briefing"),
+        title = { Text(briefing?.title ?: stringResource(R.string.pool_briefing_loading)) },
+        text = {
+            Column(
+                Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (briefing != null) {
+                    Text(
+                        stringResource(R.string.pool_briefing_step, ui.step + 1, ui.total),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    val step = briefing.steps.getOrNull(ui.step)
+                    if (step != null) {
+                        Text(step.title, style = MaterialTheme.typography.titleMedium)
+                        step.paragraphs.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                    } else {
+                        Quiz(ui, briefing, actions)
+                    }
+                }
+                ui.error?.let { Text(errorMessage(it), color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            when {
+                briefing == null -> Unit
+                !ui.onQuiz -> TextButton(onClick = actions.onNext, modifier = Modifier.testTag("briefing-next")) {
+                    Text(stringResource(R.string.pool_briefing_next))
+                }
+                ui.correct -> TextButton(
+                    onClick = actions.onAccept,
+                    enabled = !ui.sending,
+                    modifier = Modifier.testTag("briefing-accept"),
+                ) { Text(stringResource(R.string.pool_briefing_accept)) }
+                else -> TextButton(
+                    onClick = actions.onCheck,
+                    enabled = ui.answer != null,
+                    modifier = Modifier.testTag("briefing-check"),
+                ) { Text(stringResource(R.string.pool_briefing_check)) }
+            }
+        },
+        dismissButton = {
+            Row {
+                if (ui.step > 0) {
+                    TextButton(onClick = actions.onPrevious) { Text(stringResource(R.string.pool_back)) }
+                }
+                TextButton(onClick = actions.onClose) { Text(stringResource(R.string.pool_briefing_later)) }
+            }
+        },
+    )
+}
+
+@Composable
+private fun Quiz(ui: BriefingUi, briefing: SafetyBriefing, actions: BriefingActions) {
+    Text(briefing.question, style = MaterialTheme.typography.titleMedium)
+    Column(Modifier.selectableGroup()) {
+        briefing.options.forEach { option ->
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .selectable(
+                        selected = ui.answer == option.id,
+                        onClick = { actions.onChoose(option.id) },
+                        role = Role.RadioButton,
+                    )
+                    .padding(vertical = 8.dp)
+                    .testTag("option-${option.id}"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                RadioButton(selected = ui.answer == option.id, onClick = null)
+                Text(option.text, Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+    if (ui.checked) {
+        val verdict = stringResource(if (ui.correct) R.string.pool_briefing_right else R.string.pool_briefing_wrong)
+        Text(
+            "$verdict ${briefing.explanation}",
+            color = if (ui.correct) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+        )
+    }
+    if (ui.correct) Text(briefing.acknowledgement, style = MaterialTheme.typography.bodySmall)
 }
