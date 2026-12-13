@@ -47,7 +47,8 @@ already proves control of the address, and an extra token would be one more secr
    `MAIL_TRANSPORT=console` fails at start), since it writes whole e-mails, links included, to the
    log.
 6. **Brevo** is set to _Never store previews_ and to delete transactional logs after 1 month (the
-   shortest it allows). This is a deploy-guide step, not code.
+   shortest it allows). This is a deploy-guide step, not code. _Superseded by ADR-0036: the
+   provider is now Resend, which keeps content for 30 days and has no tracking by default._
 
 ## Consequences
 

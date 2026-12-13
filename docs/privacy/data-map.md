@@ -33,10 +33,15 @@ contacts, device or advertising ids, IP address or user agent at rest, Google to
 | Android app on the device: tokens (Keystore), offline copy of opened screens (Room)   | the person's phone                                     | stay signed in; offline view                                                                     | contract                                      | until sign-out or uninstall; excluded from Android backups                                        | nobody                                                              |
 | Backups (all Postgres rows above)                                                     | Cloudflare R2, encrypted by rclone crypt before upload | disaster recovery                                                                                | legitimate interest                           | 30 days                                                                                           | maintainer                                                          |
 | Traffic (IP address, user agent, URL)                                                 | Cloudflare (edge, Tunnel, WAF)                         | deliver and protect the site                                                                     | legitimate interest                           | per Cloudflare's policy; not configurable on the free plan                                        | Cloudflare; maintainer in the dashboard                             |
-| Account e-mails: recipient, subject, send log                                         | Brevo (SMTP)                                           | deliver verification, reset, deletion and price-alert e-mails                                    | contract                                      | send log 1 month; content never stored (deploy guide § 0)                                         | Brevo                                                               |
+| Account e-mails: recipient, subject, content, send log                                | Resend (SMTP; sends from São Paulo, stores in the US)  | deliver verification, reset, deletion and price-alert e-mails                                    | contract                                      | 30 days (free plan); no open or click tracking (deploy guide § 0, ADR-0036)                       | Resend                                                              |
 
 Rights (LGPD art. 18): access/portability via **Conta > Baixar meus dados** (`GET /v1/me/export`);
 erasure via **Conta > Excluir minha conta** (e-mail confirmation; cascades to all rows above).
 
 Never logged: passwords, cookies, authorization headers, admin token, URL tokens, IP addresses,
 user agents and other request headers (`apps/api/src/shared/logging/`, with tests).
+
+International transfer (LGPD art. 33): Cloudflare and Resend are US companies. Their DPAs cite
+EU/UK clauses, not the ANPD standard clauses (Resolução CD/ANPD nº 19/2024). Open legal
+question and launch blocker: [ADR-0036](../adr/0036-email-provider-resend.md#open-legal-question-launch-blocker-with-adr-0029s-review).
+E-mails carry no name, item, price or Pix data (ADR-0036), because Resend keeps them 30 days.
