@@ -1,8 +1,12 @@
 package br.com.wish2friends
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -12,8 +16,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.serialization.Serializable
 
@@ -38,6 +47,40 @@ fun AccountScreen(onOpenWeb: (String) -> Unit, onSignOut: () -> Unit) {
             TextButton(onClick = { onOpenWeb("termos") }) { Text(stringResource(R.string.account_terms)) }
             TextButton(onClick = { onOpenWeb("excluir-conta") }) { Text(stringResource(R.string.account_delete)) }
             OutlinedButton(onClick = onSignOut, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.nav_sign_out)) }
+            DeveloperSignature(Modifier.align(Alignment.CenterHorizontally).padding(top = 24.dp))
         }
+    }
+}
+
+/**
+ * Developer endorsement from the DC Works brand kit (docs/brand/dc-works). Discreet on purpose: the
+ * app keeps its own name, icon and colours. The monogram has a light and a dark variant
+ * (drawable-nodpi / drawable-night-nodpi).
+ */
+@Composable
+private fun DeveloperSignature(modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.account_developed_by_description)
+    Row(
+        modifier.semantics(mergeDescendants = true) { contentDescription = description },
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val muted = MaterialTheme.colorScheme.onSurfaceVariant
+        Text(
+            stringResource(R.string.account_developed_by),
+            style = MaterialTheme.typography.labelSmall,
+            color = muted,
+        )
+        Image(
+            painterResource(R.drawable.dcworks_monogram),
+            contentDescription = null,
+            modifier = Modifier.height(14.dp).aspectRatio(221f / 120f),
+        )
+        Text(
+            stringResource(R.string.account_developer_name),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = muted,
+        )
     }
 }

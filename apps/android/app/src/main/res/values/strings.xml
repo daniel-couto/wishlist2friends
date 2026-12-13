@@ -12,4 +12,7 @@
     <string name="account_privacy">Política de privacidade</string>
     <string name="account_terms">Termos de uso</string>
     <string name="account_delete">Excluir minha conta</string>
+    <string name="account_developed_by">por</string>
+    <string name="account_developer_name">DC Works</string>
+    <string name="account_developed_by_description">Desenvolvido por DC Works</string>
 </resources>

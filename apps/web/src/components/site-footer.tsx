@@ -22,6 +22,24 @@ export function SiteFooter() {
         <Link href="/excluir-conta" className={footerLink}>
           {t.legal.footer.deleteAccount}
         </Link>
+        {/* Endosso da desenvolvedora (kit DC Works em docs/brand/dc-works): discreto, sem trocar a marca do app. */}
+        <p className="flex items-center gap-1.5 sm:ml-auto">
+          <span>{t.legal.footer.developedBy}</span>
+          <picture>
+            <source
+              srcSet="/brand/dcworks-monogram-on-dark.png"
+              media="(prefers-color-scheme: dark)"
+            />
+            <img
+              src="/brand/dcworks-monogram-on-light.png"
+              alt=""
+              width={26}
+              height={14}
+              className="h-3.5 w-auto"
+            />
+          </picture>
+          <span className="font-semibold">{t.legal.footer.developerName}</span>
+        </p>
       </nav>
     </footer>
   );
