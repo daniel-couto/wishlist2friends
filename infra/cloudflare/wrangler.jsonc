@@ -1,0 +1,44 @@
+// Cloudflare Workers + Containers deployment (ADR-0036). Guide: docs/deploy/cloudflare.md.
+// Secrets are not here: push them with `npm run secrets` from infra/cloudflare/.env.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "wish2friends",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-13",
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "wish2friends.com.br", "custom_domain": true },
+    { "pattern": "www.wish2friends.com.br", "custom_domain": true }
+  ],
+  // Every 10 minutes: outbox relay, price alerts, price refresh, daily purge (apps/api/src/worker/tick.ts).
+  "triggers": { "crons": ["*/10 * * * *"] },
+  "vars": {
+    "PUBLIC_BASE_URL": "https://wish2friends.com.br",
+    "MAIL_FROM": "Wish2Friends <no-reply@wish2friends.com.br>",
+    "GOOGLE_SIGN_IN": "off",
+    "LEGAL_OPERATOR_NAME": "Daniel Couto",
+    "CONTACT_EMAIL": "contato@danielcouto.dev.br"
+  },
+  "containers": [
+    {
+      "class_name": "App",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./Dockerfile", "build_context": "../.." } }
+    },
+    {
+      "class_name": "Tick",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./Dockerfile", "build_context": "../.." } }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "APP", "class_name": "App" },
+      { "name": "TICK", "class_name": "Tick" }
+    ]
+  },
+  "exports": {
+    "App": { "type": "durable-object", "storage": "sqlite" },
+    "Tick": { "type": "durable-object", "storage": "sqlite" }
+  }
+}

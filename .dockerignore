@@ -7,3 +7,4 @@
 **/.env.*
 apps/android
 .git
+infra/cloudflare/.wrangler
