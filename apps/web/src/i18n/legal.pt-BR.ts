@@ -35,6 +35,8 @@ export const legalPtBR = {
     privacy: 'Privacidade',
     terms: 'Termos de uso',
     deleteAccount: 'Excluir conta',
+    developedBy: 'por',
+    developerName: 'DC Works',
   },
   updatedAt: (date: string) => `Última atualização: ${date}`,
   contactLabel: 'Contato',
