@@ -23,6 +23,11 @@ async function Account() {
           {t.pix.accountLink}
         </Link>
       </p>
+      <p className="mb-6">
+        <Link href="/feedback?de=/conta" className="font-semibold underline">
+          {t.feedback.accountLink}
+        </Link>
+      </p>
       <AccountActions />
     </Card>
   );

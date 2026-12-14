@@ -149,6 +149,10 @@ After the first start, open `/privacidade`, `/termos` and `/excluir-conta` on yo
 that your name and contact e-mail appear (`LEGAL_OPERATOR_NAME`, `CONTACT_EMAIL`). If you see
 "não configurado", fill them in and run the `up -d` command again.
 
+Feedback from users lands at `/admin/feedback` on your domain (ADR-0037). The page asks for the
+`ADMIN_TOKEN` from `infra/deploy/.env`; it stays only in that browser tab. Use it on your own
+computer only.
+
 ## 5. Alerts when the site is down
 
 - **UptimeRobot** (free): new HTTP(s) monitor on `https://wish2friends.com.br/health`, every 5 minutes, alert to your e-mail. That one request passes through the tunnel, the web service, the api and Postgres, and it answers 503 when the database is down.

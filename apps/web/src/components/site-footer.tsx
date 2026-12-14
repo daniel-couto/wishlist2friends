@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FeedbackLink } from '@/components/feedback/feedback-link';
 import { t } from '@/i18n';
 
 const footerLink = 'underline-offset-4 hover:underline';
@@ -10,6 +11,9 @@ export function SiteFooter() {
         aria-label={t.legal.footer.label}
         className="mx-auto flex max-w-4xl flex-wrap gap-x-5 gap-y-2 px-4 py-6 text-sm text-muted"
       >
+        <FeedbackLink className={`${footerLink} font-semibold text-foreground`}>
+          {t.feedback.footer}
+        </FeedbackLink>
         <Link href="/privacidade" className={footerLink}>
           {t.legal.footer.privacy}
         </Link>

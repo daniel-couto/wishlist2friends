@@ -54,6 +54,16 @@ export interface PersonalData {
     declaredAt: Date;
   }[];
   reportsMade: { wishlistTitle: string; reason: string; createdAt: Date }[];
+  /** Feedback the user sent about the app (ADR-0037). */
+  feedbackSent: {
+    kind: string;
+    message: string;
+    page: string | null;
+    platform: string;
+    allowContact: boolean;
+    status: string;
+    createdAt: Date;
+  }[];
   /** Pool safety briefings the user finished: which text version, and when. */
   safetyBriefingsAccepted: { role: string; version: string; acceptedAt: Date }[];
 }

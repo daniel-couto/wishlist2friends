@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, lt, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, lt, or, sql } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
 import {
   mobileRefreshTokens,
@@ -6,6 +6,7 @@ import {
   users,
   verifications,
 } from '../../identity/infrastructure/identity.schema.js';
+import { feedback } from '../../feedback/infrastructure/feedback.schema.js';
 import { paymentDetailChanges } from '../../pool/infrastructure/pool.schema.js';
 import { friendInvites } from '../../social/infrastructure/social.schema.js';
 import { wishlistReports } from '../../wishlist/infrastructure/wishlist.schema.js';
@@ -59,6 +60,21 @@ export class DrizzleRetentionStore implements RetentionStore {
             and(
               isNotNull(wishlistReports.resolvedAt),
               lt(wishlistReports.resolvedAt, c.resolvedReportsBefore),
+            ),
+          )
+          .returning(id),
+      ),
+      // Feedback: closed items after a while, anything after the ceiling (ADR-0037).
+      feedback: count(
+        await tx
+          .delete(feedback)
+          .where(
+            or(
+              and(
+                inArray(feedback.status, ['done', 'dismissed']),
+                lt(feedback.updatedAt, c.closedFeedbackBefore),
+              ),
+              lt(feedback.createdAt, c.anyFeedbackBefore),
             ),
           )
           .returning(id),
