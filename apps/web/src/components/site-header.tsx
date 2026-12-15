@@ -49,7 +49,13 @@ export function SiteHeader() {
           className="flex items-center gap-2 text-lg font-semibold tracking-tight"
         >
           {/* Decorative: the link's accessible name comes from aria-label. */}
-          <img src="/icons/wish2friends-mark.svg" alt="" width={32} height={32} className="size-8" />
+          <img
+            src="/icons/wish2friends-mark.svg"
+            alt=""
+            width={32}
+            height={32}
+            className="size-8"
+          />
           <span aria-hidden="true">
             Wish<span className="text-accent">2</span>Friends
           </span>
