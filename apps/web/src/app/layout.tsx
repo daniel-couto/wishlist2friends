@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   // Private by default (ADR-0016): only the landing page opts in to indexing.
   robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: t.app.name, statusBarStyle: 'default' },
-  icons: { apple: '/icons/apple-touch-icon.png' },
 };
 
 export const viewport: Viewport = {
