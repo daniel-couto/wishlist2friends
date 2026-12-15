@@ -2,6 +2,7 @@ import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
 import { LoggerModule } from 'nestjs-pino';
 import type { Env } from './config/env.js';
+import { FeedbackModule } from './modules/feedback/feedback.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { PoolModule } from './modules/pool/pool.module.js';
@@ -30,6 +31,7 @@ export class AppModule {
         WishlistModule,
         PoolModule,
         PrivacyModule,
+        FeedbackModule,
       ],
       controllers: [HealthController, ImagesController],
       providers: [{ provide: APP_FILTER, useClass: ProblemFilter }],

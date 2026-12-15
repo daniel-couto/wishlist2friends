@@ -10,6 +10,7 @@
     <string name="account_web_hint">Dados Pix, download dos seus dados e exclusão da conta ficam no site.</string>
     <string name="account_manage_on_web">Gerenciar conta no site</string>
     <string name="account_privacy">Política de privacidade</string>
+    <string name="account_feedback">Enviar feedback (erros, ideias, elogios)</string>
     <string name="account_terms">Termos de uso</string>
     <string name="account_delete">Excluir minha conta</string>
     <string name="account_developed_by">por</string>

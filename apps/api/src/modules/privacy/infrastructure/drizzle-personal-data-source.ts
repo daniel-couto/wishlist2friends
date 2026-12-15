@@ -1,5 +1,6 @@
 import { and, eq, inArray, or } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
+import { feedback } from '../../feedback/infrastructure/feedback.schema.js';
 import { accounts, sessions, users } from '../../identity/infrastructure/identity.schema.js';
 import {
   paymentDetailChanges,
@@ -143,6 +144,18 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       .from(wishlistReports)
       .innerJoin(wishlists, eq(wishlists.id, wishlistReports.wishlistId))
       .where(eq(wishlistReports.reporterId, userId));
+    const feedbackRows = await this.db
+      .select({
+        kind: feedback.kind,
+        message: feedback.message,
+        page: feedback.page,
+        platform: feedback.platform,
+        allowContact: feedback.allowContact,
+        status: feedback.status,
+        createdAt: feedback.createdAt,
+      })
+      .from(feedback)
+      .where(eq(feedback.userId, userId));
     const briefings = await this.db
       .select({
         role: safetyBriefingAcceptances.role,
@@ -182,6 +195,7 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       })),
       contributionsMade: contributed,
       reportsMade: reports,
+      feedbackSent: feedbackRows,
       safetyBriefingsAccepted: briefings,
     };
   }

@@ -15,6 +15,10 @@ export const RETENTION = {
    * later; the newest row per user is always kept, because it detects the next key swap.
    */
   pixHistoryMs: 365 * DAY_MS,
+  /** Feedback marked done or dismissed: enough to notice a bug coming back (ADR-0037). */
+  closedFeedbackMs: 180 * DAY_MS,
+  /** Any feedback, even never triaged: a ceiling so the inbox cannot grow forever. */
+  anyFeedbackMs: 730 * DAY_MS,
 } as const;
 
 export interface RetentionCutoffs {
@@ -23,6 +27,8 @@ export interface RetentionCutoffs {
   unverifiedAccountsBefore: Date;
   resolvedReportsBefore: Date;
   pixHistoryBefore: Date;
+  closedFeedbackBefore: Date;
+  anyFeedbackBefore: Date;
 }
 
 export function retentionCutoffs(now: Date): RetentionCutoffs {
@@ -31,5 +37,7 @@ export function retentionCutoffs(now: Date): RetentionCutoffs {
     unverifiedAccountsBefore: new Date(now.getTime() - RETENTION.unverifiedAccountsMs),
     resolvedReportsBefore: new Date(now.getTime() - RETENTION.resolvedReportsMs),
     pixHistoryBefore: new Date(now.getTime() - RETENTION.pixHistoryMs),
+    closedFeedbackBefore: new Date(now.getTime() - RETENTION.closedFeedbackMs),
+    anyFeedbackBefore: new Date(now.getTime() - RETENTION.anyFeedbackMs),
   };
 }

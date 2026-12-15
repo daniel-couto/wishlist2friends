@@ -27,7 +27,7 @@ export type LegalDocument = {
 };
 
 /** Bump when the text changes in substance, and tell users by e-mail when it matters (terms § 11). */
-const updatedAt = '2026-12-06';
+const updatedAt = '2026-12-14';
 
 export const legalPtBR = {
   footer: {
@@ -72,6 +72,7 @@ export const legalPtBR = {
         items: [
           'Conta: nome (pode ser um apelido), e-mail, se o e-mail foi confirmado e, se você entrar com o Google, só o identificador da sua conta Google. Não guardamos sua foto do Google nem os tokens de acesso dela. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
           'O que você cria: listas, itens, links e preços, reservas que você faz, convites e amizades, denúncias que você envia.',
+          'Feedback sobre o app: o tipo (erro, ideia, elogio ou outro), o texto que você escreve, a primeira parte do endereço da página de onde veio (por exemplo, /listas), se veio do site ou do app Android e a versão do app. Se você estiver conectado, o feedback fica ligado à sua conta; se marcar que podemos responder, usamos o e-mail da conta só para isso. Sem conta, a mensagem chega sem nome. Não guardamos IP nem navegador.',
           'Vaquinha: se você cadastrar dados Pix, guardamos a chave, o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Só aceitamos chave aleatória: não pedimos nem guardamos CPF, e uma chave de CPF, CNPJ, celular ou e-mail ficaria visível para quem vê a vaquinha. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
           'Dados técnicos: sessões (só a validade; não guardamos seu endereço IP nem o navegador) e registros de acesso ao servidor (endereço da página, horário e resultado, sem IP e sem navegador).',
           'No celular, o app guarda os tokens de acesso criptografados com o Android Keystore e uma cópia das telas que você abriu, para funcionar sem conexão. Esses dados são apagados quando você sai da conta ou desinstala o app e ficam fora do backup do Android.',
@@ -88,6 +89,7 @@ export const legalPtBR = {
           'Segurança, prevenção de fraude (por exemplo, o histórico de trocas da chave Pix), moderação de denúncias e registros de acesso: legítimo interesse (art. 7º, IX).',
           'Guardamos só o necessário para essas finalidades e apagamos automaticamente o que passou do prazo (veja a seção 7).',
           'Enviar e-mails da conta (confirmação, redefinição de senha, exclusão, alertas de preço). Não enviamos propaganda.',
+          'Ler o feedback que você envia para corrigir erros e melhorar o app: legítimo interesse (art. 7º, IX). Responder por e-mail só acontece se você marcar essa opção.',
         ],
       },
       {
@@ -127,6 +129,7 @@ export const legalPtBR = {
           'Convites de amizade: apagados quando vencem (7 dias).',
           'Histórico de trocas da chave Pix: 12 meses; o registro mais recente fica enquanto a conta existir, para detectar a próxima troca.',
           'Denúncias: até 180 dias depois de resolvidas.',
+          'Feedback: até 180 dias depois de resolvido ou descartado, e no máximo 2 anos.',
           'Registros de acesso ao servidor: até 7 dias.',
           'Cópias de segurança: até 30 dias; depois disso, dados excluídos deixam de existir também nelas.',
           'Contribuições que você declarou em vaquinhas de outras pessoas continuam no registro do dono da vaquinha, sem o seu nome, depois que você exclui a sua conta.',
@@ -274,6 +277,7 @@ export const legalPtBR = {
         items: [
           'Contribuições que você declarou em vaquinhas de outras pessoas ficam no registro do dono, sem o seu nome.',
           'Denúncias que você enviou ficam com a lista denunciada, sem o seu nome, até 180 dias depois de resolvidas.',
+          'Feedback que você enviou fica sem ligação com você (e sem o seu e-mail) até 180 dias depois de resolvido, no máximo 2 anos. Se não quiser que ele fique, peça a remoção pelo e-mail de contato antes de excluir a conta.',
           'Registros de acesso ao servidor (sem IP e sem navegador): até 7 dias.',
           'Cópias de segurança (criptografadas): até 30 dias, quando são substituídas.',
           'E-mails enviados e o registro de envio na Resend: até 30 dias.',

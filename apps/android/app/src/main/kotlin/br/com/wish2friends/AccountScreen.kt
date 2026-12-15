@@ -1,5 +1,6 @@
 package br.com.wish2friends
 
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,13 @@ import kotlinx.serialization.Serializable
 data object AccountRoute
 
 /**
+ * The website's feedback form, told that the person came from the app (ADR-0037). The page has
+ * no native screen yet; the version helps match a bug report to a release.
+ */
+internal val FEEDBACK_PATH =
+    "feedback?de=%2Fconta&plataforma=android&versao=" + Uri.encode(BuildConfig.VERSION_NAME)
+
+/**
  * Account tab. Data export, Pix details and account deletion live on the website; Google Play
  * accepts an in-app link to the deletion page (ADR-0029), so the app links there.
  */
@@ -42,6 +50,7 @@ fun AccountScreen(onOpenWeb: (String) -> Unit, onSignOut: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.account_web_hint), style = MaterialTheme.typography.bodyMedium)
+            TextButton(onClick = { onOpenWeb(FEEDBACK_PATH) }) { Text(stringResource(R.string.account_feedback)) }
             TextButton(onClick = { onOpenWeb("conta") }) { Text(stringResource(R.string.account_manage_on_web)) }
             TextButton(onClick = { onOpenWeb("privacidade") }) { Text(stringResource(R.string.account_privacy)) }
             TextButton(onClick = { onOpenWeb("termos") }) { Text(stringResource(R.string.account_terms)) }

@@ -33,7 +33,7 @@ let clientCounter = 0;
 const clientIps = new WeakMap<Page, string>();
 
 /** Gives the page its own simulated client IP (see CLIENT_IP_HEADER in playwright.config.ts). */
-async function asDistinctClient(page: Page): Promise<void> {
+export async function asDistinctClient(page: Page): Promise<void> {
   if (clientIps.has(page)) return;
   const ip = `198.51.100.${(clientCounter++ % 250) + 1}`;
   clientIps.set(page, ip);

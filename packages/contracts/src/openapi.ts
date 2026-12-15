@@ -1,6 +1,7 @@
 import { createDocument } from 'zod-openapi';
 import { HealthSchema, ProblemSchema } from './common.js';
 import { MeSchema } from './me.js';
+import { feedbackPaths } from './openapi-feedback.js';
 import { mobilePaths, poolPaths, socialPaths } from './openapi-phase3.js';
 import { RegisterStoreRequestSchema, StoreListSchema, StoreSchema } from './stores.js';
 import {
@@ -313,6 +314,7 @@ export function buildOpenApiDocument(
       ...socialPaths(),
       ...poolPaths(),
       ...mobilePaths(),
+      ...feedbackPaths(),
       '/v1/me': {
         get: {
           operationId: 'getMe',
