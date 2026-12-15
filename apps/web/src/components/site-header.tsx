@@ -43,8 +43,22 @@ export function SiteHeader() {
   return (
     <header className="border-b border-border bg-background">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-        <Link href="/" className="text-lg font-bold text-accent">
-          {t.app.name}
+        <Link
+          href="/"
+          aria-label={t.app.name}
+          className="flex items-center gap-2 text-lg font-semibold tracking-tight"
+        >
+          {/* Decorative: the link's accessible name comes from aria-label. */}
+          <img
+            src="/icons/wish2friends-mark.svg"
+            alt=""
+            width={32}
+            height={32}
+            className="size-8"
+          />
+          <span aria-hidden="true">
+            Wish<span className="text-accent">2</span>Friends
+          </span>
         </Link>
         <nav aria-label="Principal" className="flex items-center gap-1">
           <Suspense fallback={<span className="px-3 text-sm text-muted">{t.app.loading}</span>}>
