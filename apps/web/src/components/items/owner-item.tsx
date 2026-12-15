@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import type { OwnerPool as OwnerPoolDto, WishlistDetail } from '@w2f/contracts';
+import type { OwnerPool as OwnerPoolDto, StoreSuggestion, WishlistDetail } from '@w2f/contracts';
 import { OwnerPool } from '@/components/pools/owner-pool';
 import { Button } from '@/components/ui/button';
 import { clientFetch, errorMessage } from '@/lib/client-api';
@@ -11,6 +11,7 @@ import { OffersList } from './offers-list';
 import { PriceHistory } from './price-history';
 import { ItemForm } from './item-form';
 import { Price } from './price';
+import { StoreSuggestions } from './store-suggestions';
 
 type Item = WishlistDetail['items'][number];
 
@@ -18,10 +19,12 @@ export function OwnerItem({
   item,
   pool,
   hasPix,
+  suggestions,
 }: {
   item: Item;
   pool: OwnerPoolDto | null;
   hasPix: boolean;
+  suggestions: StoreSuggestion[] | null;
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
@@ -90,6 +93,14 @@ export function OwnerItem({
         ) : null}
         <OffersList offers={item.offers} />
         {item.offerId ? <PriceHistory offerId={item.offerId} /> : null}
+        {suggestions ? (
+          <StoreSuggestions
+            itemId={item.id}
+            suggestions={suggestions}
+            basePath={`/v1/wishlists/${item.wishlistId}`}
+            viewerIsOwner
+          />
+        ) : null}
         <OwnerPool
           wishlistId={item.wishlistId}
           itemId={item.id}

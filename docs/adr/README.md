@@ -42,3 +42,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0035](0035-pool-safety-briefing.md)                 | Safety briefing before pools; Pix keys for confirmed friends only      | Accepted (texts pending lawyer review) |
 | [0036](0036-email-provider-resend.md)                | E-mail provider changed from Brevo to Resend                           | Accepted                               |
 | [0037](0037-in-app-feedback.md)                      | In-app feedback and the maintainer's inbox                             | Accepted                               |
+| [0038](0038-store-suggestions.md)                    | "Outras lojas": friends suggest other places to buy an item            | Accepted (texts pending lawyer review) |

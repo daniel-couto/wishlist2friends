@@ -54,6 +54,13 @@ export interface PersonalData {
     declaredAt: Date;
   }[];
   reportsMade: { wishlistTitle: string; reason: string; createdAt: Date }[];
+  /** Links the user suggested on items ("Outras lojas", ADR-0038). */
+  storeSuggestionsMade: {
+    itemTitle: string;
+    url: string;
+    priceCents: number | null;
+    createdAt: Date;
+  }[];
   /** Feedback the user sent about the app (ADR-0037). */
   feedbackSent: {
     kind: string;

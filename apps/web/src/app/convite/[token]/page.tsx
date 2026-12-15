@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { InvitePreviewSchema } from '@w2f/contracts';
 import { AcceptInvite } from '@/components/friends/accept-invite';
+import { Alert } from '@/components/ui/alert';
 import { buttonClass } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { serverGet } from '@/lib/server-api';
@@ -45,6 +46,19 @@ async function Invite({ params }: { params: PageProps<'/convite/[token]'>['param
   return (
     <Card>
       <p className="mb-2 font-medium">{t.invite.from(preview.inviterName)}</p>
+      {preview.inviterEmail ? (
+        <div className="mb-4 space-y-2">
+          <p className="text-sm">
+            {t.invite.email}:{' '}
+            <strong className="text-base break-all">{preview.inviterEmail}</strong>
+          </p>
+          <Alert tone="info">
+            <span className="block font-semibold">{t.invite.checkTitle}</span>
+            <span className="block">{t.invite.check}</span>
+            <span className="mt-1 block text-sm">{t.invite.checkWhy}</span>
+          </Alert>
+        </div>
+      ) : null}
       <p className="mb-4 text-sm text-muted">{t.invite.explain}</p>
       <AcceptInvite token={token} preview={preview} />
     </Card>

@@ -1,5 +1,6 @@
-import type { PoolView, SharedWishlist } from '@w2f/contracts';
+import type { PoolView, SharedWishlist, StoreSuggestion } from '@w2f/contracts';
 import { OffersList } from '@/components/items/offers-list';
+import { StoreSuggestions } from '@/components/items/store-suggestions';
 import { Price } from '@/components/items/price';
 import { PriceHistory } from '@/components/items/price-history';
 import { ReserveControls } from '@/components/items/reserve-controls';
@@ -18,9 +19,12 @@ export function SharedListView({
   basePath,
   returnTo,
   signedIn,
+  suggestions,
 }: {
   list: SharedWishlist;
   pools: PoolView[];
+  /** "Outras lojas" (ADR-0038); null when the viewer is not the owner or a confirmed friend. */
+  suggestions: StoreSuggestion[] | null;
   basePath: string;
   returnTo: string;
   signedIn: boolean;
@@ -81,6 +85,14 @@ export function SharedListView({
                       {t.item.openStore}
                       <span className="sr-only"> (abre em nova aba)</span>
                     </a>
+                  ) : null}
+                  {suggestions ? (
+                    <StoreSuggestions
+                      itemId={item.id}
+                      suggestions={suggestions.filter((x) => x.itemId === item.id)}
+                      basePath={basePath}
+                      viewerIsOwner={list.viewerIsOwner}
+                    />
                   ) : null}
                   {list.viewerIsOwner ? null : (
                     <>

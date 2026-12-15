@@ -2,7 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { MyPaymentDetailsSchema, OwnerPoolListSchema, WishlistDetailSchema } from '@w2f/contracts';
+import {
+  MyPaymentDetailsSchema,
+  OwnerPoolListSchema,
+  StoreSuggestionListSchema,
+  WishlistDetailSchema,
+} from '@w2f/contracts';
 import { Alert } from '@/components/ui/alert';
 import { AddItem } from '@/components/items/add-item';
 import { OwnerItem } from '@/components/items/owner-item';
@@ -20,10 +25,15 @@ async function ListDetail({ params }: { params: PageProps<'/listas/[id]'>['param
   const { id } = await params;
   if (!UUID.test(id)) notFound();
   const returnTo = `/listas/${id}`;
-  const [detail, pools, pix, baseUrl] = await Promise.all([
+  const [detail, pools, pix, suggestions, baseUrl] = await Promise.all([
     serverGet(`/v1/wishlists/${id}`, WishlistDetailSchema, { returnTo }),
     serverGet(`/v1/wishlists/${id}/pools`, OwnerPoolListSchema, { returnTo }),
     serverGet('/v1/me/payment-details', MyPaymentDetailsSchema, { returnTo }),
+    // A suspended list has no friend view, so no suggestions either (404 would hide the page).
+    serverGet(`/v1/wishlists/${id}/store-suggestions`, StoreSuggestionListSchema, {
+      returnTo,
+      onForbidden: 'null',
+    }).catch(() => null),
     publicBaseUrl(),
   ]);
   if (!detail) return null;
@@ -53,6 +63,9 @@ async function ListDetail({ params }: { params: PageProps<'/listas/[id]'>['param
               item={item}
               pool={poolByItem.get(item.id) ?? null}
               hasPix={pix?.details != null}
+              suggestions={
+                suggestions ? suggestions.items.filter((x) => x.itemId === item.id) : null
+              }
             />
           ))}
         </ul>

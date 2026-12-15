@@ -29,7 +29,7 @@ export interface SafetyBriefing {
   readonly acknowledgement: string;
 }
 
-export const SAFETY_BRIEFING_VERSION = '2026-12-06';
+export const SAFETY_BRIEFING_VERSION = '2026-12-15';
 
 const noMoneyHere: SafetyBriefingStep = {
   title: 'O app não mexe em dinheiro',
@@ -51,11 +51,14 @@ const briefings: Record<SafetyBriefingRole, SafetyBriefing> = {
         paragraphs: [
           'Golpistas criam contas com o nome e a foto de pessoas conhecidas. O nome que aparece aqui não prova quem está do outro lado.',
           'Antes de aceitar uma amizade ou de pagar, confirme com a pessoa por um canal que vocês já usavam: uma ligação, pessoalmente ou o número de sempre. Nunca pelo contato que veio junto com o convite.',
+          'Uma mensagem no WhatsApp não é garantia: contas de WhatsApp também são clonadas. Para dinheiro, prefira ouvir a voz da pessoa ou falar pessoalmente.',
+          'Conhece outros amigos dela? Chequem entre vocês se a conta no app é mesmo dela antes de contribuir.',
         ],
       },
       {
         title: 'Confira o nome no Pix antes de pagar',
         paragraphs: [
+          'Pague só pela chave ou pelo QR code que aparece na vaquinha, dentro da lista do dono. Desconfie de Pix enviado por qualquer outra pessoa, mesmo um amigo, para "juntar o dinheiro" ou "fazer a surpresa".',
           'Quando você cola a chave ou lê o QR code, o seu banco mostra o nome de quem vai receber, antes de confirmar.',
           'Esse nome tem que bater com o do seu amigo e com o recebedor que aparece aqui. Se for diferente, não pague: fale com o amigo por fora do app.',
         ],
@@ -65,6 +68,7 @@ const briefings: Record<SafetyBriefingRole, SafetyBriefing> = {
         paragraphs: [
           'Ninguém precisa da sua contribuição para agora. Pressa é a principal ferramenta do golpe.',
           'Pare se a chave mudou há pouco (o app avisa), se alguém pedir para pagar em outra chave, adiantar um valor ou mandar comprovante por mensagem.',
+          'Quer combinar uma surpresa com outros amigos? Combinem por fora do app, no grupo de conversa de vocês. Ninguém precisa recolher o dinheiro: cada um paga direto na vaquinha.',
           'Achou estranho? Não pague e denuncie a lista pelo site do app, em "Denunciar esta lista". Se já pagou, fale com o seu banco o quanto antes e peça a devolução pelo MED, o mecanismo de devolução do Pix para golpes.',
         ],
       },
@@ -102,7 +106,7 @@ const briefings: Record<SafetyBriefingRole, SafetyBriefing> = {
         paragraphs: [
           'Use uma chave aleatória: ela não expõe seus dados pessoais.',
           'Use como recebedor o mesmo nome que o seu banco mostra. Seus amigos vão conferir esse nome antes de pagar.',
-          'Avise sobre a vaquinha por um canal conhecido e nunca peça, por mensagem, para pagarem em outra chave.',
+          'Avise sobre a vaquinha por um canal conhecido e nunca peça, por mensagem, para pagarem em outra chave. Se alguém disser que está juntando o dinheiro por você, lembre que o Pix certo é só o da vaquinha.',
         ],
       },
       {

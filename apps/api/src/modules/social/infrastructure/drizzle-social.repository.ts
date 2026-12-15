@@ -81,12 +81,12 @@ export class DrizzleSocialRepository implements SocialRepository {
       .where(and(eq(friendships.userA, pair[0]), eq(friendships.userB, pair[1])));
   }
 
-  async displayName(userId: string): Promise<string | null> {
+  async inviterIdentity(userId: string): Promise<{ name: string; email: string } | null> {
     const [row] = await this.db
-      .select({ name: users.name })
+      .select({ name: users.name, email: users.email })
       .from(users)
       .where(eq(users.id, userId))
       .limit(1);
-    return row?.name ?? null;
+    return row ?? null;
   }
 }

@@ -1,18 +1,29 @@
 import { and, count, desc, eq, inArray, isNull, max, ne, sql, sum } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
+import { isUniqueViolation } from '../../../shared/db/pg-errors.js';
 import { users } from '../../identity/infrastructure/identity.schema.js';
 import { decideReservation, type ReservationDecision } from '../domain/reservation-policy.js';
 import { WishlistItem } from '../domain/wishlist-item.js';
 import { Wishlist } from '../domain/wishlist.js';
-import type {
-  OpenReport,
-  ReportRepository,
-  ReservationRepository,
-  UserDirectory,
-  WishlistItemRepository,
-  WishlistRepository,
+import type { StoreSuggestion } from '../domain/store-suggestion.js';
+import {
+  DuplicateSuggestionError,
+  type OpenReport,
+  type ReportRepository,
+  type ReservationRepository,
+  type StoreSuggestionRepository,
+  type StoreSuggestionWithAuthor,
+  type UserDirectory,
+  type WishlistItemRepository,
+  type WishlistRepository,
 } from '../application/ports/repositories.js';
-import { reservations, wishlistItems, wishlistReports, wishlists } from './wishlist.schema.js';
+import {
+  reservations,
+  storeSuggestions,
+  wishlistItems,
+  wishlistReports,
+  wishlists,
+} from './wishlist.schema.js';
 
 export class DrizzleWishlistRepository implements WishlistRepository {
   constructor(private readonly db: Database) {}
@@ -249,6 +260,15 @@ export class DrizzleReportRepository implements ReportRepository {
     await this.db.insert(wishlistReports).values(report);
   }
 
+  async resolve(reportId: string, now: Date): Promise<boolean> {
+    const rows = await this.db
+      .update(wishlistReports)
+      .set({ resolvedAt: now })
+      .where(and(eq(wishlistReports.id, reportId), isNull(wishlistReports.resolvedAt)))
+      .returning({ id: wishlistReports.id });
+    return rows.length > 0;
+  }
+
   async listOpen(limit: number): Promise<OpenReport[]> {
     const rows = await this.db
       .select({
@@ -259,13 +279,24 @@ export class DrizzleReportRepository implements ReportRepository {
         details: wishlistReports.details,
         createdAt: wishlistReports.createdAt,
         suspendedAt: wishlists.suspendedAt,
+        suggestionId: storeSuggestions.id,
+        suggestionUrl: storeSuggestions.url,
+        suggestionHost: storeSuggestions.host,
       })
       .from(wishlistReports)
       .innerJoin(wishlists, eq(wishlists.id, wishlistReports.wishlistId))
+      .leftJoin(storeSuggestions, eq(storeSuggestions.id, wishlistReports.storeSuggestionId))
       .where(isNull(wishlistReports.resolvedAt))
       .orderBy(desc(wishlistReports.createdAt))
       .limit(limit);
-    return rows.map(({ suspendedAt, ...r }) => ({ ...r, wishlistSuspended: suspendedAt !== null }));
+    return rows.map(({ suspendedAt, suggestionId, suggestionUrl, suggestionHost, ...r }) => ({
+      ...r,
+      wishlistSuspended: suspendedAt !== null,
+      storeSuggestion:
+        suggestionId && suggestionUrl && suggestionHost
+          ? { id: suggestionId, url: suggestionUrl, host: suggestionHost }
+          : null,
+    }));
   }
 
   async resolveForWishlist(wishlistId: string, now: Date): Promise<void> {
@@ -273,5 +304,45 @@ export class DrizzleReportRepository implements ReportRepository {
       .update(wishlistReports)
       .set({ resolvedAt: now })
       .where(and(eq(wishlistReports.wishlistId, wishlistId), isNull(wishlistReports.resolvedAt)));
+  }
+}
+
+export class DrizzleStoreSuggestionRepository implements StoreSuggestionRepository {
+  constructor(private readonly db: Database) {}
+
+  async listByWishlist(wishlistId: string): Promise<StoreSuggestionWithAuthor[]> {
+    const rows = await this.db
+      .select({ s: storeSuggestions, name: users.name })
+      .from(storeSuggestions)
+      .innerJoin(users, eq(users.id, storeSuggestions.suggestedBy))
+      .where(eq(storeSuggestions.wishlistId, wishlistId))
+      .orderBy(storeSuggestions.createdAt);
+    return rows.map((r) => ({ ...r.s, suggestedByName: r.name }));
+  }
+
+  listByItem(itemId: string): Promise<StoreSuggestion[]> {
+    return this.db.select().from(storeSuggestions).where(eq(storeSuggestions.itemId, itemId));
+  }
+
+  async findById(id: string): Promise<StoreSuggestion | null> {
+    const [row] = await this.db
+      .select()
+      .from(storeSuggestions)
+      .where(eq(storeSuggestions.id, id))
+      .limit(1);
+    return row ?? null;
+  }
+
+  async add(suggestion: StoreSuggestion): Promise<void> {
+    try {
+      await this.db.insert(storeSuggestions).values(suggestion);
+    } catch (e) {
+      if (isUniqueViolation(e)) throw new DuplicateSuggestionError();
+      throw e;
+    }
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.db.delete(storeSuggestions).where(eq(storeSuggestions.id, id));
   }
 }

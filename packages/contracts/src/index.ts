@@ -6,4 +6,5 @@ export * from './social.js';
 export * from './pools.js';
 export * from './mobile.js';
 export * from './feedback.js';
+export * from './store-suggestions.js';
 export { buildOpenApiDocument } from './openapi.js';

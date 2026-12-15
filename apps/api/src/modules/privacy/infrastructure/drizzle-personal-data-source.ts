@@ -13,6 +13,7 @@ import { friendships } from '../../social/infrastructure/social.schema.js';
 import {
   reservations,
   wishlistItems,
+  storeSuggestions,
   wishlistReports,
   wishlists,
 } from '../../wishlist/infrastructure/wishlist.schema.js';
@@ -144,6 +145,16 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       .from(wishlistReports)
       .innerJoin(wishlists, eq(wishlists.id, wishlistReports.wishlistId))
       .where(eq(wishlistReports.reporterId, userId));
+    const suggestionRows = await this.db
+      .select({
+        itemTitle: wishlistItems.title,
+        url: storeSuggestions.url,
+        priceCents: storeSuggestions.priceCents,
+        createdAt: storeSuggestions.createdAt,
+      })
+      .from(storeSuggestions)
+      .innerJoin(wishlistItems, eq(wishlistItems.id, storeSuggestions.itemId))
+      .where(eq(storeSuggestions.suggestedBy, userId));
     const feedbackRows = await this.db
       .select({
         kind: feedback.kind,
@@ -195,6 +206,7 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       })),
       contributionsMade: contributed,
       reportsMade: reports,
+      storeSuggestionsMade: suggestionRows,
       feedbackSent: feedbackRows,
       safetyBriefingsAccepted: briefings,
     };

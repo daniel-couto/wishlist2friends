@@ -1,4 +1,5 @@
 import type { ReservationDecision } from '../../domain/reservation-policy.js';
+import type { StoreSuggestion } from '../../domain/store-suggestion.js';
 import type { WishlistItem } from '../../domain/wishlist-item.js';
 import type { Wishlist } from '../../domain/wishlist.js';
 
@@ -122,12 +123,15 @@ export interface OpenReport {
   details: string | null;
   createdAt: Date;
   wishlistSuspended: boolean;
+  /** Present when the report is about one suggested store link (ADR-0038). */
+  storeSuggestion: { id: string; url: string; host: string } | null;
 }
 
 export interface ReportRepository {
   add(report: {
     id: string;
     wishlistId: string;
+    storeSuggestionId?: string | null;
     reporterId: string;
     reason: ReportReason;
     details: string | null;
@@ -135,5 +139,28 @@ export interface ReportRepository {
   }): Promise<void>;
   listOpen(limit: number): Promise<OpenReport[]>;
   resolveForWishlist(wishlistId: string, now: Date): Promise<void>;
+  /** Closes one report without acting on it; false when there is no such open report. */
+  resolve(reportId: string, now: Date): Promise<boolean>;
 }
 export const REPORT_REPOSITORY = Symbol('ReportRepository');
+
+/** A suggestion with the name of who suggested it, for display. */
+export interface StoreSuggestionWithAuthor extends StoreSuggestion {
+  suggestedByName: string;
+}
+
+export interface StoreSuggestionRepository {
+  listByWishlist(wishlistId: string): Promise<StoreSuggestionWithAuthor[]>;
+  listByItem(itemId: string): Promise<StoreSuggestion[]>;
+  findById(id: string): Promise<StoreSuggestion | null>;
+  /** Throws DuplicateSuggestionError when the item already has this exact link. */
+  add(suggestion: StoreSuggestion): Promise<void>;
+  delete(id: string): Promise<void>;
+}
+export const STORE_SUGGESTION_REPOSITORY = Symbol('StoreSuggestionRepository');
+
+export class DuplicateSuggestionError extends Error {
+  constructor() {
+    super('duplicate store suggestion');
+  }
+}

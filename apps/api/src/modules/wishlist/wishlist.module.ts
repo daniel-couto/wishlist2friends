@@ -17,6 +17,8 @@ import { SocialModule } from '../social/social.module.js';
 import { Friendships } from '../social/social.public.js';
 import { ListAccessResolver } from './application/list-access.js';
 import { Moderation } from './application/moderation.js';
+import { StoreSuggestions } from './application/store-suggestions.js';
+import { StoreSuggestionsController } from './interface/http/store-suggestions.controller.js';
 import { FriendshipCheckerAdapter } from './infrastructure/social-adapter.js';
 import { FriendWishlistsController } from './interface/http/friend-wishlists.controller.js';
 import { ModerationAdminController } from './interface/http/moderation-admin.controller.js';
@@ -26,7 +28,9 @@ import {
   CATALOG_READER,
   FRIENDSHIP_CHECKER,
   REPORT_REPOSITORY,
+  STORE_SUGGESTION_REPOSITORY,
   type FriendshipChecker,
+  type StoreSuggestionRepository,
   type ReportRepository,
   PRICE_ALERT_CANDIDATES,
   USER_CONTACT,
@@ -55,6 +59,7 @@ import {
 import {
   DrizzleReportRepository,
   DrizzleReservationRepository,
+  DrizzleStoreSuggestionRepository,
   DrizzleUserDirectory,
   DrizzleWishlistItemRepository,
   DrizzleWishlistRepository,
@@ -69,6 +74,7 @@ import { WishlistsController } from './interface/http/wishlists.controller.js';
     SharedWishlistController,
     FriendWishlistsController,
     ModerationAdminController,
+    StoreSuggestionsController,
   ],
   providers: [
     {
@@ -97,6 +103,31 @@ import { WishlistsController } from './interface/http/wishlists.controller.js';
         c: Clock,
         ids: IdGenerator,
       ) => new Moderation(a, l, r, c, ids),
+    },
+    {
+      provide: STORE_SUGGESTION_REPOSITORY,
+      inject: [DATABASE],
+      useFactory: (db: Database): StoreSuggestionRepository =>
+        new DrizzleStoreSuggestionRepository(db),
+    },
+    {
+      provide: StoreSuggestions,
+      inject: [
+        ListAccessResolver,
+        WISHLIST_ITEM_REPOSITORY,
+        STORE_SUGGESTION_REPOSITORY,
+        REPORT_REPOSITORY,
+        CLOCK,
+        ID_GENERATOR,
+      ],
+      useFactory: (
+        a: ListAccessResolver,
+        i: WishlistItemRepository,
+        s: StoreSuggestionRepository,
+        r: ReportRepository,
+        c: Clock,
+        ids: IdGenerator,
+      ) => new StoreSuggestions(a, i, s, r, c, ids),
     },
     {
       provide: CATALOG_LINKER,

@@ -71,6 +71,13 @@
       "when": 1797286296248,
       "tag": "0009_feedback",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797312919767,
+      "tag": "0010_store_suggestions",
+      "breakpoints": true
     }
   ]
 }

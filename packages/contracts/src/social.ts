@@ -14,6 +14,12 @@ export const InviteRefusalSchema = z
 export const InvitePreviewSchema = z
   .object({
     inviterName: z.string(),
+    inviterEmail: z
+      .string()
+      .nullable()
+      .describe(
+        'Confirmed e-mail of who created the invite, so the invitee can check who it is; null when the viewer cannot accept it',
+      ),
     expiresAt: z.iso.datetime(),
     refusal: InviteRefusalSchema.nullable().describe('Why the viewer cannot accept, if so'),
     alreadyFriends: z.boolean(),
@@ -67,6 +73,10 @@ export const AdminReportSchema = z
     details: z.string().nullable(),
     createdAt: z.iso.datetime(),
     wishlistSuspended: z.boolean(),
+    storeSuggestion: z
+      .object({ id: z.uuid(), url: z.string(), host: z.string() })
+      .nullable()
+      .describe('Set when the report is about one suggested store link (ADR-0038)'),
   })
   .meta({ id: 'AdminReport' });
 

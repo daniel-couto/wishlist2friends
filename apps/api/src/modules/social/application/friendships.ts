@@ -12,6 +12,12 @@ export type SocialError = { readonly kind: 'not_found' } | { readonly kind: Invi
 
 export interface InvitePreview {
   inviterName: string;
+  /**
+   * The inviter's e-mail (confirmed at sign-up). Names are free text, so the e-mail is what lets the
+   * invitee check that the invite really comes from who they think. Only signed-in people holding
+   * the single-use link see it, and only while they can still accept it; the invite screen says so.
+   */
+  inviterEmail: string | null;
   expiresAt: Date;
   /** Why the viewer could not accept it, if they could not. */
   refusal: InviteRefusal | null;
@@ -46,14 +52,16 @@ export class Friendships {
   async preview(token: string, viewerId: string): Promise<Result<InvitePreview, SocialError>> {
     const invite = await this.repo.findInviteByTokenHash(this.hasher.hash(token));
     if (!invite) return err({ kind: 'not_found' });
-    const inviterName = (await this.repo.displayName(invite.inviterId)) ?? '';
+    const inviter = await this.repo.inviterIdentity(invite.inviterId);
     const alreadyFriends =
       invite.inviterId !== viewerId &&
       (await this.repo.areFriends(friendPair(invite.inviterId, viewerId)));
+    const refusal = alreadyFriends ? null : inviteRefusal(invite, viewerId, this.clock.now());
     return ok({
-      inviterName,
+      inviterName: inviter?.name ?? '',
+      inviterEmail: refusal || alreadyFriends ? null : (inviter?.email ?? null),
       expiresAt: invite.expiresAt,
-      refusal: alreadyFriends ? null : inviteRefusal(invite, viewerId, this.clock.now()),
+      refusal,
       alreadyFriends,
     });
   }
