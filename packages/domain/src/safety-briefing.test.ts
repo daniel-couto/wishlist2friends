@@ -33,5 +33,11 @@ describe('safety briefing', () => {
     expect(text).toMatch(/nome de quem vai receber/);
     expect(text).toMatch(/canal que vocês já usavam/);
     expect(text).toMatch(/Denunciar esta lista/);
+    // 2026-12-15: pay only the Pix shown on the owner's pool; WhatsApp is not proof of identity;
+    // plan surprises outside the app; friends check accounts among themselves.
+    expect(text).toMatch(/só pela chave ou pelo QR code que aparece na vaquinha/);
+    expect(text).toMatch(/WhatsApp não é garantia/);
+    expect(text).toMatch(/por fora do app/);
+    expect(text).toMatch(/Chequem entre vocês/);
   });
 });

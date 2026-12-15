@@ -7,7 +7,7 @@ import { clientFetch, errorMessage } from '@/lib/client-api';
 import { formText } from '@/lib/form';
 import { t } from '@/i18n';
 
-export function ReportButton({ path }: { path: string }) {
+export function ReportButton({ path, label = t.report.open }: { path: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function ReportButton({ path }: { path: string }) {
   if (!open) {
     return (
       <Button variant="ghost" className="text-muted" onClick={() => setOpen(true)}>
-        {t.report.open}
+        {label}
       </Button>
     );
   }
@@ -47,7 +47,7 @@ export function ReportButton({ path }: { path: string }) {
       <SelectField
         label={t.report.reason}
         name="reason"
-        options={Object.entries(t.report.reasons).map(([value, label]) => ({ value, label }))}
+        options={Object.entries(t.report.reasons).map(([value, text]) => ({ value, label: text }))}
       />
       <TextAreaField label={t.report.details} name="details" maxLength={1000} />
       {error ? (

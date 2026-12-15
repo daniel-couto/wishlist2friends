@@ -43,6 +43,11 @@ export class Moderation {
     return this.reports.listOpen(200);
   }
 
+  /** Closes one report without acting on it (e.g. a link that turned out fine). */
+  async resolveReport(reportId: string): Promise<Result<void, WishlistError>> {
+    return (await this.reports.resolve(reportId, this.clock.now())) ? ok(undefined) : err(notFound);
+  }
+
   async suspend(wishlistId: string, reason: string): Promise<Result<void, WishlistError>> {
     const wishlist = await this.lists.findById(wishlistId);
     if (!wishlist) return err(notFound);

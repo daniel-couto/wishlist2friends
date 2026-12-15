@@ -3,6 +3,7 @@ import {
   boolean,
   check,
   index,
+  uniqueIndex,
   integer,
   pgEnum,
   pgTable,
@@ -111,6 +112,38 @@ export const reservations = pgTable(
   ],
 );
 
+/**
+ * "Outras lojas" (ADR-0038): other places to buy an item, suggested by the owner's friends or the
+ * owner. Only what the person typed: nothing is fetched from the link.
+ */
+export const storeSuggestions = pgTable(
+  'store_suggestions',
+  {
+    id: uuid('id').primaryKey(),
+    itemId: uuid('item_id')
+      .notNull()
+      .references(() => wishlistItems.id, { onDelete: 'cascade' }),
+    wishlistId: uuid('wishlist_id')
+      .notNull()
+      .references(() => wishlists.id, { onDelete: 'cascade' }),
+    suggestedBy: uuid('suggested_by')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    url: text('url').notNull(),
+    host: text('host').notNull(),
+    priceCents: integer('price_cents'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    index('store_suggestions_wishlist_idx').on(t.wishlistId, t.createdAt),
+    uniqueIndex('store_suggestions_item_url_unique').on(t.itemId, t.url),
+    check(
+      'store_suggestions_price_check',
+      sql`${t.priceCents} is null or ${t.priceCents} between 0 and 1000000000`,
+    ),
+  ],
+);
+
 export const reportReasonEnum = pgEnum('report_reason', ['fraud', 'offensive', 'spam', 'other']);
 
 /** Reports of abusive lists or pools; the reporter is kept only to limit abuse of reporting. */
@@ -122,6 +155,10 @@ export const wishlistReports = pgTable(
       .notNull()
       .references(() => wishlists.id, { onDelete: 'cascade' }),
     reporterId: uuid('reporter_id').references(() => users.id, { onDelete: 'set null' }),
+    /** Set when the report is about one suggested store link, not the whole list (ADR-0038). */
+    storeSuggestionId: uuid('store_suggestion_id').references(() => storeSuggestions.id, {
+      onDelete: 'cascade',
+    }),
     reason: reportReasonEnum('reason').notNull(),
     details: text('details'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),

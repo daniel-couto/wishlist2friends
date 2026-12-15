@@ -19,7 +19,8 @@ export interface SocialRepository {
   areFriends(pair: readonly [string, string]): Promise<boolean>;
   listFriends(userId: string): Promise<Friend[]>;
   removeFriendship(pair: readonly [string, string]): Promise<void>;
-  displayName(userId: string): Promise<string | null>;
+  /** Name and confirmed e-mail, shown to whoever opens the person's invite link. */
+  inviterIdentity(userId: string): Promise<{ name: string; email: string } | null>;
 }
 
 export const SOCIAL_REPOSITORY = Symbol('SocialRepository');

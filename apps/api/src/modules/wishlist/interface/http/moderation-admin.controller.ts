@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -12,7 +13,9 @@ import { SuspendRequestSchema, type AdminReportList, type SuspendRequest } from 
 import { AdminTokenGuard } from '../../../../shared/http/admin-token.guard.js';
 import { ZodValidationPipe } from '../../../../shared/http/zod-validation.pipe.js';
 import { Moderation } from '../../application/moderation.js';
+import { StoreSuggestions } from '../../application/store-suggestions.js';
 import { toProblem } from './problems.js';
+import { toSuggestionProblem } from './store-suggestions.controller.js';
 
 const uuid = new ParseUUIDPipe({ version: '4', errorHttpStatusCode: 404 });
 
@@ -20,7 +23,10 @@ const uuid = new ParseUUIDPipe({ version: '4', errorHttpStatusCode: 404 });
 @Controller('v1/admin')
 @UseGuards(AdminTokenGuard)
 export class ModerationAdminController {
-  constructor(private readonly moderation: Moderation) {}
+  constructor(
+    private readonly moderation: Moderation,
+    private readonly suggestions: StoreSuggestions,
+  ) {}
 
   @Get('reports')
   async reports(): Promise<AdminReportList> {
@@ -43,5 +49,20 @@ export class ModerationAdminController {
   async unsuspend(@Param('id', uuid) id: string): Promise<void> {
     const r = await this.moderation.unsuspend(id);
     if (!r.ok) throw toProblem(r.error);
+  }
+
+  @Post('reports/:id/resolve')
+  @HttpCode(204)
+  async resolveReport(@Param('id', uuid) id: string): Promise<void> {
+    const r = await this.moderation.resolveReport(id);
+    if (!r.ok) throw toProblem(r.error);
+  }
+
+  /** Removes a suggested store link after a report (ADR-0038); its reports go with it. */
+  @Delete('store-suggestions/:id')
+  @HttpCode(204)
+  async removeSuggestion(@Param('id', uuid) id: string): Promise<void> {
+    const r = await this.suggestions.removeByModerator(id);
+    if (!r.ok) throw toSuggestionProblem(r.error);
   }
 }

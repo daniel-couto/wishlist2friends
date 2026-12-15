@@ -108,7 +108,12 @@ describe('friendships', () => {
     const preview = InvitePreviewSchema.parse(
       (await bia.request('GET', `/v1/friends/invites/${invite.token}`)).json(),
     );
-    expect(preview).toMatchObject({ inviterName: 'Ana', refusal: null, alreadyFriends: false });
+    expect(preview).toMatchObject({
+      inviterName: 'Ana',
+      inviterEmail: emails.get(ana),
+      refusal: null,
+      alreadyFriends: false,
+    });
     expect(
       InvitePreviewSchema.parse(
         (await ana.request('GET', `/v1/friends/invites/${invite.token}`)).json(),
@@ -123,6 +128,12 @@ describe('friendships', () => {
     expect(
       (await bia.request('POST', `/v1/friends/invites/${invite.token}/accept`)).statusCode,
     ).toBe(200);
+    // Once used, the link no longer shows the inviter's e-mail to someone else.
+    expect(
+      InvitePreviewSchema.parse(
+        (await caio.request('GET', `/v1/friends/invites/${invite.token}`)).json(),
+      ),
+    ).toMatchObject({ refusal: 'invite_used', inviterEmail: null });
     const reuse = await caio.request('POST', `/v1/friends/invites/${invite.token}/accept`);
     expect(reuse.statusCode).toBe(409);
     expect(reuse.json<{ type: string }>().type).toBe('invite_used');

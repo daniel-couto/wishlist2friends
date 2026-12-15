@@ -27,7 +27,7 @@ export type LegalDocument = {
 };
 
 /** Bump when the text changes in substance, and tell users by e-mail when it matters (terms § 11). */
-const updatedAt = '2026-12-14';
+const updatedAt = '2026-12-15';
 
 export const legalPtBR = {
   footer: {
@@ -71,7 +71,7 @@ export const legalPtBR = {
         heading: '2. O que guardamos',
         items: [
           'Conta: nome (pode ser um apelido), e-mail, se o e-mail foi confirmado e, se você entrar com o Google, só o identificador da sua conta Google. Não guardamos sua foto do Google nem os tokens de acesso dela. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
-          'O que você cria: listas, itens, links e preços, reservas que você faz, convites e amizades, denúncias que você envia.',
+          'O que você cria: listas, itens, links e preços, reservas que você faz, convites e amizades, links de outras lojas que você sugere nos itens de amigos (com o preço que você informar e a data), denúncias que você envia.',
           'Feedback sobre o app: o tipo (erro, ideia, elogio ou outro), o texto que você escreve, a primeira parte do endereço da página de onde veio (por exemplo, /listas), se veio do site ou do app Android e a versão do app. Se você estiver conectado, o feedback fica ligado à sua conta; se marcar que podemos responder, usamos o e-mail da conta só para isso. Sem conta, a mensagem chega sem nome. Não guardamos IP nem navegador.',
           'Vaquinha: se você cadastrar dados Pix, guardamos a chave, o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Só aceitamos chave aleatória: não pedimos nem guardamos CPF, e uma chave de CPF, CNPJ, celular ou e-mail ficaria visível para quem vê a vaquinha. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
           'Dados técnicos: sessões (só a validade; não guardamos seu endereço IP nem o navegador) e registros de acesso ao servidor (endereço da página, horário e resultado, sem IP e sem navegador).',
@@ -97,6 +97,8 @@ export const legalPtBR = {
         items: [
           'Suas listas aparecem para seus amigos e, se você ativar, para quem tiver o link da lista.',
           'Seus amigos veem quais itens já foram reservados. Você, dono da lista, não vê quem reservou.',
+          'Quando você sugere outra loja para um item, o dono da lista e os amigos confirmados dele veem o link, o preço que você informou, a data e o seu nome. Quem só tem o link da lista não vê essas sugestões.',
+          'Quando você cria um convite de amizade, quem abrir o link, estando conectado, vê seu nome e seu e-mail enquanto o convite puder ser aceito, para confirmar que o convite é seu.',
           'Seus dados Pix aparecem para quem abre uma vaquinha sua, para que possam pagar diretamente a você.',
           'Contribuições marcadas como anônimas não mostram o nome de quem contribuiu, nem para o dono da vaquinha. O comprovante do banco ainda pode mostrar o nome de quem pagou.',
         ],
@@ -201,6 +203,7 @@ export const legalPtBR = {
         heading: '4. Produtos, preços e lojas',
         paragraphs: [
           'Nome, foto e preço dos produtos são lidos das páginas das lojas e podem estar desatualizados ou errados. Confira sempre na loja antes de comprar. Não vendemos produtos, não somos parceiros das lojas e não recebemos comissão.',
+          'Links de outras lojas sugeridos por usuários não são conferidos pelo Wish2Friends: não verificamos a loja, o vendedor nem o preço informado. Avisamos isso antes de abrir o link; confira por conta própria antes de comprar e denuncie links suspeitos.',
         ],
       },
       {
@@ -212,7 +215,7 @@ export const legalPtBR = {
           'Tentar acessar contas ou dados de outras pessoas, sobrecarregar o serviço ou coletar dados automaticamente.',
         ],
         paragraphs: [
-          'Qualquer pessoa pode denunciar uma lista. Podemos ocultar conteúdo, suspender ou excluir contas que violem estes termos, avisando você sempre que possível.',
+          'Qualquer pessoa pode denunciar uma lista ou um link de outra loja sugerido em um item. Podemos ocultar conteúdo, suspender ou excluir contas que violem estes termos, avisando você sempre que possível.',
         ],
       },
       {
@@ -269,14 +272,14 @@ export const legalPtBR = {
       {
         heading: 'O que é apagado',
         paragraphs: [
-          'Na confirmação, apagamos de imediato sua conta, suas sessões, suas listas e itens, suas reservas, convites e amizades, seus dados Pix e o histórico deles, suas vaquinhas e as contribuições recebidas nelas.',
+          'Na confirmação, apagamos de imediato sua conta, suas sessões, suas listas e itens, suas reservas, convites e amizades, os links de outras lojas que você sugeriu, seus dados Pix e o histórico deles, suas vaquinhas e as contribuições recebidas nelas.',
         ],
       },
       {
         heading: 'O que fica, e por quanto tempo',
         items: [
           'Contribuições que você declarou em vaquinhas de outras pessoas ficam no registro do dono, sem o seu nome.',
-          'Denúncias que você enviou ficam com a lista denunciada, sem o seu nome, até 180 dias depois de resolvidas.',
+          'Denúncias que você enviou ficam com a lista ou o link denunciado, sem o seu nome, até 180 dias depois de resolvidas.',
           'Feedback que você enviou fica sem ligação com você (e sem o seu e-mail) até 180 dias depois de resolvido, no máximo 2 anos. Se não quiser que ele fique, peça a remoção pelo e-mail de contato antes de excluir a conta.',
           'Registros de acesso ao servidor (sem IP e sem navegador): até 7 dias.',
           'Cópias de segurança (criptografadas): até 30 dias, quando são substituídas.',
