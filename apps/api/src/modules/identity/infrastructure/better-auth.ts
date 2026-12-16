@@ -1,8 +1,9 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
+import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
 import type { Env } from '../../../config/env.js';
 import type { Database } from '../../../shared/db/database.js';
-import type { Mailer } from '../../../shared/mail/mailer.js';
+import type { MailMessage, Mailer } from '../../../shared/mail/mailer.js';
 import { accounts, sessions, users, verifications } from './identity.schema.js';
 import { hashPassword, verifyPassword } from './password-hasher.js';
 
@@ -13,6 +14,22 @@ import { hashPassword, verifyPassword } from './password-hasher.js';
  * Mounted at /api/auth/* on the api; the browser reaches it through the web origin
  * (Next.js rewrite), so cookies are first-party, HttpOnly, Secure (in production) and SameSite=Lax.
  */
+const mailLogger = new Logger('AuthMail');
+
+/**
+ * Sends without blocking the auth response (timing must not reveal whether an account exists), but
+ * never drops a failure silently: a bare `void` turned SMTP errors into unhandled rejections that left
+ * no trace in the logs. The address is not logged (LGPD minimization).
+ */
+export function sendInBackground(mailer: Mailer, message: MailMessage, kind: string): void {
+  mailer.send(message).catch((error: unknown) => {
+    mailLogger.error(
+      { kind, error: error instanceof Error ? error.message : String(error) },
+      'auth e-mail failed',
+    );
+  });
+}
+
 export function createAuth(env: Env, db: Database, mailer: Mailer) {
   const googleClientIds = [env.GOOGLE_CLIENT_ID, ...(env.GOOGLE_EXTRA_CLIENT_IDS?.split(',') ?? [])]
     .map((id) => id?.trim())
@@ -62,12 +79,15 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
       revokeSessionsOnPasswordReset: true,
       password: { hash: hashPassword, verify: verifyPassword },
       sendResetPassword: async ({ user, url }) => {
-        // Not awaited by the caller path that matters for timing; see Better Auth docs.
-        void mailer.send({
-          to: user.email,
-          subject: 'Redefinir sua senha no Wish2Friends',
-          text: `Olá!\n\nPara criar uma nova senha, abra o link abaixo (vale por 1 hora):\n${url}\n\nSe não foi você, ignore este e-mail.`,
-        });
+        sendInBackground(
+          mailer,
+          {
+            to: user.email,
+            subject: 'Redefinir sua senha no Wish2Friends',
+            text: `Olá!\n\nPara criar uma nova senha, abra o link abaixo (vale por 1 hora):\n${url}\n\nSe não foi você, ignore este e-mail.`,
+          },
+          'reset-password',
+        );
         return Promise.resolve();
       },
     },
@@ -76,11 +96,15 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
       deleteUser: {
         enabled: true,
         sendDeleteAccountVerification: async ({ user, url }) => {
-          void mailer.send({
-            to: user.email,
-            subject: 'Confirme a exclusão da sua conta no Wish2Friends',
-            text: `Olá.\n\nPara excluir definitivamente sua conta e todas as suas listas, abra o link:\n${url}\n\nSe não foi você, ignore este e-mail e troque sua senha.`,
-          });
+          sendInBackground(
+            mailer,
+            {
+              to: user.email,
+              subject: 'Confirme a exclusão da sua conta no Wish2Friends',
+              text: `Olá.\n\nPara excluir definitivamente sua conta e todas as suas listas, abra o link:\n${url}\n\nSe não foi você, ignore este e-mail e troque sua senha.`,
+            },
+            'delete-account',
+          );
           return Promise.resolve();
         },
       },
@@ -89,11 +113,15 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) => {
-        void mailer.send({
-          to: user.email,
-          subject: 'Confirme seu e-mail no Wish2Friends',
-          text: `Olá!\n\nConfirme seu e-mail abrindo o link abaixo:\n${url}\n\nSe você não criou uma conta, ignore este e-mail.`,
-        });
+        sendInBackground(
+          mailer,
+          {
+            to: user.email,
+            subject: 'Confirme seu e-mail no Wish2Friends',
+            text: `Olá!\n\nConfirme seu e-mail abrindo o link abaixo:\n${url}\n\nSe você não criou uma conta, ignore este e-mail.`,
+          },
+          'verify-email',
+        );
         return Promise.resolve();
       },
     },

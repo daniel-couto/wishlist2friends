@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useLayoutEffect, useState, type FormEvent } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
@@ -11,6 +11,17 @@ export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // cacheComponents keeps this route alive in <Activity> after navigation (Next docs:
+  // app/guides/preserving-ui-state.md). Reset the one-shot result before the route is hidden, so
+  // coming back shows the form again instead of the old "sent" message.
+  useLayoutEffect(
+    () => () => {
+      setSent(false);
+      setError(null);
+    },
+    [],
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,7 +41,16 @@ export function ForgotPasswordForm() {
     }
   }
 
-  if (sent) return <Alert tone="success">{t.auth.forgotSent}</Alert>;
+  if (sent) {
+    return (
+      <div className="space-y-4">
+        <Alert tone="success">{t.auth.forgotSent}</Alert>
+        <Button type="button" variant="secondary" className="w-full" onClick={() => setSent(false)}>
+          {t.auth.forgotAgain}
+        </Button>
+      </div>
+    );
+  }
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       {error ? <Alert>{error}</Alert> : null}

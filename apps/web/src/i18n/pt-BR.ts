@@ -65,6 +65,7 @@ export const ptBR = {
     forgotLead: 'Informe seu e-mail e enviaremos um link para criar uma nova senha.',
     forgotSubmit: 'Enviar link',
     forgotSent: 'Se houver uma conta com esse e-mail, o link chegará em alguns minutos.',
+    forgotAgain: 'Não chegou? Enviar de novo',
     resetTitle: 'Criar nova senha',
     resetSubmit: 'Salvar nova senha',
     resetDone: 'Senha alterada. Entre com a nova senha.',

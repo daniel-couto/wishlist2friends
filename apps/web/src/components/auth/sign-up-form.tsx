@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useLayoutEffect, useState, type FormEvent } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
@@ -14,6 +14,17 @@ export function SignUpForm({ googleEnabled, next }: { googleEnabled: boolean; ne
   const [error, setError] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // cacheComponents keeps this route alive in <Activity> after navigation (Next docs:
+  // app/guides/preserving-ui-state.md). Reset the one-shot result before the route is hidden, so
+  // coming back shows the form again instead of the old "sent" message.
+  useLayoutEffect(
+    () => () => {
+      setSentTo(null);
+      setError(null);
+    },
+    [],
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
