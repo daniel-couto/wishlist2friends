@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { getCurrentUser } from '@/lib/session';
 import { t } from '@/i18n';
+import { NavLink } from './nav-link';
 import { SignOutButton } from './sign-out-button';
 
 const navLink = 'rounded-md px-3 py-2 text-sm font-medium hover:bg-surface';
@@ -11,29 +12,29 @@ async function UserNav() {
   if (!user) {
     return (
       <>
-        <Link href="/entrar" className={navLink}>
+        <NavLink href="/entrar" className={navLink}>
           {t.nav.signIn}
-        </Link>
-        <Link
+        </NavLink>
+        <NavLink
           href="/criar-conta"
           className={`${navLink} bg-accent text-accent-foreground hover:bg-accent hover:opacity-90`}
         >
           {t.nav.signUp}
-        </Link>
+        </NavLink>
       </>
     );
   }
   return (
     <>
-      <Link href="/listas" className={navLink}>
+      <NavLink href="/listas" className={navLink}>
         {t.nav.myLists}
-      </Link>
-      <Link href="/amigos" className={navLink}>
+      </NavLink>
+      <NavLink href="/amigos" className={navLink}>
         {t.nav.friends}
-      </Link>
-      <Link href="/conta" className={navLink}>
+      </NavLink>
+      <NavLink href="/conta" className={navLink}>
         {t.nav.account}
-      </Link>
+      </NavLink>
       <SignOutButton />
     </>
   );
