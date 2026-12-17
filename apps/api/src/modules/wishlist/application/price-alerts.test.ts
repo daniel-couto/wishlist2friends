@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WishlistItem } from '../domain/wishlist-item.js';
+import { renderEmail, type RenderedMail } from '../../../shared/mail/templates.js';
 import { PriceAlerts } from './price-alerts.js';
 
 const now = new Date('2026-12-05T12:00:00Z');
@@ -32,13 +33,13 @@ function item(alertBelow: number | null, currency = 'BRL') {
 }
 
 function setup(items: WishlistItem[]) {
-  const sent: { to: string; subject: string; text: string }[] = [];
+  const sent: RenderedMail[] = [];
   const saved: WishlistItem[] = [];
   const alerts = new PriceAlerts(
     { forProduct: () => Promise.resolve(items.map((i) => ({ item: i, ownerId: 'u1' }))) },
     { save: (i: WishlistItem) => Promise.resolve(void saved.push(i)) } as never,
     { contact: () => Promise.resolve({ name: 'Ana', email: 'ana@example.test' }) },
-    { send: (m) => Promise.resolve(void sent.push(m)) },
+    { send: (m) => Promise.resolve(void sent.push(renderEmail(m, 'https://w2f.example'))) },
     { now: () => now },
     'https://w2f.example',
   );

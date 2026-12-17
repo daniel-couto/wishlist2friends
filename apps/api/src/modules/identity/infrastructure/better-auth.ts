@@ -4,7 +4,6 @@ import { betterAuth } from 'better-auth';
 import type { Env } from '../../../config/env.js';
 import type { Database } from '../../../shared/db/database.js';
 import type { MailMessage, Mailer } from '../../../shared/mail/mailer.js';
-import { renderEmail } from '../../../shared/mail/templates.js';
 import { accounts, sessions, users, verifications } from './identity.schema.js';
 import { hashPassword, verifyPassword } from './password-hasher.js';
 
@@ -82,9 +81,8 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
       sendResetPassword: async ({ user, url }) => {
         sendInBackground(
           mailer,
-          renderEmail({
+          {
             to: user.email,
-            siteUrl: env.PUBLIC_BASE_URL,
             subject: 'Redefinir sua senha no Wish2Friends',
             preview: 'Use o botão para criar uma nova senha. O link vale por 1 hora.',
             greeting: 'Olá!',
@@ -98,7 +96,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
             ],
             reason:
               'Você recebeu este e-mail porque alguém pediu para redefinir a senha da conta ligada a este endereço no Wish2Friends.',
-          }),
+          },
           'reset-password',
         );
         return Promise.resolve();
@@ -111,9 +109,8 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
         sendDeleteAccountVerification: async ({ user, url }) => {
           sendInBackground(
             mailer,
-            renderEmail({
+            {
               to: user.email,
-              siteUrl: env.PUBLIC_BASE_URL,
               subject: 'Confirme a exclusão da sua conta no Wish2Friends',
               preview: 'Confirme para excluir sua conta e todas as suas listas.',
               greeting: 'Olá.',
@@ -127,7 +124,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
               ],
               reason:
                 'Você recebeu este e-mail porque a exclusão desta conta foi pedida dentro do Wish2Friends.',
-            }),
+            },
             'delete-account',
           );
           return Promise.resolve();
@@ -140,9 +137,8 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
       sendVerificationEmail: async ({ user, url }) => {
         sendInBackground(
           mailer,
-          renderEmail({
+          {
             to: user.email,
-            siteUrl: env.PUBLIC_BASE_URL,
             subject: 'Confirme seu e-mail no Wish2Friends',
             preview: 'Falta só um passo para ativar sua conta.',
             greeting: 'Olá!',
@@ -157,7 +153,7 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
             ],
             reason:
               'Você recebeu este e-mail porque este endereço foi usado para criar uma conta no Wish2Friends.',
-          }),
+          },
           'verify-email',
         );
         return Promise.resolve();

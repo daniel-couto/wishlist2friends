@@ -1,6 +1,5 @@
 import { err, maskPixKey, ok, parsePixKey, type PixKeyType, type Result } from '@w2f/domain';
 import type { Clock } from '../../../shared/kernel/clock.js';
-import { renderEmail } from '../../../shared/mail/templates.js';
 import type { Mailer } from '../../../shared/mail/mailer.js';
 import {
   isAcceptedPixKeyType,
@@ -100,22 +99,19 @@ export class PaymentDetailsService {
   private async notify(userId: string, what: string): Promise<void> {
     const contact = await this.people.contact(userId);
     if (!contact) return;
-    await this.mailer.send(
-      renderEmail({
-        to: contact.email,
-        siteUrl: this.baseUrl,
-        subject: 'Seus dados de Pix no Wish2Friends mudaram',
-        preview: what,
-        greeting: 'Olá.',
-        intro: [what],
-        action: { label: 'Revisar meus dados de Pix', url: `${this.baseUrl}/conta/pix` },
-        outro: [
-          'Se não foi você, entre agora, troque sua senha e remova os dados de Pix.',
-          'Por segurança, seus amigos veem um aviso de "dados de pagamento alterados recentemente" por 24 horas depois de uma troca de chave.',
-        ],
-        reason:
-          'Você recebeu este e-mail porque os dados de Pix da sua conta no Wish2Friends mudaram. Avisamos sempre, por segurança.',
-      }),
-    );
+    await this.mailer.send({
+      to: contact.email,
+      subject: 'Seus dados de Pix no Wish2Friends mudaram',
+      preview: what,
+      greeting: 'Olá.',
+      intro: [what],
+      action: { label: 'Revisar meus dados de Pix', url: `${this.baseUrl}/conta/pix` },
+      outro: [
+        'Se não foi você, entre agora, troque sua senha e remova os dados de Pix.',
+        'Por segurança, seus amigos veem um aviso de "dados de pagamento alterados recentemente" por 24 horas depois de uma troca de chave.',
+      ],
+      reason:
+        'Você recebeu este e-mail porque os dados de Pix da sua conta no Wish2Friends mudaram. Avisamos sempre, por segurança.',
+    });
   }
 }

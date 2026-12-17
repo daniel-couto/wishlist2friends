@@ -1,5 +1,4 @@
 import type { Mailer } from '../../../shared/mail/mailer.js';
-import { renderEmail } from '../../../shared/mail/templates.js';
 import type { Clock } from '../../../shared/kernel/clock.js';
 import type {
   PriceAlertCandidates,
@@ -39,9 +38,8 @@ export class PriceAlerts {
       await this.mailer.send(
         // Minimal content: no item name, no prices, no recipient name. The e-mail provider keeps
         // messages for 30 days (ADR-0036); the details are one click away, in the app.
-        renderEmail({
+        {
           to: owner.email,
-          siteUrl: this.publicBaseUrl,
           subject: 'Um item da sua lista baixou de preço',
           preview: 'Um item chegou ao preço que você escolheu.',
           greeting: 'Olá!',
@@ -50,7 +48,7 @@ export class PriceAlerts {
           outro: ['Preços mudam rápido; confira na loja antes de comprar.'],
           reason:
             'Você recebeu este e-mail porque ativou um aviso de preço em um item da sua lista. Para parar, apague o valor de alerta do item.',
-        }),
+        },
       );
       item.markAlerted(drop.toCents, this.clock.now());
       await this.items.save(item);

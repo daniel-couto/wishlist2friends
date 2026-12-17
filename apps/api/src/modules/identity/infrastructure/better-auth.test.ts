@@ -10,7 +10,11 @@ describe('sendInBackground', () => {
     const logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const mailer: Mailer = { send: () => Promise.reject(new Error('550 suppressed')) };
 
-    sendInBackground(mailer, { to: 'a@b.test', subject: 's', text: 't' }, 'reset-password');
+    sendInBackground(
+      mailer,
+      { to: 'a@b.test', subject: 's', preview: 'p', greeting: 'g', intro: [], reason: 'r' },
+      'reset-password',
+    );
     await new Promise((resolve) => setImmediate(resolve));
 
     expect(logged).toHaveBeenCalledWith(

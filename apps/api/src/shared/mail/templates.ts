@@ -11,21 +11,12 @@ import type { MailMessage } from './mailer.js';
  * - no images, no remote resources and no tracking (privacy policy: we do not track e-mail);
  *   the brand is a styled wordmark, so nothing is fetched when the message is opened.
  */
-export interface EmailContent {
+/** The e-mail as sent: plain-text part (always) and HTML part with the same content. */
+export interface RenderedMail {
   to: string;
   subject: string;
-  /** Preview line shown by mail clients next to the subject. Never secrets. */
-  preview: string;
-  greeting: string;
-  /** Paragraphs before the action. */
-  intro: readonly string[];
-  action?: { label: string; url: string };
-  /** Paragraphs after the action (expiry, "if it wasn't you"). */
-  outro?: readonly string[];
-  /** Why the person received this e-mail. */
-  reason: string;
-  /** Public origin of the web app, shown in the footer. */
-  siteUrl: string;
+  text: string;
+  html: string;
 }
 
 const ACCENT = '#b4235a';
@@ -35,12 +26,13 @@ const BORDER = '#d6d3d1';
 const BACKGROUND = '#fbfaf8';
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 
-export function renderEmail(content: EmailContent): MailMessage {
+/** @param siteUrl public origin of the web app, shown in the footer. */
+export function renderEmail(message: MailMessage, siteUrl: string): RenderedMail {
   return {
-    to: content.to,
-    subject: content.subject,
-    text: renderText(content),
-    html: renderHtml(content),
+    to: message.to,
+    subject: message.subject,
+    text: renderText(message, siteUrl),
+    html: renderHtml(message, siteUrl),
   };
 }
 
@@ -52,13 +44,13 @@ function siteLabel(siteUrl: string): string {
   }
 }
 
-function renderText(c: EmailContent): string {
+function renderText(c: MailMessage, siteUrl: string): string {
   const lines: string[] = [c.greeting, ''];
   for (const p of c.intro) lines.push(p, '');
   // The action URL must stay the first address in the text part (tests and some clients rely on it).
   if (c.action) lines.push(`${c.action.label}:`, c.action.url, '');
   for (const p of c.outro ?? []) lines.push(p, '');
-  lines.push('—', `Wish2Friends · ${siteLabel(c.siteUrl)}`, c.reason);
+  lines.push('—', `Wish2Friends · ${siteLabel(siteUrl)}`, c.reason);
   return lines.join('\n');
 }
 
@@ -84,8 +76,8 @@ function button(label: string, url: string): string {
 <p style="margin:0 0 16px;font-size:13px;line-height:20px;color:${MUTED};">Se o botão não funcionar, copie este endereço no navegador:<br><a href="${href}" target="_blank" style="color:${ACCENT};word-break:break-all;">${href}</a></p>`;
 }
 
-function renderHtml(c: EmailContent): string {
-  const site = escapeHtml(siteLabel(c.siteUrl));
+function renderHtml(c: MailMessage, siteUrl: string): string {
+  const site = escapeHtml(siteLabel(siteUrl));
   const body = [
     paragraph(c.greeting),
     ...c.intro.map(paragraph),
@@ -113,7 +105,7 @@ ${body}
 </td></tr>
 <tr><td style="padding:16px 4px 0;font-size:13px;line-height:20px;color:${MUTED};">
 <p style="margin:0 0 8px;">${escapeHtml(c.reason)}</p>
-<p style="margin:0;">Wish2Friends · <a href="${escapeHtml(c.siteUrl)}" target="_blank" style="color:${MUTED};">${site}</a></p>
+<p style="margin:0;">Wish2Friends · <a href="${escapeHtml(siteUrl)}" target="_blank" style="color:${MUTED};">${site}</a></p>
 </td></tr>
 </table>
 </td></tr>
