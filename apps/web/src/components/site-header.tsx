@@ -4,7 +4,11 @@ import { getCurrentUser } from '@/lib/session';
 import { t } from '@/i18n';
 import { SignOutButton } from './sign-out-button';
 
-const navLink = 'rounded-md px-3 py-2 text-sm font-medium hover:bg-surface';
+const navBase = 'rounded-md px-3 py-2 text-sm font-medium';
+const navLink = `${navBase} hover:bg-surface`;
+// Its own hover: combined with navLink, `hover:bg-surface` and `hover:bg-accent` conflict and
+// Tailwind's stylesheet order (not class order) picked the white one.
+const navCta = `${navBase} bg-accent text-accent-foreground hover:opacity-90`;
 
 async function UserNav() {
   const user = await getCurrentUser();
@@ -14,10 +18,7 @@ async function UserNav() {
         <Link href="/entrar" className={navLink}>
           {t.nav.signIn}
         </Link>
-        <Link
-          href="/criar-conta"
-          className={`${navLink} bg-accent text-accent-foreground hover:bg-accent hover:opacity-90`}
-        >
+        <Link href="/criar-conta" className={navCta}>
           {t.nav.signUp}
         </Link>
       </>
