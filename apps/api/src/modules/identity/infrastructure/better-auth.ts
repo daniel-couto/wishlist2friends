@@ -84,7 +84,18 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
           {
             to: user.email,
             subject: 'Redefinir sua senha no Wish2Friends',
-            text: `Olá!\n\nPara criar uma nova senha, abra o link abaixo (vale por 1 hora):\n${url}\n\nSe não foi você, ignore este e-mail.`,
+            preview: 'Use o botão para criar uma nova senha. O link vale por 1 hora.',
+            greeting: 'Olá!',
+            intro: [
+              'Recebemos um pedido para redefinir a senha da sua conta no Wish2Friends.',
+              'Para criar uma nova senha, use o botão abaixo. O link vale por 1 hora e só funciona uma vez.',
+            ],
+            action: { label: 'Criar nova senha', url },
+            outro: [
+              'Se não foi você, ignore este e-mail: sua senha atual continua valendo e nada muda na sua conta.',
+            ],
+            reason:
+              'Você recebeu este e-mail porque alguém pediu para redefinir a senha da conta ligada a este endereço no Wish2Friends.',
           },
           'reset-password',
         );
@@ -101,7 +112,18 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
             {
               to: user.email,
               subject: 'Confirme a exclusão da sua conta no Wish2Friends',
-              text: `Olá.\n\nPara excluir definitivamente sua conta e todas as suas listas, abra o link:\n${url}\n\nSe não foi você, ignore este e-mail e troque sua senha.`,
+              preview: 'Confirme para excluir sua conta e todas as suas listas.',
+              greeting: 'Olá.',
+              intro: [
+                'Recebemos um pedido para excluir sua conta no Wish2Friends.',
+                'Ao confirmar, sua conta e todas as suas listas são apagadas definitivamente. Isso não pode ser desfeito.',
+              ],
+              action: { label: 'Confirmar exclusão da conta', url },
+              outro: [
+                'Se não foi você, ignore este e-mail e troque sua senha: sua conta continua como está.',
+              ],
+              reason:
+                'Você recebeu este e-mail porque a exclusão desta conta foi pedida dentro do Wish2Friends.',
             },
             'delete-account',
           );
@@ -118,7 +140,19 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
           {
             to: user.email,
             subject: 'Confirme seu e-mail no Wish2Friends',
-            text: `Olá!\n\nConfirme seu e-mail abrindo o link abaixo:\n${url}\n\nSe você não criou uma conta, ignore este e-mail.`,
+            preview: 'Falta só um passo para ativar sua conta.',
+            greeting: 'Olá!',
+            intro: [
+              'Obrigado por criar sua conta no Wish2Friends.',
+              'Para ativá-la, confirme que este endereço é seu usando o botão abaixo.',
+            ],
+            action: { label: 'Confirmar meu e-mail', url },
+            outro: [
+              'Se o link expirar, entre com seu e-mail e senha para receber outro.',
+              'Se você não criou uma conta, ignore este e-mail: sem a confirmação, a conta não é ativada.',
+            ],
+            reason:
+              'Você recebeu este e-mail porque este endereço foi usado para criar uma conta no Wish2Friends.',
           },
           'verify-email',
         );

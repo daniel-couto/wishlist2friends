@@ -102,16 +102,16 @@ export class PaymentDetailsService {
     await this.mailer.send({
       to: contact.email,
       subject: 'Seus dados de Pix no Wish2Friends mudaram',
-      text: [
-        'Olá.',
-        '',
-        what,
-        '',
-        'Se não foi você, entre agora, troque sua senha e remova os dados de Pix:',
-        `${this.baseUrl}/conta/pix`,
-        '',
+      preview: what,
+      greeting: 'Olá.',
+      intro: [what],
+      action: { label: 'Revisar meus dados de Pix', url: `${this.baseUrl}/conta/pix` },
+      outro: [
+        'Se não foi você, entre agora, troque sua senha e remova os dados de Pix.',
         'Por segurança, seus amigos veem um aviso de "dados de pagamento alterados recentemente" por 24 horas depois de uma troca de chave.',
-      ].join('\n'),
+      ],
+      reason:
+        'Você recebeu este e-mail porque os dados de Pix da sua conta no Wish2Friends mudaram. Avisamos sempre, por segurança.',
     });
   }
 }
