@@ -35,6 +35,13 @@ export class SmtpMailer implements Mailer {
       to: message.to,
       subject: message.subject,
       text: message.text,
+      ...(message.html ? { html: message.html } : {}),
+      headers: {
+        // RFC 3834: machine-generated; well-behaved servers send no auto-replies to it.
+        'Auto-Submitted': 'auto-generated',
+        // Exchange/Outlook: suppress out-of-office and other automatic responses.
+        'X-Auto-Response-Suppress': 'OOF, AutoReply',
+      },
     });
   }
 }

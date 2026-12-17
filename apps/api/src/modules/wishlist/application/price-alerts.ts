@@ -1,4 +1,5 @@
 import type { Mailer } from '../../../shared/mail/mailer.js';
+import { renderEmail } from '../../../shared/mail/templates.js';
 import type { Clock } from '../../../shared/kernel/clock.js';
 import type {
   PriceAlertCandidates,
@@ -35,17 +36,22 @@ export class PriceAlerts {
       if ((s.currency ?? 'BRL') !== drop.currency || !item.wantsAlertAt(drop.toCents)) continue;
       const owner = await this.users.contact(ownerId);
       if (!owner) continue;
-      await this.mailer.send({
-        to: owner.email,
+      await this.mailer.send(
         // Minimal content: no item name, no prices, no recipient name. The e-mail provider keeps
         // messages for 30 days (ADR-0036); the details are one click away, in the app.
-        subject: 'Um item da sua lista baixou de preço',
-        text:
-          `Olá!\n\nUm item em que você pediu aviso de preço chegou ao valor que você escolheu.\n\n` +
-          `Veja na sua lista: ${this.publicBaseUrl}/listas/${s.wishlistId}\n\n` +
-          `Preços mudam rápido; confira na loja antes de comprar.\n` +
-          `Para parar estes avisos, apague o valor de alerta do item.`,
-      });
+        renderEmail({
+          to: owner.email,
+          siteUrl: this.publicBaseUrl,
+          subject: 'Um item da sua lista baixou de preço',
+          preview: 'Um item chegou ao preço que você escolheu.',
+          greeting: 'Olá!',
+          intro: ['Um item em que você pediu aviso de preço chegou ao valor que você escolheu.'],
+          action: { label: 'Ver minha lista', url: `${this.publicBaseUrl}/listas/${s.wishlistId}` },
+          outro: ['Preços mudam rápido; confira na loja antes de comprar.'],
+          reason:
+            'Você recebeu este e-mail porque ativou um aviso de preço em um item da sua lista. Para parar, apague o valor de alerta do item.',
+        }),
+      );
       item.markAlerted(drop.toCents, this.clock.now());
       await this.items.save(item);
       sent++;
