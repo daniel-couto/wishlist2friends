@@ -49,7 +49,19 @@ export const ptBR = {
     signInSubmit: 'Entrar',
     signUpTitle: 'Criar conta',
     signUpSubmit: 'Criar conta',
-    withGoogle: 'Continuar com Google',
+    withGoogle: 'Continuar com o Google',
+    googleNotice: {
+      before:
+        'Se for seu primeiro acesso, continuar com o Google cria sua conta. Ao fazer isso, você concorda com os ',
+    },
+    googleErrors: {
+      accountNotLinked:
+        'Já existe um cadastro com este e-mail que ainda não foi confirmado. Abra o link de confirmação que enviamos (veja também o lixo eletrônico) ou entre com e-mail e senha para receber outro. Depois disso, você também poderá entrar com o Google.',
+      cancelled: 'A entrada com o Google foi cancelada.',
+      emailNotVerified:
+        'O Google não confirmou este e-mail. Enviamos um link de confirmação para ele; abra-o e tente de novo.',
+      generic: 'Não foi possível entrar com o Google. Tente de novo ou use e-mail e senha.',
+    },
     or: 'ou',
     noAccount: 'Ainda não tem conta?',
     haveAccount: 'Já tem conta?',

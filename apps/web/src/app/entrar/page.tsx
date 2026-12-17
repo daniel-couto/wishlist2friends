@@ -9,7 +9,13 @@ export const metadata: Metadata = { title: t.auth.signInTitle };
 
 async function Form({ searchParams }: { searchParams: PageProps<'/entrar'>['searchParams'] }) {
   const [params, googleEnabled] = await Promise.all([searchParams, isGoogleSignInEnabled()]);
-  return <SignInForm next={safeNextPath(params.next)} googleEnabled={googleEnabled} />;
+  return (
+    <SignInForm
+      next={safeNextPath(params.next)}
+      googleEnabled={googleEnabled}
+      googleError={typeof params.error === 'string' ? params.error : undefined}
+    />
+  );
 }
 
 export default function SignInPage({ searchParams }: PageProps<'/entrar'>) {

@@ -1,6 +1,7 @@
 import { drizzleAdapter } from '@better-auth/drizzle-adapter';
 import { Logger } from '@nestjs/common';
 import { betterAuth } from 'better-auth';
+import { and, eq } from 'drizzle-orm';
 import type { Env } from '../../../config/env.js';
 import type { Database } from '../../../shared/db/database.js';
 import type { MailMessage, Mailer } from '../../../shared/mail/mailer.js';
@@ -42,7 +43,34 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
     secret: env.BETTER_AUTH_SECRET,
     trustedOrigins: [env.PUBLIC_BASE_URL],
     telemetry: { enabled: false },
-    databaseHooks: minimizationHooks,
+    databaseHooks: {
+      ...minimizationHooks,
+      account: {
+        ...minimizationHooks.account,
+        create: {
+          ...minimizationHooks.account.create,
+          after: async (account) => {
+            await notifyGoogleLinked(db, mailer, account);
+          },
+        },
+      },
+    },
+    account: {
+      // Google sign-in with an e-mail that already has an account (ADR-0039). Spelled out instead
+      // of relying on defaults, and pinned by tests:
+      // - Google is not "trusted": the link happens only when Google says it verified the e-mail;
+      // - the local account must have confirmed its e-mail too, so a password set by someone who
+      //   registered the address first (and never proved owning it) never ends up on the owner's
+      //   account (pre-account takeover);
+      // - the e-mail must be the same, and the Google profile never overwrites name or e-mail.
+      accountLinking: {
+        enabled: true,
+        trustedProviders: [],
+        requireLocalEmailVerified: true,
+        allowDifferentEmails: false,
+        updateUserInfoOnLink: false,
+      },
+    },
     database: drizzleAdapter(db, {
       provider: 'pg',
       usePlural: true,
@@ -166,10 +194,51 @@ export function createAuth(env: Env, db: Database, mailer: Mailer) {
               clientId: googleClientIds,
               clientSecret: env.GOOGLE_CLIENT_SECRET,
               prompt: 'select_account',
+              // Same rule as e-mail sign-up: no session for an address nobody has verified.
+              requireEmailVerification: true,
             },
           }
         : {},
   });
+}
+
+/**
+ * Tells the owner when Google is connected to an account that already had a password: a link they
+ * did not expect is the one signal that someone else controls a Google account with their address.
+ * Accounts created through Google have no password row, so a plain sign-up sends nothing.
+ */
+async function notifyGoogleLinked(
+  db: Database,
+  mailer: Mailer,
+  account: { providerId: string; userId: string },
+): Promise<void> {
+  if (account.providerId !== 'google') return;
+  const [row] = await db
+    .select({ email: users.email })
+    .from(accounts)
+    .innerJoin(users, eq(users.id, accounts.userId))
+    .where(and(eq(accounts.userId, account.userId), eq(accounts.providerId, 'credential')))
+    .limit(1);
+  if (!row) return;
+  sendInBackground(
+    mailer,
+    {
+      to: row.email,
+      subject: 'Google conectado à sua conta no Wish2Friends',
+      preview: 'Agora você também pode entrar com o Google.',
+      greeting: 'Olá!',
+      intro: [
+        'Sua conta no Wish2Friends foi conectada a uma conta Google com este mesmo e-mail.',
+        'A partir de agora você pode entrar com o Google ou com seu e-mail e senha, como antes.',
+      ],
+      outro: [
+        'Se não foi você, proteja sua conta Google (troque a senha dela) e crie uma nova senha no Wish2Friends com "Esqueci minha senha", na tela de entrada.',
+      ],
+      reason:
+        'Você recebeu este e-mail porque uma conta Google foi conectada à conta do Wish2Friends ligada a este endereço.',
+    },
+    'google-linked',
+  );
 }
 
 /**
