@@ -12,7 +12,7 @@ Confidence tags: `[Certeza]` checked, `[Provável]` expected to work, to confirm
 | Cloudflare account (Tunnel, DNS, R2)           | free                    | you have one    |
 | E-mail sending (SMTP) for verification e-mails | Resend free tier        | chosen (Resend) |
 | UptimeRobot and Healthchecks.io accounts       | free                    | to create       |
-| Google OAuth client (optional)                 | free                    | optional        |
+| Google OAuth client (optional, § 8)            | free                    | optional        |
 
 Sign-up requires e-mail confirmation, so **the site cannot open to the public without SMTP**.
 Provider: **Resend** (chosen 2026-12-06, ADR-0036; replaced Brevo, which asks for the
@@ -200,3 +200,59 @@ docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env exec -T 
 
 See [docs/operations/observability.md](../operations/observability.md): what is logged, the
 commands to filter it, and what each alert means.
+
+## 8. Google sign-in (optional)
+
+The code is ready (ADR-0039); it stays hidden until `GOOGLE_SIGN_IN=on`. Creating the Google
+credentials is yours to do: nobody else should hold the client secret. Steps as of 2026-12
+(Google Cloud Console, "Google Auth Platform"; Google renames menus now and then):
+
+1. **Pick the Google account that will own the project.** Its address can be shown to users on
+   Google's consent screen as the support e-mail. To keep your personal Gmail out of it, create a
+   Google account with your own address (`contato@wish2friends.com.br` works: "Create account" →
+   "Use your existing e-mail"; the confirmation code arrives through Cloudflare Email Routing).
+2. **Create a project** at <https://console.cloud.google.com> → project picker → **New project**,
+   name `Wish2Friends`.
+3. **Google Auth Platform → Get started.** App name `Wish2Friends`, user support e-mail (the
+   account above), audience **External**, developer contact e-mail, accept the policy.
+4. **Branding.** Home page `https://wish2friends.com.br`, privacy policy
+   `https://wish2friends.com.br/privacidade`, terms `https://wish2friends.com.br/termos`,
+   authorized domain `wish2friends.com.br`. Leave the logo empty for now: a logo requires brand
+   verification (step 9).
+5. **Data access.** Add nothing. The app asks only for `openid`, `email` and `profile`, the basic
+   scopes, which need no data-access review.
+6. **Clients → Create client.** Type **Web application**, name `Wish2Friends web`.
+   - Authorized JavaScript origins: `https://wish2friends.com.br`
+   - Authorized redirect URIs: `https://wish2friends.com.br/api/auth/callback/google`
+     (exactly this; a missing or extra `/` gives `redirect_uri_mismatch`).
+
+   **Copy the client ID and the client secret before closing the dialog**, straight into your
+   password manager: since mid-2025 Google never shows the secret again (you would have to add a
+   new secret). Do not paste them in chats or tickets.
+
+7. **Audience → Publish app** (status "In production"). In "Testing" only listed test users can
+   sign in. Google deletes OAuth clients unused for 6 months (restorable for 30 days), so a long
+   pause before launch can cost you the client.
+8. **Turn it on in the notebook.** In `infra/deploy/.env` (WSL):
+
+   ```bash
+   GOOGLE_CLIENT_ID=<client id>.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=<client secret>
+   GOOGLE_SIGN_IN=on
+   ```
+
+   Then `git pull` and run the `up -d --build` command from step 4. The API refuses to start if
+   only one of the two Google values is set.
+
+   Test in a private window: `/entrar` → **Continuar com o Google** → pick an account → you land on
+   `/listas`. With an e-mail that already has a confirmed account, you enter that same account
+   and the owner receives a "Google conectado" e-mail.
+
+9. **Brand verification (optional, later).** Without it Google's screen shows the domain instead of
+   the app name and logo. To verify: prove you own `wish2friends.com.br` in Google Search Console
+   (DNS TXT record, added in Cloudflare DNS), add the logo in Branding, and submit in
+   **Verification Center**. Automated review takes minutes; manual review 2 to 3 business days.
+
+**Turning it off:** set `GOOGLE_SIGN_IN=off` (hides the button) or empty both Google values (the
+API stops accepting Google) and run `up -d`. People who joined through Google keep their accounts
+and can create a password with "Esqueci minha senha".

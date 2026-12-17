@@ -11,10 +11,22 @@ import { clientFetch, errorMessage } from '@/lib/client-api';
 import { t } from '@/i18n';
 import { GoogleButton } from './google-button';
 
-export function SignInForm({ next, googleEnabled }: { next: string; googleEnabled: boolean }) {
+export function SignInForm({
+  next,
+  googleEnabled,
+  googleError,
+}: {
+  next: string;
+  googleEnabled: boolean;
+  /** Error code Better Auth appends when Google sign-in fails (?error=...). */
+  googleError?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string | null>(null);
+  // Derived from the URL, not copied into state: this route stays mounted in <Activity> after
+  // navigation (cacheComponents), so a copy would show a stale error on the next visit.
+  const shownError = error ?? (googleError ? googleErrorMessage(googleError) : null);
   const [unverified, setUnverified] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -54,7 +66,7 @@ export function SignInForm({ next, googleEnabled }: { next: string; googleEnable
 
   return (
     <div className="space-y-5">
-      {error ? <Alert>{error}</Alert> : null}
+      {shownError ? <Alert>{shownError}</Alert> : null}
       {notice ? <Alert tone="success">{notice}</Alert> : null}
       {unverified ? (
         <Button variant="secondary" onClick={resend}>
@@ -91,6 +103,17 @@ export function SignInForm({ next, googleEnabled }: { next: string; googleEnable
         <>
           <p className="text-center text-sm text-muted">{t.auth.or}</p>
           <GoogleButton next={next} onError={setError} />
+          <p className="text-sm text-muted">
+            {t.auth.googleNotice.before}
+            <Link href="/termos" className="underline">
+              {t.legal.signUpNotice.terms}
+            </Link>
+            {t.legal.signUpNotice.middle}
+            <Link href="/privacidade" className="underline">
+              {t.legal.signUpNotice.privacy}
+            </Link>
+            {t.legal.signUpNotice.after}
+          </p>
         </>
       ) : null}
       <p className="text-sm">
@@ -101,4 +124,18 @@ export function SignInForm({ next, googleEnabled }: { next: string; googleEnable
       </p>
     </div>
   );
+}
+
+/** Better Auth's OAuth error codes (oauth2/errors) mapped to what the person can do next. */
+export function googleErrorMessage(code: string): string {
+  switch (code) {
+    case 'account_not_linked':
+      return t.auth.googleErrors.accountNotLinked;
+    case 'access_denied':
+      return t.auth.googleErrors.cancelled;
+    case 'email_not_verified':
+      return t.auth.googleErrors.emailNotVerified;
+    default:
+      return t.auth.googleErrors.generic;
+  }
 }
