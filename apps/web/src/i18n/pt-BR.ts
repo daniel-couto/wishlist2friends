@@ -49,7 +49,19 @@ export const ptBR = {
     signInSubmit: 'Entrar',
     signUpTitle: 'Criar conta',
     signUpSubmit: 'Criar conta',
-    withGoogle: 'Continuar com Google',
+    withGoogle: 'Continuar com o Google',
+    googleNotice: {
+      before:
+        'Se for seu primeiro acesso, continuar com o Google cria sua conta. Ao fazer isso, você concorda com os ',
+    },
+    googleErrors: {
+      accountNotLinked:
+        'Já existe um cadastro com este e-mail que ainda não foi confirmado. Abra o link de confirmação que enviamos (veja também o lixo eletrônico) ou entre com e-mail e senha para receber outro. Depois disso, você também poderá entrar com o Google.',
+      cancelled: 'A entrada com o Google foi cancelada.',
+      emailNotVerified:
+        'O Google não confirmou este e-mail. Enviamos um link de confirmação para ele; abra-o e tente de novo.',
+      generic: 'Não foi possível entrar com o Google. Tente de novo ou use e-mail e senha.',
+    },
     or: 'ou',
     noAccount: 'Ainda não tem conta?',
     haveAccount: 'Já tem conta?',
@@ -186,9 +198,9 @@ export const ptBR = {
   friends: {
     title: 'Amigos',
     empty: 'Você ainda não tem amigos no app. Convide alguém com um link.',
-    inviteTitle: 'Convidar um amigo',
+    inviteTitle: 'Convidar uma pessoa',
     inviteHelp:
-      'Gere um link e mande para uma pessoa. Ele vale por 7 dias e só pode ser usado uma vez. Quem abrir o link verá seu nome e seu e-mail, para confirmar que o convite é seu.',
+      'Para uma pessoa só, que vira sua amiga assim que aceitar. Mande direto para ela, não em grupos. O link vale por 7 dias e só pode ser usado uma vez. Quem abrir o link verá seu nome e seu e-mail, para confirmar que o convite é seu.',
     inviteCreate: 'Gerar link de convite',
     inviteLink: 'Link de convite',
     inviteCopy: 'Copiar convite',
@@ -222,6 +234,52 @@ export const ptBR = {
       invite_used: 'Este convite já foi usado por outra pessoa. Peça um novo.',
       own_invite: 'Este convite é seu. Mande o link para um amigo.',
     } as Record<string, string>,
+  },
+  friendRequests: {
+    navBadge: (n: number) => (n === 1 ? '1 pedido esperando' : `${n} pedidos esperando`),
+    title: 'Pedidos de amizade',
+    askedOn: (date: string) => `Pediu em ${date}`,
+    approve: 'Aprovar',
+    decline: 'Recusar',
+    of: (name: string) => `pedido de ${name}`,
+    checkTitle: (name: string) => `Antes de aprovar, fale com ${name}`,
+    check:
+      'Pergunte por um contato que você já tinha, como uma ligação, se foi essa pessoa mesmo que clicou no link e fez o pedido. Confira também o e-mail:',
+    checkWhy:
+      'Qualquer pessoa pode criar uma conta com o nome de outra. Amigos veem suas listas, suas vaquinhas e a chave Pix delas.',
+    confirm: 'Já confirmei, aprovar',
+    back: 'Ainda não confirmei',
+    declineHint:
+      'Se você recusar, a pessoa não é avisada. Pedidos sem resposta somem depois de 30 dias.',
+    linkTitle: 'Link para vários amigos',
+    linkHelp:
+      'Um link só, que você pode mandar em grupos. Quem abrir vê seu nome e pede sua amizade; ninguém vira seu amigo sem você aprovar.',
+    linkCreate: 'Gerar link de pedido',
+    linkLabel: 'Link de pedido de amizade',
+    linkCopy: 'Copiar link',
+    linkCopied: 'Link copiado!',
+    linkReplace: 'Trocar o link',
+    linkReplaceConfirm: 'Gerar outro link? O atual para de funcionar.',
+    linkTurnOff: 'Desligar o link',
+    linkTurnOffConfirm:
+      'Desligar o link? Ninguém mais consegue pedir amizade por ele. Os pedidos que já chegaram continuam aqui.',
+  },
+  askFriendship: {
+    title: 'Pedido de amizade',
+    from: (name: string) => `Este link é para pedir a amizade de ${name} no Wish2Friends.`,
+    checkTitle: 'Confira de quem é o link',
+    check: (name: string) =>
+      `O nome é escrito por quem criou a conta e nós não conferimos. Se o link não veio direto de ${name}, pergunte à pessoa por outro canal antes de pedir.`,
+    shares: (name: string) =>
+      `Ao pedir, o nome e o e-mail da sua conta aparecem para ${name}, para que possa reconhecer você. Vocês só viram amigos se o pedido for aprovado.`,
+    send: 'Pedir amizade',
+    sent: 'Pedido enviado.',
+    sentHint: (name: string) =>
+      `Avise ${name} que foi você quem pediu: a pessoa vai querer confirmar isso antes de aprovar.`,
+    ownLink: 'Este link é seu. Mande para seus amigos.',
+    signIn: 'Entre ou crie uma conta para pedir a amizade.',
+    goneTitle: 'Este link não vale mais',
+    goneBody: 'Ele venceu, foi desligado ou trocado. Peça um link novo a quem mandou para você.',
   },
   pix: {
     title: 'Dados de Pix para vaquinhas',
@@ -475,6 +533,9 @@ export const ptBR = {
       invite_expired: 'Este convite expirou. Peça um novo.',
       invite_used: 'Este convite já foi usado. Peça um novo.',
       own_invite: 'Este convite é seu.',
+      own_link: 'Este link é seu.',
+      requests_full:
+        'Esta pessoa já tem muitos pedidos esperando resposta. Tente de novo outro dia.',
       pool_exists: 'Este item já tem uma vaquinha.',
       payment_details_missing: 'Cadastre seus dados de Pix antes de criar uma vaquinha.',
       own_pool: 'Você não pode contribuir com a sua própria vaquinha.',

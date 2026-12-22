@@ -30,7 +30,7 @@ No data is used for advertising, marketing, analytics or profiling.
 | Personal info            | User IDs                     | Yes       | Required             | App functionality, Account management                         | Internal account id; session id inside the access token                                          |
 | Financial info           | Other financial info         | Yes       | Optional             | App functionality                                             | Pool contributions the user declares (amount, message); no payment data passes through the app   |
 | App activity             | Other user-generated content | Yes       | Optional             | App functionality                                             | Lists, items, product links shared to the app, reports, feedback (sent through the website form) |
-| App activity             | Other actions                | Yes       | Optional             | App functionality                                             | Reservations, friend invites accepted, friendships                                               |
+| App activity             | Other actions                | Yes       | Optional             | App functionality                                             | Reservations, friend invites accepted, friend requests, friendships                              |
 | App info and performance | Diagnostics                  | Yes       | Required             | App functionality, Fraud prevention, security, and compliance | Server request logs (path, status; no IP or user agent since ADR-0034), kept ≤ 7 days            |
 
 Not collected by the app: location, phone number, address, contacts, photos or files, messages,

@@ -1,7 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { FriendListSchema } from '@w2f/contracts';
+import {
+  FriendListSchema,
+  FriendRequestListSchema,
+  MyFriendRequestLinkSchema,
+} from '@w2f/contracts';
+import { FriendRequestInbox } from '@/components/friends/friend-request-inbox';
+import { FriendRequestLinkManager } from '@/components/friends/friend-request-link-manager';
 import { InviteCreator } from '@/components/friends/invite-creator';
 import { RemoveFriend } from '@/components/friends/remove-friend';
 import { buttonClass } from '@/components/ui/button';
@@ -13,13 +19,17 @@ import { formatDate, t } from '@/i18n';
 export const metadata: Metadata = { title: t.friends.title };
 
 async function Friends() {
-  const [friends, baseUrl] = await Promise.all([
-    serverGet('/v1/friends', FriendListSchema, { returnTo: '/amigos' }),
+  const options = { returnTo: '/amigos' };
+  const [friends, requests, myLink, baseUrl] = await Promise.all([
+    serverGet('/v1/friends', FriendListSchema, options),
+    serverGet('/v1/friends/requests', FriendRequestListSchema, options),
+    serverGet('/v1/friends/request-link', MyFriendRequestLinkSchema, options),
     publicBaseUrl(),
   ]);
-  if (!friends) return null;
+  if (!friends || !requests || !myLink) return null;
   return (
     <>
+      <FriendRequestInbox requests={requests.items} />
       {friends.items.length === 0 ? (
         <p className="text-muted">{t.friends.empty}</p>
       ) : (
@@ -44,6 +54,10 @@ async function Friends() {
           ))}
         </ul>
       )}
+      <Card>
+        <h2 className="mb-4 text-lg font-semibold">{t.friendRequests.linkTitle}</h2>
+        <FriendRequestLinkManager link={myLink.link} publicBaseUrl={baseUrl} />
+      </Card>
       <Card>
         <h2 className="mb-4 text-lg font-semibold">{t.friends.inviteTitle}</h2>
         <InviteCreator publicBaseUrl={baseUrl} />

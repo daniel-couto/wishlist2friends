@@ -8,7 +8,11 @@ import {
 } from '../../identity/infrastructure/identity.schema.js';
 import { feedback } from '../../feedback/infrastructure/feedback.schema.js';
 import { paymentDetailChanges } from '../../pool/infrastructure/pool.schema.js';
-import { friendInvites } from '../../social/infrastructure/social.schema.js';
+import {
+  friendInvites,
+  friendRequestLinks,
+  friendRequests,
+} from '../../social/infrastructure/social.schema.js';
 import { wishlistReports } from '../../wishlist/infrastructure/wishlist.schema.js';
 import type { RetentionCutoffs } from '../domain/retention-policy.js';
 import type { PurgeReport, RetentionStore } from '../application/ports/retention-store.js';
@@ -51,6 +55,19 @@ export class DrizzleRetentionStore implements RetentionStore {
         await tx
           .delete(friendInvites)
           .where(lt(friendInvites.expiresAt, c.expiredBefore))
+          .returning(id),
+      ),
+      // Friend request links and requests, answered or not, carry their own limit (ADR-0040).
+      friendRequestLinks: count(
+        await tx
+          .delete(friendRequestLinks)
+          .where(lt(friendRequestLinks.expiresAt, c.expiredBefore))
+          .returning(id),
+      ),
+      friendRequests: count(
+        await tx
+          .delete(friendRequests)
+          .where(lt(friendRequests.expiresAt, c.expiredBefore))
           .returning(id),
       ),
       resolvedReports: count(

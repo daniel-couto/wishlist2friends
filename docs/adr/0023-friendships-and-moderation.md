@@ -23,4 +23,4 @@ Date: 2026-12-05 · Status: Accepted
 
 **Consequences.** The maintainer moderates through the API (curl) until an admin screen exists. The limiters reset when the process restarts, which is acceptable on one server.
 
-**Alternatives.** Friend requests by e-mail search were rejected: they enable user enumeration (prompt §8) and need e-mail delivery. Multi-use invite links were rejected: a leaked link would keep adding strangers.
+**Alternatives.** Friend requests by e-mail search were rejected: they enable user enumeration (prompt §8) and need e-mail delivery. Multi-use invite links were rejected: a leaked link would keep adding strangers. (ADR-0040 later added a multi-use link that only asks; the owner approves each person.)

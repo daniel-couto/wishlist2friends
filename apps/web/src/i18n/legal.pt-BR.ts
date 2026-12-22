@@ -27,7 +27,7 @@ export type LegalDocument = {
 };
 
 /** Bump when the text changes in substance, and tell users by e-mail when it matters (terms § 11). */
-const updatedAt = '2026-12-15';
+const updatedAt = '2026-12-22';
 
 export const legalPtBR = {
   footer: {
@@ -71,7 +71,7 @@ export const legalPtBR = {
         heading: '2. O que guardamos',
         items: [
           'Conta: nome (pode ser um apelido), e-mail, se o e-mail foi confirmado e, se você entrar com o Google, só o identificador da sua conta Google. Não guardamos sua foto do Google nem os tokens de acesso dela. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
-          'O que você cria: listas, itens, links e preços, reservas que você faz, convites e amizades, links de outras lojas que você sugere nos itens de amigos (com o preço que você informar e a data), denúncias que você envia.',
+          'O que você cria: listas, itens, links e preços, reservas que você faz, convites, pedidos de amizade e amizades, links de outras lojas que você sugere nos itens de amigos (com o preço que você informar e a data), denúncias que você envia.',
           'Feedback sobre o app: o tipo (erro, ideia, elogio ou outro), o texto que você escreve, a primeira parte do endereço da página de onde veio (por exemplo, /listas), se veio do site ou do app Android e a versão do app. Se você estiver conectado, o feedback fica ligado à sua conta; se marcar que podemos responder, usamos o e-mail da conta só para isso. Sem conta, a mensagem chega sem nome. Não guardamos IP nem navegador.',
           'Vaquinha: se você cadastrar dados Pix, guardamos a chave, o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Só aceitamos chave aleatória: não pedimos nem guardamos CPF, e uma chave de CPF, CNPJ, celular ou e-mail ficaria visível para quem vê a vaquinha. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
           'Dados técnicos: sessões (só a validade; não guardamos seu endereço IP nem o navegador) e registros de acesso ao servidor (endereço da página, horário e resultado, sem IP e sem navegador).',
@@ -99,6 +99,7 @@ export const legalPtBR = {
           'Seus amigos veem quais itens já foram reservados. Você, dono da lista, não vê quem reservou.',
           'Quando você sugere outra loja para um item, o dono da lista e os amigos confirmados dele veem o link, o preço que você informou, a data e o seu nome. Quem só tem o link da lista não vê essas sugestões.',
           'Quando você cria um convite de amizade, quem abrir o link, estando conectado, vê seu nome e seu e-mail enquanto o convite puder ser aceito, para confirmar que o convite é seu.',
+          'Quando você cria um link de pedido de amizade, quem abrir o link, estando conectado, vê seu nome. Quando você pede a amizade de alguém por um link desses, essa pessoa vê seu nome, seu e-mail e a data do pedido, para confirmar que é você antes de aprovar.',
           'Seus dados Pix aparecem para quem abre uma vaquinha sua, para que possam pagar diretamente a você.',
           'Contribuições marcadas como anônimas não mostram o nome de quem contribuiu, nem para o dono da vaquinha. O comprovante do banco ainda pode mostrar o nome de quem pagou.',
         ],
@@ -111,7 +112,7 @@ export const legalPtBR = {
         items: [
           'Cloudflare: proteção e entrega do site (o tráfego passa pela rede dela, que vê o seu endereço IP para bloquear ataques) e armazenamento das cópias de segurança, que são criptografadas antes de sair do servidor.',
           'Resend: envio dos e-mails da conta (confirmação, redefinição de senha, exclusão, aviso de mudança no Pix e alertas de preço). A Resend guarda cada e-mail enviado, com destinatário, assunto, conteúdo e registro de entrega, por até 30 dias. Por isso os e-mails levam o mínimo: não trazem seu nome, nomes ou preços de itens, nem dados de Pix, e os links dentro deles expiram em no máximo 24 horas e só funcionam uma vez. Não usamos rastreamento de abertura nem de cliques.',
-          'Google: somente se você escolher entrar com o Google.',
+          'Google: somente se você escolher entrar com o Google. Nesse caso, o Google confirma quem você é e nos envia seu nome, seu e-mail, se ele foi verificado e um identificador da sua conta Google; guardamos só o identificador, o nome e o e-mail (a foto e os tokens de acesso são descartados). Pedimos apenas esses dados básicos: não acessamos seus contatos, Gmail, Drive nem nada mais da sua conta Google, e não enviamos ao Google nada do que você faz no Wish2Friends. O Google trata o seu próprio registro desse acesso segundo a política de privacidade dele, como controlador independente. Você pode desconectar o Wish2Friends a qualquer momento nas configurações da sua Conta Google (myaccount.google.com), na área de conexões com apps e serviços de terceiros.',
           'Lojas: quando você cola um link, nosso servidor acessa a página da loja para ler nome, foto e preço. Nenhum dado seu é enviado à loja.',
         ],
       },
@@ -119,6 +120,7 @@ export const legalPtBR = {
         heading: '6. Transferência internacional',
         paragraphs: [
           'A Cloudflare e a Resend são empresas dos Estados Unidos e podem tratar dados fora do Brasil: a Cloudflare, o tráfego do site e as cópias de segurança criptografadas; a Resend, os e-mails da conta (endereço de e-mail, assunto e conteúdo descritos acima). Os dois fornecedores assumem, em seus acordos de tratamento de dados, compromissos contratuais de proteção e segurança dos dados que tratam em nosso nome.',
+          'Se você entrar com o Google, a confirmação da sua identidade acontece nos servidores do Google, que também podem estar fora do Brasil, conforme a política de privacidade do Google.',
         ],
       },
       {
@@ -129,6 +131,7 @@ export const legalPtBR = {
           'Links de confirmação e de redefinição de senha: até serem usados ou expirarem (no máximo 24 horas).',
           'Cadastro cujo e-mail nunca foi confirmado: apagado depois de 7 dias.',
           'Convites de amizade: apagados quando vencem (7 dias).',
+          'Links de pedido de amizade: até você desligar ou trocar o link, ou vencerem (30 dias). Pedidos de amizade: até serem aprovados ou, sem resposta ou recusados, por 30 dias.',
           'Histórico de trocas da chave Pix: 12 meses; o registro mais recente fica enquanto a conta existir, para detectar a próxima troca.',
           'Denúncias: até 180 dias depois de resolvidas.',
           'Feedback: até 180 dias depois de resolvido ou descartado, e no máximo 2 anos.',
@@ -272,7 +275,7 @@ export const legalPtBR = {
       {
         heading: 'O que é apagado',
         paragraphs: [
-          'Na confirmação, apagamos de imediato sua conta, suas sessões, suas listas e itens, suas reservas, convites e amizades, os links de outras lojas que você sugeriu, seus dados Pix e o histórico deles, suas vaquinhas e as contribuições recebidas nelas.',
+          'Na confirmação, apagamos de imediato sua conta, suas sessões, suas listas e itens, suas reservas, convites, pedidos de amizade e amizades, os links de outras lojas que você sugeriu, seus dados Pix e o histórico deles, suas vaquinhas e as contribuições recebidas nelas.',
         ],
       },
       {

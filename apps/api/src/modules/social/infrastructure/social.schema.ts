@@ -1,4 +1,13 @@
-import { check, index, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  check,
+  index,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  unique,
+  uuid,
+} from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { users } from '../../identity/infrastructure/identity.schema.js';
 
@@ -34,5 +43,36 @@ export const friendships = pgTable(
     primaryKey({ columns: [t.userA, t.userB] }),
     index('friendships_user_b_idx').on(t.userB),
     check('friendships_ordered', sql`${t.userA} < ${t.userB}`),
+  ],
+);
+
+/** At most one reusable "ask to be my friend" link per person (ADR-0040). */
+export const friendRequestLinks = pgTable('friend_request_links', {
+  ownerId: uuid('owner_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  token: text('token').notNull().unique('friend_request_links_token_unique'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+});
+
+export const friendRequests = pgTable(
+  'friend_requests',
+  {
+    id: uuid('id').primaryKey(),
+    recipientId: uuid('recipient_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    requesterId: uuid('requester_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    declinedAt: timestamp('declined_at', { withTimezone: true }),
+  },
+  (t) => [
+    unique('friend_requests_pair_unique').on(t.recipientId, t.requesterId),
+    index('friend_requests_requester_idx').on(t.requesterId),
+    check('friend_requests_not_self', sql`${t.recipientId} <> ${t.requesterId}`),
   ],
 );

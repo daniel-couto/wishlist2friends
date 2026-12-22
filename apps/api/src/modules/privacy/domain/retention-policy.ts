@@ -22,7 +22,7 @@ export const RETENTION = {
 } as const;
 
 export interface RetentionCutoffs {
-  /** Sessions, refresh tokens, verification links and friend invites expired before this. */
+  /** Sessions, refresh tokens, verification links, friend invites, friend request links and friend requests expired before this. */
   expiredBefore: Date;
   unverifiedAccountsBefore: Date;
   resolvedReportsBefore: Date;
