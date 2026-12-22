@@ -19,8 +19,13 @@ import {
   AdminReportListSchema,
   FriendInviteSchema,
   FriendListSchema,
+  FriendRequestLinkPreviewSchema,
+  FriendRequestLinkSchema,
+  FriendRequestListSchema,
+  FriendRequestResultSchema,
   FriendWishlistsSchema,
   InvitePreviewSchema,
+  MyFriendRequestLinkSchema,
   ReportRequestSchema,
   SuspendRequestSchema,
 } from './social.js';
@@ -105,6 +110,98 @@ export function socialPaths() {
           ...authErrors,
           '404': problem('Unknown invite'),
           '409': problem('Expired, already used, or your own invite'),
+        },
+      },
+    },
+    '/v1/friends/request-link': {
+      get: {
+        operationId: 'getMyFriendRequestLink',
+        tags: ['friends'],
+        security: session,
+        responses: {
+          '200': json('My active link, if any', MyFriendRequestLinkSchema),
+          ...authErrors,
+        },
+      },
+      post: {
+        operationId: 'createFriendRequestLink',
+        tags: ['friends'],
+        security: session,
+        responses: {
+          '201': json(
+            'Reusable link, valid for 30 days; the previous one stops working',
+            FriendRequestLinkSchema,
+          ),
+          ...authErrors,
+          '429': problem('Too many links'),
+        },
+      },
+      delete: {
+        operationId: 'deleteFriendRequestLink',
+        tags: ['friends'],
+        security: session,
+        responses: { '204': noContent('Turned off; received requests stay'), ...authErrors },
+      },
+    },
+    '/v1/friends/request-links/{token}': {
+      get: {
+        operationId: 'previewFriendRequestLink',
+        tags: ['friends'],
+        security: session,
+        parameters: [tokenParam],
+        responses: {
+          '200': json('Whose link it is', FriendRequestLinkPreviewSchema),
+          ...authErrors,
+          '404': problem('Unknown, expired or turned off'),
+        },
+      },
+    },
+    '/v1/friends/request-links/{token}/requests': {
+      post: {
+        operationId: 'sendFriendRequest',
+        tags: ['friends'],
+        security: session,
+        parameters: [tokenParam],
+        responses: {
+          '200': json('Waiting for approval (or already friends)', FriendRequestResultSchema),
+          ...authErrors,
+          '404': problem('Unknown, expired or turned off'),
+          '409': problem('Your own link, or too many requests waiting'),
+          '429': problem('Too many requests sent today'),
+        },
+      },
+    },
+    '/v1/friends/requests': {
+      get: {
+        operationId: 'listFriendRequests',
+        tags: ['friends'],
+        security: session,
+        responses: { '200': json('Waiting for my answer', FriendRequestListSchema), ...authErrors },
+      },
+    },
+    '/v1/friends/requests/{id}/approve': {
+      post: {
+        operationId: 'approveFriendRequest',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('id')],
+        responses: {
+          '200': json('Now friends', AcceptInviteResponseSchema),
+          ...authErrors,
+          '404': problem('Not waiting for my answer'),
+        },
+      },
+    },
+    '/v1/friends/requests/{id}/decline': {
+      post: {
+        operationId: 'declineFriendRequest',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('id')],
+        responses: {
+          '204': noContent('Declined; the requester is not told'),
+          ...authErrors,
+          '404': problem('Not waiting for my answer'),
         },
       },
     },

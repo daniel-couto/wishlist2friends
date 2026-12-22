@@ -44,3 +44,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0037](0037-in-app-feedback.md)                      | In-app feedback and the maintainer's inbox                             | Accepted                               |
 | [0038](0038-store-suggestions.md)                    | "Outras lojas": friends suggest other places to buy an item            | Accepted (texts pending lawyer review) |
 | [0039](0039-google-sign-in.md)                       | Google sign-in on the web, and accounts that already exist             | Accepted (texts pending lawyer review) |
+| [0040](0040-friend-request-links.md)                 | Reusable links that ask for friendship, approved one by one            | Accepted (texts pending lawyer review) |

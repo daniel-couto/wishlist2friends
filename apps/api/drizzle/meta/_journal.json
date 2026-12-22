@@ -78,6 +78,13 @@
       "when": 1797312919767,
       "tag": "0010_store_suggestions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797973158749,
+      "tag": "0011_friend_requests",
+      "breakpoints": true
     }
   ]
 }

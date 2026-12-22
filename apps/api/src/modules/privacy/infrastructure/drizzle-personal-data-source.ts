@@ -9,7 +9,7 @@ import {
   pools,
   safetyBriefingAcceptances,
 } from '../../pool/infrastructure/pool.schema.js';
-import { friendships } from '../../social/infrastructure/social.schema.js';
+import { friendRequests, friendships } from '../../social/infrastructure/social.schema.js';
 import {
   reservations,
   wishlistItems,
@@ -77,6 +77,16 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
           and(eq(friendships.userB, userId), eq(users.id, friendships.userA)),
         ),
       );
+    // Whether a request was declined is not disclosed, here or in the app (ADR-0040).
+    const requestRows = await this.db
+      .select({
+        to: users.name,
+        createdAt: friendRequests.createdAt,
+        expiresAt: friendRequests.expiresAt,
+      })
+      .from(friendRequests)
+      .innerJoin(users, eq(users.id, friendRequests.recipientId))
+      .where(eq(friendRequests.requesterId, userId));
     const [details] = await this.db
       .select({
         keyType: paymentDetails.keyType,
@@ -198,6 +208,7 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       })),
       reservationsMade: made,
       friends: friendRows,
+      friendRequestsSent: requestRows,
       paymentDetails: details ?? null,
       paymentDetailChanges: changes,
       poolsOwned: owned.map(({ id, ...p }) => ({

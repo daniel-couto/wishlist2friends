@@ -2,7 +2,12 @@
  * Request URLs can carry bearer secrets: share-link and invite tokens grant access to a list or a
  * friendship, and e-mail links carry one-time tokens. Logs must never hold them (ADR-0030).
  */
-const SECRET_PATH_PREFIXES = ['/v1/shared/', '/v1/friends/invites/', '/api/auth/reset-password/'];
+const SECRET_PATH_PREFIXES = [
+  '/v1/shared/',
+  '/v1/friends/invites/',
+  '/v1/friends/request-links/',
+  '/api/auth/reset-password/',
+];
 const SECRET_QUERY_KEYS = new Set(['token', 'code', 'state', 'sig', 'signature']);
 const REDACTED = '[redacted]';
 
