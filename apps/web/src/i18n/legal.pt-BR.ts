@@ -27,7 +27,7 @@ export type LegalDocument = {
 };
 
 /** Bump when the text changes in substance, and tell users by e-mail when it matters (terms § 11). */
-const updatedAt = '2026-12-17';
+const updatedAt = '2026-12-22';
 
 export const legalPtBR = {
   footer: {
@@ -71,7 +71,7 @@ export const legalPtBR = {
         heading: '2. O que guardamos',
         items: [
           'Conta: nome (pode ser um apelido), e-mail, se o e-mail foi confirmado e, se você entrar com o Google, só o identificador da sua conta Google. Não guardamos sua foto do Google nem os tokens de acesso dela. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
-          'O que você cria: listas, itens, links e preços, reservas que você faz, convites e amizades, links de outras lojas que você sugere nos itens de amigos (com o preço que você informar e a data), denúncias que você envia.',
+          'O que você cria: listas, itens, links e preços, reservas que você faz, convites, pedidos de amizade e amizades, links de outras lojas que você sugere nos itens de amigos (com o preço que você informar e a data), denúncias que você envia.',
           'Feedback sobre o app: o tipo (erro, ideia, elogio ou outro), o texto que você escreve, a primeira parte do endereço da página de onde veio (por exemplo, /listas), se veio do site ou do app Android e a versão do app. Se você estiver conectado, o feedback fica ligado à sua conta; se marcar que podemos responder, usamos o e-mail da conta só para isso. Sem conta, a mensagem chega sem nome. Não guardamos IP nem navegador.',
           'Vaquinha: se você cadastrar dados Pix, guardamos a chave, o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Só aceitamos chave aleatória: não pedimos nem guardamos CPF, e uma chave de CPF, CNPJ, celular ou e-mail ficaria visível para quem vê a vaquinha. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
           'Dados técnicos: sessões (só a validade; não guardamos seu endereço IP nem o navegador) e registros de acesso ao servidor (endereço da página, horário e resultado, sem IP e sem navegador).',
@@ -99,6 +99,7 @@ export const legalPtBR = {
           'Seus amigos veem quais itens já foram reservados. Você, dono da lista, não vê quem reservou.',
           'Quando você sugere outra loja para um item, o dono da lista e os amigos confirmados dele veem o link, o preço que você informou, a data e o seu nome. Quem só tem o link da lista não vê essas sugestões.',
           'Quando você cria um convite de amizade, quem abrir o link, estando conectado, vê seu nome e seu e-mail enquanto o convite puder ser aceito, para confirmar que o convite é seu.',
+          'Quando você cria um link de pedido de amizade, quem abrir o link, estando conectado, vê seu nome. Quando você pede a amizade de alguém por um link desses, essa pessoa vê seu nome, seu e-mail e a data do pedido, para confirmar que é você antes de aprovar.',
           'Seus dados Pix aparecem para quem abre uma vaquinha sua, para que possam pagar diretamente a você.',
           'Contribuições marcadas como anônimas não mostram o nome de quem contribuiu, nem para o dono da vaquinha. O comprovante do banco ainda pode mostrar o nome de quem pagou.',
         ],
@@ -130,6 +131,7 @@ export const legalPtBR = {
           'Links de confirmação e de redefinição de senha: até serem usados ou expirarem (no máximo 24 horas).',
           'Cadastro cujo e-mail nunca foi confirmado: apagado depois de 7 dias.',
           'Convites de amizade: apagados quando vencem (7 dias).',
+          'Links de pedido de amizade: até você desligar ou trocar o link, ou vencerem (30 dias). Pedidos de amizade: até serem aprovados ou, sem resposta ou recusados, por 30 dias.',
           'Histórico de trocas da chave Pix: 12 meses; o registro mais recente fica enquanto a conta existir, para detectar a próxima troca.',
           'Denúncias: até 180 dias depois de resolvidas.',
           'Feedback: até 180 dias depois de resolvido ou descartado, e no máximo 2 anos.',
@@ -273,7 +275,7 @@ export const legalPtBR = {
       {
         heading: 'O que é apagado',
         paragraphs: [
-          'Na confirmação, apagamos de imediato sua conta, suas sessões, suas listas e itens, suas reservas, convites e amizades, os links de outras lojas que você sugeriu, seus dados Pix e o histórico deles, suas vaquinhas e as contribuições recebidas nelas.',
+          'Na confirmação, apagamos de imediato sua conta, suas sessões, suas listas e itens, suas reservas, convites, pedidos de amizade e amizades, os links de outras lojas que você sugeriu, seus dados Pix e o histórico deles, suas vaquinhas e as contribuições recebidas nelas.',
         ],
       },
       {

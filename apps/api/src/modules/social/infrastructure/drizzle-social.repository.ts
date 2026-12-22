@@ -4,7 +4,8 @@ import type { Database } from '../../../shared/db/database.js';
 import { users } from '../../identity/infrastructure/identity.schema.js';
 import type { FriendInviteProps } from '../domain/friend-invite.js';
 import type { Friend, SocialRepository, TokenHasher } from '../application/ports.js';
-import { friendInvites, friendships } from './social.schema.js';
+import { betweenPair } from './friend-request-pair.js';
+import { friendInvites, friendRequests, friendships } from './social.schema.js';
 
 export const sha256Hasher: TokenHasher = {
   hash: (token) => createHash('sha256').update(token).digest('hex'),
@@ -42,6 +43,7 @@ export class DrizzleSocialRepository implements SocialRepository {
         .insert(friendships)
         .values({ userA: pair[0], userB: pair[1], createdAt: now })
         .onConflictDoNothing();
+      await tx.delete(friendRequests).where(betweenPair(pair));
     });
   }
 

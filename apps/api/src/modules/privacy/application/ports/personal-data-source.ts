@@ -24,6 +24,8 @@ export interface PersonalData {
     createdAt: Date;
   }[];
   friends: { name: string; since: Date }[];
+  /** Friend requests the user sent through someone's link and that still exist (ADR-0040). */
+  friendRequestsSent: { to: string; createdAt: Date; expiresAt: Date }[];
   paymentDetails: {
     keyType: string;
     key: string;

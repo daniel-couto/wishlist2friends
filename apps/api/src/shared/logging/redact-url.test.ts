@@ -10,6 +10,9 @@ describe('redactUrl', () => {
     expect(redactUrl('/v1/friends/invites/tok/accept')).toBe(
       '/v1/friends/invites/[redacted]/accept',
     );
+    expect(redactUrl('/v1/friends/request-links/tok/requests')).toBe(
+      '/v1/friends/request-links/[redacted]/requests',
+    );
     expect(redactUrl('/api/auth/reset-password/tok?callbackURL=%2Fx')).toBe(
       '/api/auth/reset-password/[redacted]?callbackURL=%2Fx',
     );

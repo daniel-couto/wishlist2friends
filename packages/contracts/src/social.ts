@@ -30,6 +30,46 @@ export const AcceptInviteResponseSchema = z
   .object({ friendId: z.uuid() })
   .meta({ id: 'AcceptInviteResponse' });
 
+export const FriendRequestLinkSchema = z
+  .object({
+    token: z.string().describe('Goes in the reusable link that asks for friendship'),
+    expiresAt: z.iso.datetime(),
+  })
+  .meta({ id: 'FriendRequestLink' });
+
+export const MyFriendRequestLinkSchema = z
+  .object({
+    link: FriendRequestLinkSchema.nullable().describe('null when there is no active link'),
+  })
+  .meta({ id: 'MyFriendRequestLink' });
+
+export const FriendRequestLinkPreviewSchema = z
+  .object({
+    ownerName: z.string(),
+    state: z
+      .enum(['can_request', 'requested', 'already_friends', 'own_link'])
+      .describe('What the viewer can do; a declined request still reads "requested"'),
+  })
+  .meta({ id: 'FriendRequestLinkPreview' });
+
+export const FriendRequestResultSchema = z
+  .object({ state: z.enum(['requested', 'already_friends']) })
+  .meta({ id: 'FriendRequestResult' });
+
+export const FriendRequestSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    email: z.string().describe('Confirmed e-mail of who asked, so the owner can recognize them'),
+    createdAt: z.iso.datetime(),
+    expiresAt: z.iso.datetime(),
+  })
+  .meta({ id: 'FriendRequest' });
+
+export const FriendRequestListSchema = z
+  .object({ items: z.array(FriendRequestSchema) })
+  .meta({ id: 'FriendRequestList' });
+
 export const FriendSchema = z
   .object({ userId: z.uuid(), name: z.string(), since: z.iso.datetime() })
   .meta({ id: 'Friend' });
@@ -91,6 +131,13 @@ export const SuspendRequestSchema = z
 export type FriendInvite = z.infer<typeof FriendInviteSchema>;
 export type InvitePreview = z.infer<typeof InvitePreviewSchema>;
 export type InviteRefusal = z.infer<typeof InviteRefusalSchema>;
+export type AcceptInviteResponse = z.infer<typeof AcceptInviteResponseSchema>;
+export type FriendRequestLink = z.infer<typeof FriendRequestLinkSchema>;
+export type MyFriendRequestLink = z.infer<typeof MyFriendRequestLinkSchema>;
+export type FriendRequestLinkPreview = z.infer<typeof FriendRequestLinkPreviewSchema>;
+export type FriendRequestResult = z.infer<typeof FriendRequestResultSchema>;
+export type FriendRequest = z.infer<typeof FriendRequestSchema>;
+export type FriendRequestList = z.infer<typeof FriendRequestListSchema>;
 export type Friend = z.infer<typeof FriendSchema>;
 export type FriendList = z.infer<typeof FriendListSchema>;
 export type FriendWishlists = z.infer<typeof FriendWishlistsSchema>;

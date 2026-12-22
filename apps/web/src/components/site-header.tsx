@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { FriendRequestListSchema } from '@w2f/contracts';
+import { serverGet } from '@/lib/server-api';
 import { getCurrentUser } from '@/lib/session';
 import { t } from '@/i18n';
 import { SignOutButton } from './sign-out-button';
@@ -23,6 +25,10 @@ async function UserNav() {
       </>
     );
   }
+  const requests = await serverGet('/v1/friends/requests', FriendRequestListSchema, {
+    onUnauthorized: 'null',
+  });
+  const waiting = requests?.items.length ?? 0;
   return (
     <>
       <Link href="/listas" className={navLink}>
@@ -30,6 +36,17 @@ async function UserNav() {
       </Link>
       <Link href="/amigos" className={navLink}>
         {t.nav.friends}
+        {waiting > 0 ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="ml-1 inline-block min-w-5 rounded-full bg-accent px-1.5 text-center text-xs leading-5 font-semibold text-accent-foreground"
+            >
+              {waiting}
+            </span>
+            <span className="sr-only">{t.friendRequests.navBadge(waiting)}</span>
+          </>
+        ) : null}
       </Link>
       <Link href="/conta" className={navLink}>
         {t.nav.account}
