@@ -15,14 +15,13 @@ import kotlinx.serialization.builtins.ListSerializer
 class DefaultStoresRepository @Inject internal constructor(
     private val api: ApiClient,
     private val cache: SnapshotStore,
-    private val map: Mappers,
 ) : StoresRepository {
     override fun observe(listId: String): Flow<List<StoreSuggestion>?> =
         cache.observe(key(listId), ListSerializer(StoreSuggestion.serializer()))
 
     override suspend fun refresh(listId: String, own: Boolean): Result<Unit> = apiCall {
         if (own) api.wishlists.listOwnStoreSuggestions(listId) else api.friends.listFriendStoreSuggestions(listId)
-    }.map { cache.put(key(listId), ListSerializer(StoreSuggestion.serializer()), it.items.map(map::storeSuggestion)) }
+    }.map { cache.put(key(listId), ListSerializer(StoreSuggestion.serializer()), it.items.map { s -> s.toModel() }) }
 
     override suspend fun suggest(listId: String, own: Boolean, itemId: String, url: String, priceCents: Long?): Result<Unit> = apiCall {
         val request = CreateStoreSuggestionRequest(url = url, priceCents = priceCents?.let(Math::toIntExact))
@@ -48,7 +47,7 @@ class DefaultStoresRepository @Inject internal constructor(
         reason: ReportReason,
         details: String?,
     ): Result<Unit> = apiCall {
-        val request = ReportRequest(reason = map.reportReason(reason), details = details)
+        val request = ReportRequest(reason = reason.toApi(), details = details)
         if (own) {
             api.moderation.reportOwnStoreSuggestion(listId, suggestionId, request)
         } else {

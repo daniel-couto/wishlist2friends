@@ -92,7 +92,7 @@ class DefaultWishlistRepository @Inject internal constructor(
             .onSuccess { refreshMyLists() }
 
     override suspend fun addItem(listId: String, item: NewItem): Result<Unit> =
-        apiCall { api.wishlists.addItem(listId, map.newItem(item)) }
+        apiCall { api.wishlists.addItem(listId, item.toRequest()) }
             .asUnit()
             // The item is saved: a failed refresh only means the list shows it a little later.
             .onSuccess { refreshMyList(listId) }

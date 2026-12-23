@@ -11,6 +11,7 @@ import br.com.wish2friends.core.model.ProductSuggestion
 import br.com.wish2friends.core.testing.FakeProductRepository
 import br.com.wish2friends.core.testing.FakeWishlistRepository
 import br.com.wish2friends.core.testing.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -22,6 +23,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class AddItemViewModelTest {
     @get:Rule

@@ -24,8 +24,13 @@ class AddItemScreenshotTest {
     val compose = createComposeRule()
 
     private fun suggestion(id: String, title: String) = ProductSuggestion(
-        productId = id, title = title, brand = "Marca", imageUrl = null, originalImageUrl = null,
-        url = "https://loja.example/$id", storeDomain = "loja.example",
+        productId = id,
+        title = title,
+        brand = "Marca",
+        imageUrl = null,
+        originalImageUrl = null,
+        url = "https://loja.example/$id",
+        storeDomain = "loja.example",
     )
 
     @Test
