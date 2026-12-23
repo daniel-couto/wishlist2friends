@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useLayoutEffect, useState, type FormEvent } from 'react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
@@ -26,10 +26,26 @@ export function SignInForm({
   const [error, setError] = useState<string | null>(null);
   // Derived from the URL, not copied into state: this route stays mounted in <Activity> after
   // navigation (cacheComponents), so a copy would show a stale error on the next visit.
-  const shownError = error ?? (googleError ? googleErrorMessage(googleError) : null);
+  // Any action on the page (sign in, resend) answers the Google error, so it is hidden from then on.
+  const [googleErrorDismissed, setGoogleErrorDismissed] = useState(false);
+  const shownError =
+    error ?? (googleError && !googleErrorDismissed ? googleErrorMessage(googleError) : null);
+
   const [unverified, setUnverified] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+
+  // The route stays alive in <Activity> after navigation (cacheComponents): reset one-shot state
+  // when it is hidden, so the next visit starts clean.
+  useLayoutEffect(
+    () => () => {
+      setError(null);
+      setNotice(null);
+      setUnverified(false);
+      setGoogleErrorDismissed(false);
+    },
+    [],
+  );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,6 +53,7 @@ export function SignInForm({
     setPending(true);
     setError(null);
     setNotice(null);
+    setGoogleErrorDismissed(true);
     try {
       await clientFetch('/api/auth/sign-in/email', {
         method: 'POST',
@@ -59,6 +76,7 @@ export function SignInForm({
       });
       setNotice(t.auth.verificationSent);
       setError(null);
+      setGoogleErrorDismissed(true);
     } catch (err) {
       setError(errorMessage(err));
     }
