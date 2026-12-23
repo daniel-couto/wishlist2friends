@@ -121,16 +121,27 @@ export const ptBR = {
     delete: 'Excluir lista',
     deleteConfirm: 'Excluir esta lista e todos os itens? Não dá para desfazer.',
     viewPublic: 'Ver como amigo',
-    noItems: 'Nenhum item ainda. Cole o link de um produto acima.',
+    noItems: 'Nenhum item ainda. Digite um produto ou cole um link acima.',
   },
   item: {
     addTitle: 'Adicionar item',
-    urlLabel: 'Link do produto',
+    searchLabel: 'Produto ou link da loja',
+    searchHint: 'Digite o nome para ver sugestões ou cole o link de qualquer loja.',
+    searchPlaceholder: 'Cafeteira… ou https://…',
+    suggestionsLabel: 'Produtos sugeridos',
+    suggestionsFound: (n: number) =>
+      `${n === 1 ? '1 sugestão' : `${n} sugestões`}. Confira modelo, tamanho e voltagem antes de escolher.`,
+    nothingFound:
+      'Ainda não conhecemos esse produto. Cole aqui o link dele em uma loja ou use uma descrição pessoal.',
+    pickedNoPrice:
+      'Não conseguimos ler a loja agora, então o preço ficou em branco. Você pode preencher ou deixar assim.',
     storeUrl: 'Endereço na loja',
-    urlPlaceholder: 'https://www.loja.com.br/produto…',
     fetch: 'Buscar dados',
     fetching: 'Buscando…',
-    manual: 'Preencher manualmente',
+    personal: 'Usar descrição pessoal',
+    personalTitle: 'Descrição pessoal',
+    personalHelp:
+      'Escreva do seu jeito. O texto aparece só na sua lista, para quem pode vê-la, e nunca vira sugestão para outras pessoas.',
     previewTitle: 'Confira antes de salvar',
     previewHelp: 'Os dados vieram da página da loja. Corrija o que estiver errado.',
     title: 'Nome',

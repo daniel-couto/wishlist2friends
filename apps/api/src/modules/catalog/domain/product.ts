@@ -22,6 +22,11 @@ export interface ProductProps {
   imageUrl: string | null;
   /** Set when an admin merged this product into another one; reads follow the pointer. */
   mergedIntoId: string | null;
+  /**
+   * When title, brand and image were first read from a store page by our server. Null means they
+   * were typed by a user: such a product is never shown to other people (ADR-0041).
+   */
+  listedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -55,6 +60,7 @@ export class Product {
       mpn: keys.mpn,
       imageUrl: facts.imageUrl,
       mergedIntoId: null,
+      listedAt: null,
       createdAt: now,
       updatedAt: now,
     });
@@ -70,20 +76,46 @@ export class Product {
   get mergedIntoId(): string | null {
     return this.props.mergedIntoId;
   }
+  get isListed(): boolean {
+    return this.props.listedAt !== null;
+  }
   snapshot(): Readonly<ProductProps> {
     return { ...this.props };
   }
 
-  /** Fills identifiers we did not know yet; never overwrites known ones (they matched). */
+  /** Replaces typed text with what a store page says, once. Identifiers are kept (they matched). */
+  list(page: ProductFacts, now: Date): void {
+    if (this.isListed) return;
+    const { normalizedTitle, normalizedBrand } = matchingKeys(page);
+    this.props = {
+      ...this.props,
+      title: page.title.trim(),
+      normalizedTitle,
+      brand: page.brand?.trim() || null,
+      normalizedBrand,
+      imageUrl: page.imageUrl,
+      listedAt: now,
+      updatedAt: now,
+    };
+  }
+
+  /**
+   * Fills identifiers we did not know yet; never overwrites known ones (they matched). A listed
+   * product is public, so its brand and image never come from these (possibly typed) facts.
+   */
   enrich(facts: ProductFacts, now: Date): void {
     const keys = matchingKeys(facts);
     const p = this.props;
     const next = {
       gtin: p.gtin ?? keys.gtin,
       mpn: p.mpn ?? keys.mpn,
-      normalizedBrand: p.normalizedBrand ?? keys.normalizedBrand,
-      brand: p.brand ?? (facts.brand?.trim() || null),
-      imageUrl: p.imageUrl ?? facts.imageUrl,
+      ...(this.isListed
+        ? {}
+        : {
+            normalizedBrand: p.normalizedBrand ?? keys.normalizedBrand,
+            brand: p.brand ?? (facts.brand?.trim() || null),
+            imageUrl: p.imageUrl ?? facts.imageUrl,
+          }),
     };
     if (Object.entries(next).some(([k, v]) => p[k as keyof typeof next] !== v)) {
       this.props = { ...p, ...next, updatedAt: now };

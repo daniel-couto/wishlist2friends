@@ -16,7 +16,12 @@ export interface ProductRepository {
   findById(id: string): Promise<Product | null>;
   findByGtin(gtin: string): Promise<Product | null>;
   findByBrandAndMpn(normalizedBrand: string, mpn: string): Promise<Product[]>;
-  /** pg_trgm similarity on the normalized title; merged products excluded. */
+  /**
+   * Autocomplete over listed products: every word of the query starts a word of the title, or the
+   * title contains something similar (typos). Best matches first; merged products excluded.
+   */
+  searchListed(normalizedQuery: string, limit: number): Promise<Product[]>;
+  /** pg_trgm similarity on the normalized title; merged and unlisted products excluded. */
   findSimilarTitles(
     normalizedTitle: string,
     minSimilarity: number,

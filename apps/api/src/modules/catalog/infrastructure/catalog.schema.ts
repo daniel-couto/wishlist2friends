@@ -53,6 +53,8 @@ export const products = pgTable(
     mpn: text('mpn'),
     imageUrl: text('image_url'),
     mergedIntoId: uuid('merged_into_id').references((): AnyPgColumn => products.id),
+    /** Null while title, brand and image are typed text, never shown to others (ADR-0041). */
+    listedAt: timestamp('listed_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },

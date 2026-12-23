@@ -27,7 +27,7 @@ export type LegalDocument = {
 };
 
 /** Bump when the text changes in substance, and tell users by e-mail when it matters (terms § 11). */
-const updatedAt = '2026-12-22';
+const updatedAt = '2026-12-23';
 
 export const legalPtBR = {
   footer: {
@@ -100,6 +100,7 @@ export const legalPtBR = {
           'Quando você sugere outra loja para um item, o dono da lista e os amigos confirmados dele veem o link, o preço que você informou, a data e o seu nome. Quem só tem o link da lista não vê essas sugestões.',
           'Quando você cria um convite de amizade, quem abrir o link, estando conectado, vê seu nome e seu e-mail enquanto o convite puder ser aceito, para confirmar que o convite é seu.',
           'Quando você cria um link de pedido de amizade, quem abrir o link, estando conectado, vê seu nome. Quando você pede a amizade de alguém por um link desses, essa pessoa vê seu nome, seu e-mail e a data do pedido, para confirmar que é você antes de aprovar.',
+          'Quando você adiciona um item com o link de uma loja, o produto pode virar sugestão para outras pessoas com conta, com o nome, a marca, a foto e o link da página da loja, sem dizer quem o adicionou. Descrições pessoais e textos que você escreve nunca viram sugestão.',
           'Seus dados Pix aparecem para quem abre uma vaquinha sua, para que possam pagar diretamente a você.',
           'Contribuições marcadas como anônimas não mostram o nome de quem contribuiu, nem para o dono da vaquinha. O comprovante do banco ainda pode mostrar o nome de quem pagou.',
         ],

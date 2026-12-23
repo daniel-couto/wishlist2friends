@@ -31,6 +31,15 @@ export class InMemoryProductRepository implements ProductRepository {
         .map((p) => Product.restore(p.snapshot())),
     );
   }
+  searchListed(query: string, limit: number) {
+    return Promise.resolve(
+      [...this.rows.values()]
+        .filter((p) => p.isListed && !p.mergedIntoId)
+        .filter((p) => p.snapshot().normalizedTitle.includes(query))
+        .slice(0, limit)
+        .map((p) => Product.restore(p.snapshot())),
+    );
+  }
   findSimilarTitles() {
     return Promise.resolve([]);
   }

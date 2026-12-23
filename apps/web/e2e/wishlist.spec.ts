@@ -35,7 +35,7 @@ test('owner shares a list, friends reserve in secret', async ({ browser }) => {
   await ownerPage.getByRole('button', { name: 'Criar lista' }).click();
   await expect(ownerPage.getByRole('heading', { name: 'Aniversário da Ana' })).toBeVisible();
 
-  await ownerPage.getByRole('button', { name: 'Preencher manualmente' }).click();
+  await ownerPage.getByRole('button', { name: 'Usar descrição pessoal' }).click();
   await ownerPage.getByLabel('Nome', { exact: true }).fill('Livro de receitas');
   await ownerPage.getByLabel('Preço').fill('89,90');
   await ownerPage.getByRole('button', { name: 'Adicionar à lista' }).click();
@@ -106,7 +106,7 @@ test('a link we cannot read falls back to the manual form, keeping the link', as
   await expect(page.getByRole('heading', { name: 'Natal' })).toBeVisible();
 
   // Private addresses are refused by the SSRF guard before any request is made.
-  await page.getByLabel('Link do produto').fill('http://127.0.0.1/produto');
+  await page.getByLabel('Produto ou link da loja').fill('http://127.0.0.1/produto');
   await page.getByRole('button', { name: 'Buscar dados' }).click();
   await expect(
     page.getByRole('alert').filter({ hasText: /Link inválido|não pode ser consultado/ }),
@@ -131,7 +131,7 @@ test('an item with a store link gets offers, a price alert and a history view', 
   await page.getByRole('button', { name: 'Criar lista' }).click();
   await expect(page.getByRole('heading', { name: 'Casa nova' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Preencher manualmente' }).click();
+  await page.getByRole('button', { name: 'Usar descrição pessoal' }).click();
   await page.getByLabel('Nome', { exact: true }).fill('Aspirador robô');
   await page.getByLabel('Preço').fill('1.299,90');
   await page.getByLabel('Avise-me por e-mail quando custar até (opcional)').fill('999');

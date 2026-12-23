@@ -26,20 +26,29 @@ import {
   type ProductRepository,
 } from './application/ports/catalog-repositories.js';
 import { ProductAdmin } from './application/product-admin.js';
+import { RecentPages } from './application/recent-pages.js';
 import { RefreshOfferPrices } from './application/refresh-offer-prices.js';
 import {
   DrizzleOfferRepository,
   DrizzleProductRepository,
 } from './infrastructure/drizzle-catalog.repositories.js';
+import { SearchProducts } from './application/search-products.js';
 import { OffersController } from './interface/http/offers.controller.js';
 import { ProductAdminController } from './interface/http/product-admin.controller.js';
+import { ProductsController } from './interface/http/products.controller.js';
 
 /**
  * Composition root of the catalog module. Use cases are plain classes (no Nest decorators),
  * so they are wired here with factories; that keeps application/ free of framework imports.
  */
 @Module({
-  controllers: [StoresController, ExtractController, OffersController, ProductAdminController],
+  controllers: [
+    StoresController,
+    ExtractController,
+    OffersController,
+    ProductsController,
+    ProductAdminController,
+  ],
   providers: [
     {
       provide: STORE_REPOSITORY,
@@ -83,10 +92,25 @@ import { ProductAdminController } from './interface/http/product-admin.controlle
       useFactory: (db: Database): OfferRepository => new DrizzleOfferRepository(db),
     },
     {
+      provide: RecentPages,
+      inject: [CLOCK],
+      useFactory: (c: Clock) => new RecentPages(c),
+    },
+    {
       provide: LinkToCatalog,
-      inject: [PRODUCT_REPOSITORY, OFFER_REPOSITORY, CLOCK, ID_GENERATOR],
-      useFactory: (p: ProductRepository, o: OfferRepository, c: Clock, ids: IdGenerator) =>
-        new LinkToCatalog(p, o, c, ids),
+      inject: [PRODUCT_REPOSITORY, OFFER_REPOSITORY, CLOCK, ID_GENERATOR, RecentPages],
+      useFactory: (
+        p: ProductRepository,
+        o: OfferRepository,
+        c: Clock,
+        ids: IdGenerator,
+        pages: RecentPages,
+      ) => new LinkToCatalog(p, o, c, ids, pages),
+    },
+    {
+      provide: SearchProducts,
+      inject: [PRODUCT_REPOSITORY, OFFER_REPOSITORY],
+      useFactory: (p: ProductRepository, o: OfferRepository) => new SearchProducts(p, o),
     },
     {
       provide: MatchProduct,
@@ -95,9 +119,14 @@ import { ProductAdminController } from './interface/http/product-admin.controlle
     },
     {
       provide: RefreshOfferPrices,
-      inject: [OFFER_REPOSITORY, ExtractProductFromUrl, CLOCK, ID_GENERATOR],
-      useFactory: (o: OfferRepository, e: ExtractProductFromUrl, c: Clock, ids: IdGenerator) =>
-        new RefreshOfferPrices(o, e, c, ids),
+      inject: [OFFER_REPOSITORY, PRODUCT_REPOSITORY, ExtractProductFromUrl, CLOCK, ID_GENERATOR],
+      useFactory: (
+        o: OfferRepository,
+        p: ProductRepository,
+        e: ExtractProductFromUrl,
+        c: Clock,
+        ids: IdGenerator,
+      ) => new RefreshOfferPrices(o, p, e, c, ids),
     },
     {
       provide: ProductAdmin,

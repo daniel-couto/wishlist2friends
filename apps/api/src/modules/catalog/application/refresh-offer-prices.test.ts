@@ -1,7 +1,11 @@
 import { err, ok } from '@w2f/domain';
 import { describe, expect, it } from 'vitest';
 import { Offer } from '../domain/offer.js';
-import { InMemoryOfferRepository } from '../infrastructure/in-memory-catalog.repositories.js';
+import { Product } from '../domain/product.js';
+import {
+  InMemoryOfferRepository,
+  InMemoryProductRepository,
+} from '../infrastructure/in-memory-catalog.repositories.js';
 import type { ExtractProductFromUrl } from './extract-product.js';
 import { RefreshOfferPrices } from './refresh-offer-prices.js';
 
@@ -44,6 +48,7 @@ describe('RefreshOfferPrices', () => {
     await offers.save(offer('c', 'https://c.com.br/1', 7_000));
     const job = new RefreshOfferPrices(
       offers,
+      new InMemoryProductRepository(),
       extractor({
         'https://a.com.br/1': page('https://a.com.br/1', 8_000),
         'https://b.com.br/1': page('https://b.com.br/1', 5_000),
@@ -65,11 +70,45 @@ describe('RefreshOfferPrices', () => {
     expect((await offers.findById('c'))?.snapshot().status).toBe('unmonitorable');
   });
 
+  it('lists a product known only by typed text once its store page is read', async () => {
+    const offers = new InMemoryOfferRepository();
+    const products = new InMemoryProductRepository();
+    await offers.save(offer('a', 'https://a.com.br/1', 10_000));
+    await products.save(
+      Product.create(
+        'p1',
+        { title: 'Texto pessoal', brand: null, gtin: null, mpn: null, imageUrl: null },
+        t0,
+      ),
+    );
+    const read = page('https://a.com.br/1', 10_000);
+    const job = new RefreshOfferPrices(
+      offers,
+      products,
+      extractor({
+        'https://a.com.br/1': ok({
+          ...read.value,
+          product: {
+            ...read.value.product,
+            title: { value: 'Kindle 16 GB', source: 'json_ld' as const },
+          },
+        }),
+      }),
+      { now: () => tomorrow },
+      ids,
+    );
+    await job.execute(10);
+    const saved = await products.findById('p1');
+    expect(saved?.isListed).toBe(true);
+    expect(saved?.snapshot().title).toBe('Kindle 16 GB');
+  });
+
   it('leaves offers due when our own per-domain limiter says "not now"', async () => {
     const offers = new InMemoryOfferRepository();
     await offers.save(offer('a', 'https://a.com.br/1', 10_000));
     const job = new RefreshOfferPrices(
       offers,
+      new InMemoryProductRepository(),
       extractor({ 'https://a.com.br/1': err({ kind: 'rate_limited' }) }),
       { now: () => tomorrow },
       ids,
