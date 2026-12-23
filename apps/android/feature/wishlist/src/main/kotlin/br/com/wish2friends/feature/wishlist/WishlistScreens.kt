@@ -38,9 +38,11 @@ import br.com.wish2friends.core.designsystem.LoadingBox
 import br.com.wish2friends.core.designsystem.MessageBanner
 import br.com.wish2friends.core.designsystem.ProductCard
 import br.com.wish2friends.core.designsystem.errorMessage
+import br.com.wish2friends.core.designsystem.otherStoresLabel
 import br.com.wish2friends.core.model.Loadable
 import br.com.wish2friends.core.model.Wishlist
 import br.com.wish2friends.core.model.WishlistDetail
+import br.com.wish2friends.core.model.WishlistItem
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -49,7 +51,12 @@ data object MyListsRoute
 @Serializable
 data class MyListRoute(val id: String)
 
-fun NavGraphBuilder.wishlistScreens(onOpenList: (String) -> Unit, onBack: () -> Unit) {
+fun NavGraphBuilder.wishlistScreens(
+    onOpenList: (String) -> Unit,
+    onAddItem: (listId: String) -> Unit,
+    onOpenStores: (listId: String, item: WishlistItem) -> Unit,
+    onBack: () -> Unit,
+) {
     composable<MyListsRoute> {
         val viewModel: MyListsViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -58,7 +65,15 @@ fun NavGraphBuilder.wishlistScreens(onOpenList: (String) -> Unit, onBack: () -> 
     composable<MyListRoute> {
         val viewModel: MyListViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        MyListScreen(state, viewModel::refresh, onBack)
+        val storeCounts by viewModel.storeCounts.collectAsStateWithLifecycle()
+        MyListScreen(
+            state = state,
+            storeCounts = storeCounts,
+            onRefresh = viewModel::refresh,
+            onAddItem = { onAddItem(viewModel.listId) },
+            onOpenStores = { onOpenStores(viewModel.listId, it) },
+            onBack = onBack,
+        )
     }
 }
 
@@ -79,7 +94,7 @@ fun MyListsScreen(
             }
         },
     ) { padding ->
-        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {
                 state.error?.let { MessageBanner(errorMessage(it), onRetry = onRefresh) }
                 val lists = state.data
@@ -87,9 +102,9 @@ fun MyListsScreen(
                     lists == null && state.refreshing -> LoadingBox()
                     lists.isNullOrEmpty() -> EmptyState(stringResource(R.string.wishlist_empty))
                     else -> LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
+                        // Room at the end so that the button never covers the last row.
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(padding),
                     ) {
                         items(lists, key = { it.id }) { list ->
                             ListRow(list, Modifier.clickable { onOpenList(list.id) })
@@ -149,7 +164,14 @@ private fun CreateListDialog(onDismiss: () -> Unit, onCreate: (String) -> Unit) 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MyListScreen(state: Loadable<WishlistDetail>, onRefresh: () -> Unit, onBack: () -> Unit) {
+fun MyListScreen(
+    state: Loadable<WishlistDetail>,
+    storeCounts: Map<String, Int>,
+    onRefresh: () -> Unit,
+    onAddItem: () -> Unit,
+    onOpenStores: (WishlistItem) -> Unit,
+    onBack: () -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -157,8 +179,15 @@ fun MyListScreen(state: Loadable<WishlistDetail>, onRefresh: () -> Unit, onBack:
                 navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.wishlist_back)) } },
             )
         },
+        floatingActionButton = {
+            if (state.data != null) {
+                ExtendedFloatingActionButton(onClick = onAddItem, modifier = Modifier.testTag("add-item")) {
+                    Text(stringResource(R.string.wishlist_add_item))
+                }
+            }
+        },
     ) { padding ->
-        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {
                 state.error?.let { MessageBanner(errorMessage(it), onRetry = onRefresh) }
                 val detail = state.data
@@ -166,9 +195,9 @@ fun MyListScreen(state: Loadable<WishlistDetail>, onRefresh: () -> Unit, onBack:
                     detail == null && state.refreshing -> LoadingBox()
                     detail == null -> EmptyState(stringResource(R.string.wishlist_unavailable))
                     else -> LazyColumn(
-                        contentPadding = PaddingValues(16.dp),
+                        // Room at the end so that the button never covers the last row.
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.padding(padding),
                     ) {
                         if (detail.wishlist.suspended) {
                             item {
@@ -179,16 +208,24 @@ fun MyListScreen(state: Loadable<WishlistDetail>, onRefresh: () -> Unit, onBack:
                             item { Text(stringResource(R.string.wishlist_no_items)) }
                         }
                         items(detail.items, key = { it.id }) { item ->
-                            ProductCard(
-                                title = item.title,
-                                imageUrl = item.imageUrl,
-                                subtitle = listOfNotNull(item.price?.format(), item.storeDomain).joinToString(" · "),
-                            )
+                            MyItemRow(item, storeCounts[item.id] ?: 0) { onOpenStores(item) }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun MyItemRow(item: WishlistItem, stores: Int, onOpenStores: () -> Unit) {
+    Column {
+        ProductCard(
+            title = item.title,
+            imageUrl = item.imageUrl,
+            subtitle = listOfNotNull(item.price?.format(), item.storeDomain).joinToString(" · ").ifEmpty { null },
+        )
+        TextButton(onClick = onOpenStores, modifier = Modifier.testTag("stores-${item.id}")) { Text(otherStoresLabel(stores)) }
     }
 }
 

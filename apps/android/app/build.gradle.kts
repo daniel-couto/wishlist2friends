@@ -35,7 +35,7 @@ android {
         applicationId = "br.com.wish2friends"
         // Each upload to Play needs a higher versionCode; the release workflow passes the run number.
         versionCode = releaseInput("version_code")?.toInt() ?: 1
-        versionName = "0.5.0"
+        versionName = "0.6.0"
         // Same origin as the website: the web app proxies /v1 to the API (ADR-0013).
         val apiBaseUrl = releaseInput("api_base_url") ?: "https://wish2friends.com.br/"
         require(apiBaseUrl.startsWith("https://") && apiBaseUrl.endsWith("/")) { "W2F_API_BASE_URL must be https://…/" }
@@ -75,6 +75,7 @@ dependencies {
     implementation(project(":feature:product"))
     implementation(project(":feature:friends"))
     implementation(project(":feature:pool"))
+    implementation(project(":feature:stores"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

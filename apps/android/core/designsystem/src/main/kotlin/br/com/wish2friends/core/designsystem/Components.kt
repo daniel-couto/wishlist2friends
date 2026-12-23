@@ -66,6 +66,11 @@ fun errorMessage(error: AppError): String = when (error) {
     is AppError.Unexpected -> stringResource(R.string.ds_error_unexpected)
 }
 
+/** The same, for something the person just tried to do: there is no saved copy to fall back on. */
+@Composable
+fun actionErrorMessage(error: AppError): String =
+    if (error == AppError.Offline) stringResource(R.string.ds_error_offline_action) else errorMessage(error)
+
 /** The API's stable problem codes that the app explains in its own words (same texts as the web). */
 private val problemMessages = mapOf(
     "EMAIL_NOT_VERIFIED" to R.string.ds_problem_email_not_verified,
@@ -76,7 +81,23 @@ private val problemMessages = mapOf(
     "pool_closed" to R.string.ds_problem_pool_closed,
     "already_confirmed" to R.string.ds_problem_already_confirmed,
     "too_many_requests" to R.string.ds_problem_too_many_requests,
+    "invalid_url" to R.string.ds_problem_invalid_url,
+    "blocked_destination" to R.string.ds_problem_blocked_destination,
+    "collection_disabled" to R.string.ds_problem_collection_disabled,
+    "robots_disallowed" to R.string.ds_problem_robots_disallowed,
+    "unreachable" to R.string.ds_problem_unreachable,
+    "not_a_page" to R.string.ds_problem_not_a_page,
+    "friends_only" to R.string.ds_problem_friends_only,
+    "invalid_store_link" to R.string.ds_problem_invalid_store_link,
+    "duplicate_suggestion" to R.string.ds_problem_duplicate_suggestion,
+    "too_many_suggestions" to R.string.ds_problem_too_many_suggestions,
+    "cannot_report_own" to R.string.ds_problem_cannot_report_own,
 )
+
+/** The label of the button that opens "Outras lojas" for an item (ADR-0038). */
+@Composable
+fun otherStoresLabel(count: Int): String =
+    if (count == 0) stringResource(R.string.ds_other_stores) else stringResource(R.string.ds_other_stores_count, count)
 
 /** A product row: picture, title and the secondary line the caller chooses (price, store, status). */
 @Composable
@@ -85,6 +106,7 @@ fun ProductCard(
     imageUrl: String?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    titleMaxLines: Int = 2,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Card(modifier.fillMaxWidth()) {
@@ -98,7 +120,7 @@ fun ProductCard(
                 )
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 2)
+                Text(title, style = MaterialTheme.typography.titleSmall, maxLines = titleMaxLines)
                 if (subtitle != null) {
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                 }

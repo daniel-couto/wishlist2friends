@@ -37,11 +37,13 @@ import br.com.wish2friends.core.designsystem.LoadingBox
 import br.com.wish2friends.core.designsystem.MessageBanner
 import br.com.wish2friends.core.designsystem.ProductCard
 import br.com.wish2friends.core.designsystem.errorMessage
+import br.com.wish2friends.core.designsystem.otherStoresLabel
 import br.com.wish2friends.core.model.AppError
 import br.com.wish2friends.core.model.Friend
 import br.com.wish2friends.core.model.FriendItem
 import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Loadable
+import br.com.wish2friends.core.model.WishlistItem
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -57,22 +59,42 @@ fun NavGraphBuilder.friendsScreens(
     onOpenFriend: (String) -> Unit,
     onOpenList: (String) -> Unit,
     onOpenPool: (listId: String, itemId: String) -> Unit,
+    onOpenStores: (listId: String, item: WishlistItem) -> Unit,
     onBack: () -> Unit,
 ) {
     composable<FriendsRoute> {
         val viewModel: FriendsViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val inviteError by viewModel.inviteError.collectAsStateWithLifecycle()
+        val requestsViewModel: FriendRequestsViewModel = hiltViewModel()
+        val requests by requestsViewModel.state.collectAsStateWithLifecycle()
         val context = LocalContext.current
         val chooserTitle = stringResource(R.string.friends_invite_chooser)
         val inviteText = stringResource(R.string.friends_invite_text)
-        LaunchedEffect(viewModel) {
-            viewModel.inviteLinks.collect { link ->
-                val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$inviteText $link")
-                context.startActivity(Intent.createChooser(send, chooserTitle))
-            }
+        val requestText = stringResource(R.string.friends_request_link_text)
+        val share = { text: String ->
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            context.startActivity(Intent.createChooser(send, chooserTitle))
         }
-        FriendsScreen(state, inviteError, onOpenFriend, viewModel::refresh, viewModel::invite)
+        LaunchedEffect(viewModel) { viewModel.inviteLinks.collect { link -> share("$inviteText $link") } }
+        FriendsScreen(
+            state = state,
+            requests = requests,
+            inviteError = inviteError,
+            onOpenFriend = onOpenFriend,
+            onRefresh = {
+                viewModel.refresh()
+                requestsViewModel.refresh()
+            },
+            onInvite = viewModel::invite,
+            requestActions = FriendRequestActions(
+                onApprove = requestsViewModel::approve,
+                onDecline = requestsViewModel::decline,
+                onCreateLink = requestsViewModel::createLink,
+                onTurnOffLink = requestsViewModel::turnOffLink,
+                onShareLink = { link -> share("$requestText $link") },
+            ),
+        )
     }
     composable<FriendListsRoute> {
         val viewModel: FriendListsViewModel = hiltViewModel()
@@ -90,6 +112,7 @@ fun NavGraphBuilder.friendsScreens(
             onReserve = viewModel::reserve,
             onCancel = viewModel::cancel,
             onOpenPool = { itemId -> onOpenPool(viewModel.listId, itemId) },
+            onOpenStores = { item -> onOpenStores(viewModel.listId, item) },
             onBack = onBack,
         )
     }
@@ -99,10 +122,12 @@ fun NavGraphBuilder.friendsScreens(
 @Composable
 fun FriendsScreen(
     state: Loadable<List<Friend>>,
+    requests: FriendRequestsUi,
     inviteError: AppError?,
     onOpenFriend: (String) -> Unit,
     onRefresh: () -> Unit,
     onInvite: () -> Unit,
+    requestActions: FriendRequestActions,
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.friends_title)) }) },
@@ -118,11 +143,17 @@ fun FriendsScreen(
                 val friends = state.data
                 when {
                     state.initialLoading -> LoadingBox()
-                    friends.isNullOrEmpty() -> EmptyState(stringResource(R.string.friends_empty))
-                    else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(friends, key = { it.userId }) { friend ->
+                    else -> LazyColumn(
+                        // Room at the end so that the button never covers the last row.
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        friendRequests(requests, requestActions)
+                        if (friends.isNullOrEmpty()) item { Text(stringResource(R.string.friends_empty)) }
+                        items(friends.orEmpty(), key = { it.userId }) { friend ->
                             ProductCard(title = friend.name, imageUrl = null, modifier = Modifier.clickable { onOpenFriend(friend.userId) })
                         }
+                        item { RequestLinkCard(requests, requestActions) }
                     }
                 }
             }
@@ -173,6 +204,7 @@ fun FriendWishlistScreen(
     onReserve: (String) -> Unit,
     onCancel: (String) -> Unit,
     onOpenPool: (String) -> Unit,
+    onOpenStores: (WishlistItem) -> Unit,
     onBack: () -> Unit,
 ) {
     val ui = state.data
@@ -199,6 +231,9 @@ fun FriendWishlistScreen(
                         }
                         items(ui.list.items, key = { it.item.id }) { entry ->
                             FriendItemRow(entry, entry.item.id in ui.itemsWithPool, onReserve, onCancel, onOpenPool)
+                            TextButton(onClick = { onOpenStores(entry.item) }, modifier = Modifier.testTag("stores-${entry.item.id}")) {
+                                Text(otherStoresLabel(ui.storeCounts[entry.item.id] ?: 0))
+                            }
                         }
                     }
                 }

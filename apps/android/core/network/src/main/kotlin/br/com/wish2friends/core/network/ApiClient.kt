@@ -4,6 +4,7 @@ import br.com.wish2friends.core.network.generated.apis.AccountApi
 import br.com.wish2friends.core.network.generated.apis.CatalogApi
 import br.com.wish2friends.core.network.generated.apis.FriendsApi
 import br.com.wish2friends.core.network.generated.apis.MobileApi
+import br.com.wish2friends.core.network.generated.apis.ModerationApi
 import br.com.wish2friends.core.network.generated.apis.PoolsApi
 import br.com.wish2friends.core.network.generated.apis.WishlistsApi
 import java.util.concurrent.TimeUnit
@@ -48,6 +49,7 @@ class ApiClient(baseUrl: String, tokens: TokenStore, base: OkHttpClient = OkHttp
     val catalog: CatalogApi = retrofit.create(CatalogApi::class.java)
     val friends: FriendsApi = retrofit.create(FriendsApi::class.java)
     val mobile: MobileApi = retrofit.create(MobileApi::class.java)
+    val moderation: ModerationApi = retrofit.create(ModerationApi::class.java)
     val pools: PoolsApi = retrofit.create(PoolsApi::class.java)
     val wishlists: WishlistsApi = retrofit.create(WishlistsApi::class.java)
 

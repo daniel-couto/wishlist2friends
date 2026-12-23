@@ -40,7 +40,7 @@ user may have edited. Suggesting those would publish personal text.
 - With few users, a suggestion may let someone guess that a friend added that product.
 - Existing products appear after their next successful price check (about a day after the deploy).
 - There is no screen to hide an unwanted product yet; that needs the database for now.
-- The Android app keeps its current form; the endpoint is ready for it.
+- The Android app got the same field later (ADR-0042).
 - Migration 0012 only adds a nullable column.
 
 ## Alternatives

@@ -3,11 +3,14 @@
 <resources>
     <string name="ds_retry">Tentar de novo</string>
     <string name="ds_error_offline">Sem conexão. Mostrando o que estava salvo.</string>
+    <string name="ds_error_offline_action">Sem conexão. Verifique sua internet e tente de novo.</string>
     <string name="ds_error_unauthorized">Sua sessão terminou. Entre de novo.</string>
     <string name="ds_error_not_found">Não encontramos isso. Talvez tenha sido removido.</string>
     <string name="ds_error_rate_limited">Muitas tentativas. Espere um pouco e tente de novo.</string>
     <string name="ds_error_rejected">Não foi possível concluir.</string>
     <string name="ds_error_unexpected">Algo deu errado. Tente de novo.</string>
+    <string name="ds_other_stores">Outras lojas</string>
+    <string name="ds_other_stores_count">Outras lojas (%1$d)</string>
     <string name="ds_problem_email_not_verified">Seu e-mail ainda não foi confirmado. Abra o link que enviamos.</string>
     <string name="ds_problem_exceeds_desired_quantity">Esse item já foi reservado por outras pessoas.</string>
     <string name="ds_problem_owner_cannot_reserve">Você não pode reservar itens da sua própria lista.</string>
@@ -16,4 +19,15 @@
     <string name="ds_problem_pool_closed">Esta vaquinha está encerrada.</string>
     <string name="ds_problem_already_confirmed">A pessoa já confirmou esta contribuição.</string>
     <string name="ds_problem_too_many_requests">Muitas tentativas. Tente mais tarde.</string>
+    <string name="ds_problem_invalid_url">Link inválido.</string>
+    <string name="ds_problem_blocked_destination">Este endereço não pode ser consultado.</string>
+    <string name="ds_problem_collection_disabled">A leitura automática está desligada para esta loja. Preencha manualmente.</string>
+    <string name="ds_problem_robots_disallowed">A loja não permite leitura automática desta página. Preencha manualmente.</string>
+    <string name="ds_problem_unreachable">Não conseguimos abrir a página da loja. Preencha manualmente.</string>
+    <string name="ds_problem_not_a_page">O link não parece ser de um produto.</string>
+    <string name="ds_problem_friends_only">Só amigos confirmados do dono da lista podem ver e fazer isso.</string>
+    <string name="ds_problem_invalid_store_link">Use um link de loja começando com https://, sem usuário ou senha no endereço.</string>
+    <string name="ds_problem_duplicate_suggestion">Esse link já foi sugerido para este item.</string>
+    <string name="ds_problem_too_many_suggestions">Este item já tem links demais sugeridos.</string>
+    <string name="ds_problem_cannot_report_own">Você não pode denunciar o seu próprio link.</string>
 </resources>

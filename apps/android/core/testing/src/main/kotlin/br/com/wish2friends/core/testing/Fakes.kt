@@ -1,20 +1,28 @@
 package br.com.wish2friends.core.testing
 
+import br.com.wish2friends.core.data.repository.FriendRequestsRepository
 import br.com.wish2friends.core.data.repository.FriendsRepository
 import br.com.wish2friends.core.data.repository.PoolRepository
 import br.com.wish2friends.core.data.repository.ProductRepository
 import br.com.wish2friends.core.data.repository.SessionRepository
+import br.com.wish2friends.core.data.repository.StoresRepository
 import br.com.wish2friends.core.data.repository.WishlistRepository
 import br.com.wish2friends.core.model.AppError
 import br.com.wish2friends.core.model.AppException
 import br.com.wish2friends.core.model.Friend
 import br.com.wish2friends.core.model.FriendInvite
+import br.com.wish2friends.core.model.FriendRequest
 import br.com.wish2friends.core.model.FriendWishlist
 import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Me
+import br.com.wish2friends.core.model.NewItem
 import br.com.wish2friends.core.model.Pool
 import br.com.wish2friends.core.model.ProductPreview
+import br.com.wish2friends.core.model.ProductSuggestion
+import br.com.wish2friends.core.model.ReportReason
+import br.com.wish2friends.core.model.RequestLink
 import br.com.wish2friends.core.model.SafetyBriefing
+import br.com.wish2friends.core.model.StoreSuggestion
 import br.com.wish2friends.core.model.Visibility
 import br.com.wish2friends.core.model.Wishlist
 import br.com.wish2friends.core.model.WishlistDetail
@@ -63,6 +71,10 @@ class FakeWishlistRepository : FakeBase(), WishlistRepository {
 
     override suspend fun refreshMyList(id: String) = outcome { }
 
+    val added = mutableListOf<Pair<String, NewItem>>()
+
+    override suspend fun addItem(listId: String, item: NewItem) = outcome { added += listId to item }
+
     override suspend fun createList(title: String) = outcome {
         Wishlist("new", title, null, Visibility.PRIVATE, 0, false).also { lists.value = (lists.value ?: emptyList()) + it }
     }
@@ -71,6 +83,14 @@ class FakeWishlistRepository : FakeBase(), WishlistRepository {
 class FakeProductRepository : FakeBase(), ProductRepository {
     var preview = ProductPreview("https://loja.example/p/1", "Fone", null, null, "loja.example")
     val queued = mutableListOf<Triple<String, String, String?>>()
+
+    var known: List<ProductSuggestion> = emptyList()
+    val searches = mutableListOf<String>()
+
+    override suspend fun search(query: String) = outcome {
+        searches += query
+        known.filter { it.title.contains(query, ignoreCase = true) }
+    }
 
     override suspend fun preview(url: String) = outcome { preview.copy(url = url) }
 
@@ -107,6 +127,55 @@ class FakeFriendsRepository : FakeBase(), FriendsRepository {
         reservations.removeAll { it.first == itemId }
         Unit
     }
+}
+
+class FakeFriendRequestsRepository : FakeBase(), FriendRequestsRepository {
+    override val waiting = MutableStateFlow<List<FriendRequest>>(emptyList())
+    val approved = mutableListOf<String>()
+    val declined = mutableListOf<String>()
+    var activeLink: RequestLink? = null
+    private var created = 0
+
+    override suspend fun refresh() = outcome { }
+
+    override suspend fun approve(id: String) = outcome {
+        approved += id
+        waiting.value = waiting.value.filterNot { it.id == id }
+    }
+
+    override suspend fun decline(id: String) = outcome {
+        declined += id
+        waiting.value = waiting.value.filterNot { it.id == id }
+    }
+
+    override suspend fun link() = outcome { activeLink }
+
+    override suspend fun createLink() = outcome {
+        created++
+        RequestLink("https://w2f.example/pedido/tok$created", "2027-01-22T12:00:00.000Z").also { activeLink = it }
+    }
+
+    override suspend fun turnOffLink() = outcome { activeLink = null }
+}
+
+class FakeStoresRepository : FakeBase(), StoresRepository {
+    val stores = MutableStateFlow<Map<String, List<StoreSuggestion>>>(emptyMap())
+    val suggested = mutableListOf<Triple<String, String, Long?>>()
+    val removed = mutableListOf<String>()
+    val reported = mutableListOf<Pair<String, ReportReason>>()
+
+    override fun observe(listId: String): Flow<List<StoreSuggestion>?> = stores.map { it[listId] }
+
+    override suspend fun refresh(listId: String, own: Boolean) = outcome { }
+
+    override suspend fun suggest(listId: String, own: Boolean, itemId: String, url: String, priceCents: Long?) = outcome {
+        suggested += Triple(itemId, url, priceCents)
+    }
+
+    override suspend fun remove(listId: String, own: Boolean, suggestionId: String) = outcome { removed += suggestionId }
+
+    override suspend fun report(listId: String, own: Boolean, suggestionId: String, reason: ReportReason, details: String?) =
+        outcome { reported += suggestionId to reason }
 }
 
 class FakePoolRepository : FakeBase(), PoolRepository {

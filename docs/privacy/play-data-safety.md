@@ -23,15 +23,15 @@ Google Play's Data safety section" (answer 10787469), read on 2026-12-05.
 providers acting for us (Cloudflare, Resend, the server host), which Play exempts.
 No data is used for advertising, marketing, analytics or profiling.
 
-| Category                 | Data type                    | Collected | Required or optional | Purposes                                                      | What it is                                                                                       |
-| ------------------------ | ---------------------------- | --------- | -------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Personal info            | Name                         | Yes       | Required             | App functionality, Account management                         | Account name, shown to friends                                                                   |
-| Personal info            | Email address                | Yes       | Required             | App functionality, Account management                         | Sign-in and account e-mails (verification, reset, price alerts)                                  |
-| Personal info            | User IDs                     | Yes       | Required             | App functionality, Account management                         | Internal account id; session id inside the access token                                          |
-| Financial info           | Other financial info         | Yes       | Optional             | App functionality                                             | Pool contributions the user declares (amount, message); no payment data passes through the app   |
-| App activity             | Other user-generated content | Yes       | Optional             | App functionality                                             | Lists, items, product links shared to the app, reports, feedback (sent through the website form) |
-| App activity             | Other actions                | Yes       | Optional             | App functionality                                             | Reservations, friend invites accepted, friend requests, friendships                              |
-| App info and performance | Diagnostics                  | Yes       | Required             | App functionality, Fraud prevention, security, and compliance | Server request logs (path, status; no IP or user agent since ADR-0034), kept ≤ 7 days            |
+| Category                 | Data type                    | Collected | Required or optional | Purposes                                                      | What it is                                                                                     |
+| ------------------------ | ---------------------------- | --------- | -------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Personal info            | Name                         | Yes       | Required             | App functionality, Account management                         | Account name, shown to friends                                                                 |
+| Personal info            | Email address                | Yes       | Required             | App functionality, Account management                         | Sign-in and account e-mails (verification, reset, price alerts)                                |
+| Personal info            | User IDs                     | Yes       | Required             | App functionality, Account management                         | Internal account id; session id inside the access token                                        |
+| Financial info           | Other financial info         | Yes       | Optional             | App functionality                                             | Pool contributions the user declares (amount, message); no payment data passes through the app |
+| App activity             | Other user-generated content | Yes       | Optional             | App functionality                                             | Lists, items, product and store links, reports, feedback (sent through the website form)       |
+| App activity             | Other actions                | Yes       | Optional             | App functionality                                             | Reservations, friend invites accepted, friend requests, friendships                            |
+| App info and performance | Diagnostics                  | Yes       | Required             | App functionality, Fraud prevention, security, and compliance | Server request logs (path, status; no IP or user agent since ADR-0034), kept ≤ 7 days          |
 
 Not collected by the app: location, phone number, address, contacts, photos or files, messages,
 calendar, health, web browsing history, installed apps, crash logs (no crash SDK), device or
@@ -49,4 +49,6 @@ collected from the app's user.
   declared.
 - **Required vs optional**: name, e-mail and ids are required to use the app; everything else
   exists only if the user creates it.
-- **Ephemeral processing**: none claimed.
+- **Ephemeral processing**: the product name typed while adding an item goes to the server to look for
+  suggestions and is not stored or logged (ADR-0041, ADR-0042). Declare "App activity > In-app search
+  history" as collected, processed ephemerally, optional, for App functionality [Provável].
