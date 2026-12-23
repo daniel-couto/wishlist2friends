@@ -29,12 +29,13 @@ class FriendWishlistScreenshotTest {
         compose.setContent {
             W2fTheme(darkTheme = false) {
                 FriendWishlistScreen(
-                    state = Loadable(FriendWishlistUi(sampleList(), setOf("i3"))),
+                    state = Loadable(FriendWishlistUi(sampleList(), setOf("i3"), mapOf("i1" to 2))),
                     actionError = null,
                     onRefresh = {},
                     onReserve = { reserved += it },
                     onCancel = {},
                     onOpenPool = {},
+                    onOpenStores = {},
                     onBack = {},
                 )
             }

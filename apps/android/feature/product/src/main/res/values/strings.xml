@@ -10,4 +10,37 @@
     <string name="product_done">Pronto</string>
     <string name="product_queued">Adicionado. Se estiver sem conexão, o item será enviado assim que a internet voltar.</string>
     <string name="product_share_no_link">Não encontramos um link no que foi compartilhado.</string>
+    <string name="product_back">Voltar</string>
+    <string name="product_new_item">Adicionar item</string>
+    <string name="product_search_label">Produto ou link da loja</string>
+    <string name="product_search_hint">Digite o nome para ver sugestões ou cole o link de qualquer loja.</string>
+    <string name="product_nothing_found">Ainda não conhecemos esse produto. Cole aqui o link dele em uma loja ou use uma descrição pessoal.</string>
+    <plurals name="product_suggestions_found">
+        <item quantity="one">%d sugestão. Confira modelo, tamanho e voltagem antes de escolher.</item>
+        <item quantity="other">%d sugestões. Confira modelo, tamanho e voltagem antes de escolher.</item>
+    </plurals>
+    <string name="product_read_link">Buscar dados</string>
+    <string name="product_use_personal">Usar descrição pessoal</string>
+    <string name="product_personal_title">Descrição pessoal</string>
+    <string name="product_personal_help">Escreva do seu jeito. O texto aparece só na sua lista, para quem pode vê-la, e nunca vira sugestão para outras pessoas.</string>
+    <string name="product_check_title">Confira antes de salvar</string>
+    <string name="product_check_help">Os dados vieram da página da loja. Corrija o que estiver errado.</string>
+    <string name="product_fill_help">Não encontramos o nome do produto na página. Preencha os dados abaixo; o link fica salvo no item.</string>
+    <string name="product_picked_no_price">Não conseguimos ler a loja agora, então o preço ficou em branco. Você pode preencher ou deixar assim.</string>
+    <string name="product_known">Já conhecemos este produto: vamos comparar o preço entre as lojas.</string>
+    <string name="product_similar">Parece com um produto que já conhecemos</string>
+    <string name="product_same_question">É o mesmo produto (mesma cor, tamanho e voltagem)?</string>
+    <string name="product_same_yes">Sim, é este</string>
+    <string name="product_same_no">Não, é outro</string>
+    <string name="product_name">Nome</string>
+    <string name="product_price">Preço (%1$s)</string>
+    <string name="product_price_invalid">Use números, por exemplo 1.299,90</string>
+    <string name="product_quantity">Quantidade</string>
+    <string name="product_quantity_invalid">De 1 a 99</string>
+    <string name="product_priority">Prioridade</string>
+    <string name="product_priority_high">Alta</string>
+    <string name="product_priority_medium">Média</string>
+    <string name="product_priority_low">Baixa</string>
+    <string name="product_note">Observação (cor, tamanho, voltagem…)</string>
+    <string name="product_save">Adicionar à lista</string>
 </resources>

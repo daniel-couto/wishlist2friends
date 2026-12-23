@@ -73,4 +73,13 @@ class SharedTextTest {
         assertNull(SharedText.firstUrl("sem link"))
         assertNull(SharedText.firstUrl(null))
     }
+
+    @Test
+    fun `tells a store link from a product name`() {
+        assertEquals("https://loja.example/p/1", SharedText.linkIn("https://loja.example/p/1"))
+        assertEquals("https://www.loja.com.br", SharedText.linkIn(" www.loja.com.br "))
+        assertEquals("https://loja.com.br/p/1", SharedText.linkIn("loja.com.br/p/1"))
+        assertNull(SharedText.linkIn("Cabo USB 2.0/3.0"))
+        assertNull(SharedText.linkIn("Fone JBL T.110"))
+    }
 }

@@ -12,6 +12,7 @@ import br.com.wish2friends.core.model.Priority
 import br.com.wish2friends.core.model.WishlistItem
 import br.com.wish2friends.core.testing.FakeFriendsRepository
 import br.com.wish2friends.core.testing.FakePoolRepository
+import br.com.wish2friends.core.testing.FakeStoresRepository
 import br.com.wish2friends.core.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -45,7 +46,7 @@ class FriendWishlistViewModelTest {
     private val friends = FakeFriendsRepository().apply { wishlists.value = mapOf("l1" to sampleList()) }
     private val pools = FakePoolRepository()
 
-    private fun viewModel() = FriendWishlistViewModel(SavedStateHandle(FriendWishlistRoute("l1")), friends, pools)
+    private fun viewModel() = FriendWishlistViewModel(SavedStateHandle(FriendWishlistRoute("l1")), friends, pools, FakeStoresRepository())
 
     @Test
     fun `marks items that have an open pool`() = runTest {

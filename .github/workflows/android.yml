@@ -43,15 +43,15 @@ jobs:
         run: ./gradlew assembleDebug testDebugUnitTest :core:model:test :core:network:test :konsist:test --continue
       - name: Screenshot tests (Roborazzi)
         if: success() || failure()
-        # Baselines live next to each test in src/test/screenshots. Without them the run records new
-        # ones and prints them, so they can be reviewed and committed.
+        # Baselines live next to each test in src/test/screenshots. When a screen has no baseline or no
+        # longer matches it, the run fails and prints the new pictures, to be reviewed and committed.
         run: |
-          if ls feature/*/src/test/screenshots/*.png >/dev/null 2>&1; then
-            ./gradlew verifyRoborazziDebug
-          else
-            ./gradlew recordRoborazziDebug
-            for f in feature/*/src/test/screenshots/*.png; do echo "::group::screenshot $f"; base64 -w0 "$f"; echo; echo "::endgroup::"; done
-          fi
+          ./gradlew verifyRoborazziDebug --continue && exit 0
+          ./gradlew recordRoborazziDebug --continue
+          git ls-files --modified --others --exclude-standard -- 'feature/*/src/test/screenshots/*.png' | while read -r f; do
+            echo "::group::screenshot $f"; base64 -w0 "$f"; echo; echo "::endgroup::"
+          done
+          exit 1
       - name: Release bundle (R8 shrinking, unsigned)
         if: success() || failure()
         # Debug builds skip R8; this catches a release that would crash from stripped classes.

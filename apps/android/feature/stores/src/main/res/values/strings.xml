@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stores_title">Outras lojas</string>
+    <string name="stores_back">Voltar</string>
+    <string name="stores_friend_lead">Viu este presente em outra loja ou mais barato? Sugira o link para quem também vai presentear.</string>
+    <string name="stores_owner_lead">Links que você e seus amigos sugeriram para este item. Você vê todos e pode remover os que não parecerem confiáveis.</string>
+    <string name="stores_check_yourself">Estes links são sugeridos por pessoas, não pelo Wish2Friends: ninguém confere a loja nem o preço. Antes de comprar, confira você mesmo o endereço, o vendedor e o preço. Na dúvida, não compre e denuncie o link.</string>
+    <string name="stores_empty">Ninguém sugeriu outra loja ainda.</string>
+    <string name="stores_suggested_by">Sugerido por %1$s · visto em %2$s</string>
+    <string name="stores_you">você</string>
+    <string name="stores_typed_price">%1$s (preço informado por quem sugeriu)</string>
+    <string name="stores_no_price">Sem preço informado</string>
+    <string name="stores_open">Abrir link</string>
+    <string name="stores_remove">Remover</string>
+    <string name="stores_remove_confirm">Remover este link de outra loja?</string>
+    <string name="stores_report">Denunciar link</string>
+    <string name="stores_report_details">Detalhes (opcional)</string>
+    <string name="stores_report_send">Enviar denúncia</string>
+    <string name="stores_reported">Obrigado. Vamos analisar a denúncia.</string>
+    <string name="stores_reason_fraud">Golpe ou fraude</string>
+    <string name="stores_reason_offensive">Conteúdo ofensivo</string>
+    <string name="stores_reason_spam">Spam</string>
+    <string name="stores_reason_other">Outro</string>
+    <string name="stores_add">Sugerir outra loja</string>
+    <string name="stores_url">Link do produto</string>
+    <string name="stores_url_hint">Cole o endereço completo da página do produto, começando com https://</string>
+    <string name="stores_price">Preço que você viu (opcional)</string>
+    <string name="stores_price_hint">Em reais, por exemplo 199,90.</string>
+    <string name="stores_price_invalid">Preço inválido. Use, por exemplo, 199,90.</string>
+    <string name="stores_send">Sugerir link</string>
+    <string name="stores_cancel">Cancelar</string>
+    <string name="stores_leave_title">Você vai sair do Wish2Friends</string>
+    <string name="stores_leave_destination">O link leva para:</string>
+    <string name="stores_leave_who">Sugerido por %1$s. O Wish2Friends não conferiu esta loja.</string>
+    <string name="stores_leave_tip_address">• Confira se o endereço acima é mesmo da loja que você conhece.</string>
+    <string name="stores_leave_tip_price">• Desconfie de preço muito abaixo do normal e de pagamento só por Pix para vendedor desconhecido.</string>
+    <string name="stores_leave_tip_doubt">• Na dúvida, não compre e denuncie o link.</string>
+    <string name="stores_leave_go">Abrir a loja</string>
+</resources>

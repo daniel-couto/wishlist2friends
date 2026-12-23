@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
+import br.com.wish2friends.core.data.repository.FriendRequestsRepository
 import br.com.wish2friends.core.data.repository.SessionRepository
 import br.com.wish2friends.core.designsystem.W2fTheme
 import br.com.wish2friends.feature.product.SharedText
@@ -17,6 +18,9 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
     @Inject
     lateinit var session: SessionRepository
+
+    @Inject
+    lateinit var friendRequests: FriendRequestsRepository
 
     /** A product link shared from another app, waiting for the person to be signed in. */
     private val pendingShare = mutableStateOf<String?>(null)
@@ -29,6 +33,7 @@ class MainActivity : ComponentActivity() {
             W2fTheme {
                 W2fApp(
                     session = session,
+                    friendRequests = friendRequests,
                     webBaseUrl = BuildConfig.API_BASE_URL,
                     pendingShare = pendingShare.value,
                     onShareHandled = { pendingShare.value = null },

@@ -15,6 +15,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,7 +33,28 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class AddFromShareRoute(val url: String)
 
+@Serializable
+data class AddItemRoute(val listId: String)
+
 fun NavGraphBuilder.productScreens(onDone: () -> Unit) {
+    composable<AddItemRoute> {
+        val viewModel: AddItemViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        LaunchedEffect(state.saved) { if (state.saved) onDone() }
+        AddItemScreen(
+            state,
+            AddItemActions(
+                onText = viewModel::onText,
+                onReadLink = viewModel::readLink,
+                onPick = viewModel::pick,
+                onDescribe = viewModel::describe,
+                onEdit = viewModel::edit,
+                onSave = viewModel::save,
+                onCloseForm = viewModel::closeForm,
+                onBack = onDone,
+            ),
+        )
+    }
     composable<AddFromShareRoute> {
         val viewModel: AddFromShareViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()

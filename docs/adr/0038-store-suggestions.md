@@ -58,4 +58,4 @@ reads itself; this is different: it is what people say, and the app must present
 - Data export includes `storeSuggestionsMade`; account deletion removes the person's suggestions.
 - When the owner or the author removes a reported link, its reports go too, so the maintainer may
   miss a pattern. Acceptable at this size; revisit with an admin screen for reports.
-- Android shows no "Outras lojas" yet (web only); the generated client gets the new endpoints.
+- Android shipped "Outras lojas" later (ADR-0042).

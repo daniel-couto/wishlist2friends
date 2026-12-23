@@ -9,8 +9,10 @@ import br.com.wish2friends.core.model.FriendInvite
 import br.com.wish2friends.core.model.FriendWishlist
 import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Me
+import br.com.wish2friends.core.model.NewItem
 import br.com.wish2friends.core.model.Pool
 import br.com.wish2friends.core.model.ProductPreview
+import br.com.wish2friends.core.model.ProductSuggestion
 import br.com.wish2friends.core.model.SafetyBriefing
 import br.com.wish2friends.core.model.Wishlist
 import br.com.wish2friends.core.model.WishlistDetail
@@ -22,6 +24,7 @@ import br.com.wish2friends.core.network.generated.models.DeclareContributionRequ
 import br.com.wish2friends.core.network.generated.models.ExtractRequest
 import br.com.wish2friends.core.network.generated.models.MobileRefreshRequest
 import br.com.wish2friends.core.network.generated.models.MobileSignInRequest
+import br.com.wish2friends.core.network.generated.models.ProductSearchRequest
 import br.com.wish2friends.core.network.generated.models.ReserveRequest
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -87,6 +90,12 @@ class DefaultWishlistRepository @Inject internal constructor(
         apiCall { api.wishlists.createWishlist(CreateWishlistRequest(title = title)) }
             .map(map::wishlist)
             .onSuccess { refreshMyLists() }
+
+    override suspend fun addItem(listId: String, item: NewItem): Result<Unit> =
+        apiCall { api.wishlists.addItem(listId, item.toRequest()) }
+            .asUnit()
+            // The item is saved: a failed refresh only means the list shows it a little later.
+            .onSuccess { refreshMyList(listId) }
 }
 
 @Singleton
@@ -97,6 +106,9 @@ class DefaultProductRepository @Inject internal constructor(
 ) : ProductRepository {
     override suspend fun preview(url: String): Result<ProductPreview> =
         apiCall { api.catalog.extractProduct(ExtractRequest(url)) }.map(map::preview)
+
+    override suspend fun search(query: String): Result<List<ProductSuggestion>> =
+        apiCall { api.catalog.searchProducts(ProductSearchRequest(query)) }.map { it.items.map(map::suggestion) }
 
     override fun queueAdd(listId: String, url: String, title: String?) {
         workManager.enqueue(AddItemWorker.request(listId, url, title))

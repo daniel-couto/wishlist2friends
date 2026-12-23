@@ -12,7 +12,7 @@ class ArchitectureTest {
 
     @Test
     fun `features never import another feature`() {
-        val features = listOf("auth", "wishlist", "product", "friends", "pool")
+        val features = listOf("auth", "wishlist", "product", "friends", "pool", "stores")
         features.forEach { feature ->
             Konsist.scopeFromModule("feature/$feature").files.assertFalse(additionalMessage = "feature/$feature") { file ->
                 file.imports.any { import ->

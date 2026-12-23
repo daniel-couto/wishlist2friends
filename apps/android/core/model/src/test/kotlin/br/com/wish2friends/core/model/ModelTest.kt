@@ -1,5 +1,6 @@
 package br.com.wish2friends.core.model
 
+import java.time.ZoneId
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,6 +13,18 @@ class ModelTest {
         assertEquals(1200L, Money.parseBrl("12"))
         assertEquals(1250L, Money.parseBrl("12,5"))
         assertEquals(123456L, Money.parseBrl("R$ 1.234,56"))
+        assertEquals(129900L, Money.parseBrl("1.299"))
+    }
+
+    @Test
+    fun `a dot typed as the decimal separator is not read as thousands`() {
+        assertEquals(1250L, Money.parseBrl("12.50"))
+        assertEquals(129990L, Money.parseBrl("1299.90"))
+    }
+
+    @Test
+    fun `an amount prefilled in a field parses back to itself`() {
+        listOf(5L, 1250L, 129900L).forEach { assertEquals(it, Money.parseBrl(Money(it).toInput())) }
     }
 
     @Test
@@ -20,12 +33,21 @@ class ModelTest {
         assertNull(Money.parseBrl("-3"))
         assertNull(Money.parseBrl("1,234"))
         assertNull(Money.parseBrl("abc"))
+        assertNull(Money.parseBrl(""))
+        assertNull(Money.parseBrl("99999999999999999999"))
     }
 
     @Test
     fun `formats BRL with the Brazilian locale`() {
         // NumberFormat uses a non-breaking space after the symbol.
         assertEquals("R$ 12,50", Money(1250).format())
+    }
+
+    @Test
+    fun `timestamps become days in the phone's time zone`() {
+        val saoPaulo = ZoneId.of("America/Sao_Paulo")
+        assertEquals("23/12/2026", formatDay("2026-12-24T01:30:00.000Z", saoPaulo))
+        assertEquals("", formatDay("yesterday", saoPaulo))
     }
 
     @Test

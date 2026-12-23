@@ -2,12 +2,18 @@ package br.com.wish2friends.core.data.repository
 
 import br.com.wish2friends.core.model.Friend
 import br.com.wish2friends.core.model.FriendInvite
+import br.com.wish2friends.core.model.FriendRequest
 import br.com.wish2friends.core.model.FriendWishlist
 import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Me
+import br.com.wish2friends.core.model.NewItem
 import br.com.wish2friends.core.model.Pool
 import br.com.wish2friends.core.model.ProductPreview
+import br.com.wish2friends.core.model.ProductSuggestion
+import br.com.wish2friends.core.model.ReportReason
+import br.com.wish2friends.core.model.RequestLink
 import br.com.wish2friends.core.model.SafetyBriefing
+import br.com.wish2friends.core.model.StoreSuggestion
 import br.com.wish2friends.core.model.Wishlist
 import br.com.wish2friends.core.model.WishlistDetail
 import kotlinx.coroutines.flow.Flow
@@ -39,10 +45,15 @@ interface WishlistRepository {
     suspend fun refreshMyList(id: String): Result<Unit>
 
     suspend fun createList(title: String): Result<Wishlist>
+
+    suspend fun addItem(listId: String, item: NewItem): Result<Unit>
 }
 
 interface ProductRepository {
     suspend fun preview(url: String): Result<ProductPreview>
+
+    /** Known products whose name matches what is being typed, best match first. */
+    suspend fun search(query: String): Result<List<ProductSuggestion>>
 
     /** Queues the item; it is sent when there is a connection, even if the app is closed. */
     fun queueAdd(listId: String, url: String, title: String?)
@@ -66,6 +77,44 @@ interface FriendsRepository {
     suspend fun reserve(listId: String, itemId: String, quantity: Int): Result<Unit>
 
     suspend fun cancelReservation(listId: String, itemId: String): Result<Unit>
+}
+
+/**
+ * Friendship requests through the reusable link (ADR-0040). They carry other people's e-mails, so
+ * they stay in memory and are never written to the offline cache.
+ */
+interface FriendRequestsRepository {
+    val waiting: StateFlow<List<FriendRequest>>
+
+    suspend fun refresh(): Result<Unit>
+
+    suspend fun approve(id: String): Result<Unit>
+
+    suspend fun decline(id: String): Result<Unit>
+
+    /** The active link, or null when there is none. */
+    suspend fun link(): Result<RequestLink?>
+
+    /** Creates the link; an older one stops working. */
+    suspend fun createLink(): Result<RequestLink>
+
+    suspend fun turnOffLink(): Result<Unit>
+}
+
+/**
+ * "Outras lojas" (ADR-0038). [own] says whether the list belongs to the person: the API has one
+ * path for the owner and another for friends.
+ */
+interface StoresRepository {
+    fun observe(listId: String): Flow<List<StoreSuggestion>?>
+
+    suspend fun refresh(listId: String, own: Boolean): Result<Unit>
+
+    suspend fun suggest(listId: String, own: Boolean, itemId: String, url: String, priceCents: Long?): Result<Unit>
+
+    suspend fun remove(listId: String, own: Boolean, suggestionId: String): Result<Unit>
+
+    suspend fun report(listId: String, own: Boolean, suggestionId: String, reason: ReportReason, details: String?): Result<Unit>
 }
 
 interface PoolRepository {

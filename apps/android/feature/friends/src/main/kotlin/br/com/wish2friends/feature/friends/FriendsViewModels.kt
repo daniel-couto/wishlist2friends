@@ -7,11 +7,13 @@ import androidx.navigation.toRoute
 import br.com.wish2friends.core.data.repository.FriendsRepository
 import br.com.wish2friends.core.data.repository.PoolRepository
 import br.com.wish2friends.core.data.repository.Refresher
+import br.com.wish2friends.core.data.repository.StoresRepository
 import br.com.wish2friends.core.model.AppError
 import br.com.wish2friends.core.model.Friend
 import br.com.wish2friends.core.model.FriendWishlist
 import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Loadable
+import br.com.wish2friends.core.model.countByItem
 import br.com.wish2friends.core.model.toAppError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -71,22 +73,35 @@ class FriendListsViewModel @Inject constructor(
     fun refresh() = refresher.refresh()
 }
 
-data class FriendWishlistUi(val list: FriendWishlist, val itemsWithPool: Set<String>)
+data class FriendWishlistUi(
+    val list: FriendWishlist,
+    val itemsWithPool: Set<String>,
+    /** How many other stores were suggested for each item. */
+    val storeCounts: Map<String, Int> = emptyMap(),
+)
 
 @HiltViewModel
 class FriendWishlistViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val friends: FriendsRepository,
     private val pools: PoolRepository,
+    private val stores: StoresRepository,
 ) : ViewModel() {
     val listId: String = savedStateHandle.toRoute<FriendWishlistRoute>().id
 
-    private val cached = combine(friends.observeFriendWishlist(listId), pools.observePools(listId)) { list, poolList ->
-        list?.let { FriendWishlistUi(it, poolList.orEmpty().filter { p -> p.open }.map { p -> p.itemId }.toSet()) }
+    private val cached = combine(
+        friends.observeFriendWishlist(listId),
+        pools.observePools(listId),
+        stores.observe(listId),
+    ) { list, poolList, storeList ->
+        list?.let {
+            FriendWishlistUi(it, poolList.orEmpty().filter { p -> p.open }.map { p -> p.itemId }.toSet(), storeList.countByItem())
+        }
     }
     private val refresher = Refresher(viewModelScope, cached) {
-        // Pools are a bonus on this screen: their failure must not hide the list.
+        // Pools and other stores are a bonus on this screen: their failure must not hide the list.
         pools.refreshPools(listId)
+        stores.refresh(listId, own = false)
         friends.refreshFriendWishlist(listId)
     }
     val state: StateFlow<Loadable<FriendWishlistUi>> = refresher.state

@@ -11,16 +11,20 @@ import br.com.wish2friends.core.data.auth.EncryptedTokenStore
 import br.com.wish2friends.core.data.auth.KeystoreTokenCipher
 import br.com.wish2friends.core.data.cache.CacheDatabase
 import br.com.wish2friends.core.data.cache.SnapshotDao
+import br.com.wish2friends.core.data.repository.DefaultFriendRequestsRepository
 import br.com.wish2friends.core.data.repository.DefaultFriendsRepository
 import br.com.wish2friends.core.data.repository.DefaultPoolRepository
 import br.com.wish2friends.core.data.repository.DefaultProductRepository
 import br.com.wish2friends.core.data.repository.DefaultSessionRepository
+import br.com.wish2friends.core.data.repository.DefaultStoresRepository
 import br.com.wish2friends.core.data.repository.DefaultWishlistRepository
+import br.com.wish2friends.core.data.repository.FriendRequestsRepository
 import br.com.wish2friends.core.data.repository.FriendsRepository
 import br.com.wish2friends.core.data.repository.Mappers
 import br.com.wish2friends.core.data.repository.PoolRepository
 import br.com.wish2friends.core.data.repository.ProductRepository
 import br.com.wish2friends.core.data.repository.SessionRepository
+import br.com.wish2friends.core.data.repository.StoresRepository
 import br.com.wish2friends.core.data.repository.WishlistRepository
 import br.com.wish2friends.core.network.ApiClient
 import dagger.Binds
@@ -94,6 +98,12 @@ internal interface DataBinds {
 
     @Binds
     fun friends(impl: DefaultFriendsRepository): FriendsRepository
+
+    @Binds
+    fun friendRequests(impl: DefaultFriendRequestsRepository): FriendRequestsRepository
+
+    @Binds
+    fun stores(impl: DefaultStoresRepository): StoresRepository
 
     @Binds
     fun pools(impl: DefaultPoolRepository): PoolRepository

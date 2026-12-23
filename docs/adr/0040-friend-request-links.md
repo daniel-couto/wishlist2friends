@@ -40,7 +40,8 @@ with the friend that it was really them who clicked.
 - Someone who impersonates a friend can still be approved by an owner who skips the check.
 - An owner who does not open the app may miss requests until they expire.
 - Privacy policy and data map list the new data. Migration 0011 only adds tables.
-- Android has no screen for this yet; the link opens on the website.
+- On Android the owner manages the link and the requests in the app (ADR-0042); the link itself
+  opens on the website.
 
 ## Alternatives
 
