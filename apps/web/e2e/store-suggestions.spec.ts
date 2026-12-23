@@ -22,7 +22,7 @@ test('outras lojas: a friend suggests a link, the leaving warning shows it, the 
   await anaPage.getByLabel('Quem pode ver').selectOption('friends');
   await anaPage.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(anaPage.getByText('Amigos · ')).toBeVisible();
-  await anaPage.getByRole('button', { name: 'Preencher manualmente' }).click();
+  await anaPage.getByRole('button', { name: 'Usar descrição pessoal' }).click();
   await anaPage.getByLabel('Nome', { exact: true }).fill('Fone de ouvido');
   await anaPage.getByRole('button', { name: 'Adicionar à lista' }).click();
   await expect(anaPage.getByRole('heading', { name: 'Fone de ouvido' })).toBeVisible();

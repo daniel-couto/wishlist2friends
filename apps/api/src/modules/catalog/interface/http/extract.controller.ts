@@ -8,6 +8,7 @@ import { IMAGE_SIGNER, type ImageUrlSigner } from '../../../../shared/net/image-
 import { AuthGuard, User, type CurrentUser } from '../../../identity/interface/http/auth.guard.js';
 import type { CatalogMatch } from '../../application/catalog-matching.js';
 import { MatchProduct } from '../../application/match-product.js';
+import { RecentPages } from '../../application/recent-pages.js';
 import {
   ExtractProductFromUrl,
   type ExtractProductError,
@@ -68,6 +69,7 @@ export class ExtractController {
   constructor(
     private readonly extract: ExtractProductFromUrl,
     private readonly match: MatchProduct,
+    private readonly pages: RecentPages,
     @Inject(IMAGE_SIGNER) private readonly signer: ImageUrlSigner,
   ) {}
 
@@ -87,6 +89,7 @@ export class ExtractController {
     const result = await this.extract.execute(body.url);
     if (result.ok) {
       const { product, url } = result.value;
+      this.pages.remember(url, product);
       const match = product.title
         ? await this.match.execute(
             url,

@@ -4,6 +4,7 @@ import {
   InMemoryProductRepository,
 } from '../infrastructure/in-memory-catalog.repositories.js';
 import { LinkToCatalog, type LinkInput } from './link-to-catalog.js';
+import { RecentPages } from './recent-pages.js';
 
 let n = 0;
 const ids = { next: () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}` };
@@ -13,7 +14,8 @@ const clock = { now: () => now };
 function setup() {
   const products = new InMemoryProductRepository();
   const offers = new InMemoryOfferRepository();
-  return { products, offers, link: new LinkToCatalog(products, offers, clock, ids) };
+  const pages = new RecentPages(clock);
+  return { products, offers, pages, link: new LinkToCatalog(products, offers, clock, ids, pages) };
 }
 
 const input = (
@@ -109,6 +111,30 @@ describe('LinkToCatalog', () => {
       }),
     );
     expect(variant.productId).not.toBe(a.productId);
+  });
+
+  it('lists the product with the store page title, not the text the user typed', async () => {
+    const { link, products, pages } = setup();
+    pages.remember('https://www.loja-a.com.br/p/1', {
+      title: { value: 'Air Fryer Mondial 4L 110V', source: 'json_ld' },
+      priceCents: { value: 39_990, source: 'json_ld' },
+    });
+    const r = await link.execute(input({ facts: { title: 'Fritadeira da minha mãe' } }));
+    expect(products.rows.get(r.productId)?.isListed).toBe(true);
+    expect(products.rows.get(r.productId)?.snapshot().title).toBe('Air Fryer Mondial 4L 110V');
+  });
+
+  it('keeps a product unlisted while no store page was read for it', async () => {
+    const { link, products, pages } = setup();
+    const r = await link.execute(input({ facts: { title: 'Remédio da minha mãe' } }));
+    expect(products.rows.get(r.productId)?.isListed).toBe(false);
+    // Someone else pastes the same link and this time the page is read.
+    pages.remember('https://www.loja-a.com.br/p/1', {
+      title: { value: 'Air Fryer Mondial 4L 110V', source: 'json_ld' },
+      gtin: { value: '7891234567895', source: 'json_ld' },
+    });
+    await link.execute(input());
+    expect(products.rows.get(r.productId)?.snapshot().title).toBe('Air Fryer Mondial 4L 110V');
   });
 
   it('does not treat a price typed by hand as a store observation', async () => {

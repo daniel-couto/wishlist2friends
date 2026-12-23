@@ -85,6 +85,13 @@
       "when": 1797973158749,
       "tag": "0011_friend_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798065297492,
+      "tag": "0012_listed_products",
+      "breakpoints": true
     }
   ]
 }

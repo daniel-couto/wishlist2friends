@@ -1,9 +1,11 @@
 import type { Clock, IdGenerator } from '../../../shared/kernel/clock.js';
 import type { Offer } from '../domain/offer.js';
 import { PRICE_DROPPED } from './catalog-events.js';
-import { pricePointFor } from './catalog-matching.js';
+import { canonicalProduct, pricePointFor } from './catalog-matching.js';
+import type { ExtractedProduct } from '@w2f/extractors';
 import type { ExtractProductError, ExtractProductFromUrl } from './extract-product.js';
-import type { OfferRepository } from './ports/catalog-repositories.js';
+import type { OfferRepository, ProductRepository } from './ports/catalog-repositories.js';
+import { listingFrom } from './recent-pages.js';
 
 /** Failures that will not fix themselves: stop monitoring until the store or the link changes. */
 const PERMANENT: ReadonlySet<ExtractProductError['kind']> = new Set([
@@ -30,6 +32,7 @@ export interface RefreshReport {
 export class RefreshOfferPrices {
   constructor(
     private readonly offers: OfferRepository,
+    private readonly products: ProductRepository,
     private readonly extract: ExtractProductFromUrl,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
@@ -89,6 +92,17 @@ export class RefreshOfferPrices {
         ? [{ id: this.ids.next(), type: PRICE_DROPPED, occurredAt: now, payload: drop }]
         : [],
     });
+    await this.list(offer.productId, p, now);
     return drop ? 'dropped' : 'updated';
+  }
+
+  /** A product known only by typed text gets the store's title, so it can be suggested. */
+  private async list(productId: string, page: ExtractedProduct, now: Date): Promise<void> {
+    const listing = listingFrom(page);
+    if (!listing) return;
+    const product = await canonicalProduct(this.products, productId);
+    if (!product || product.isListed) return;
+    product.list(listing, now);
+    await this.products.save(product);
   }
 }

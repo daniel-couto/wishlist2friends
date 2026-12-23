@@ -48,11 +48,9 @@ export class ProductAdmin {
     const now = this.clock.now();
     const p = current.snapshot();
     // The split product keeps the title but none of the identifiers that caused the bad link.
-    const product = Product.create(
-      this.ids.next(),
-      { title: p.title, brand: p.brand, gtin: null, mpn: null, imageUrl: p.imageUrl },
-      now,
-    );
+    const facts = { title: p.title, brand: p.brand, gtin: null, mpn: null, imageUrl: p.imageUrl };
+    const product = Product.create(this.ids.next(), facts, now);
+    if (current.isListed) product.list(facts, now);
     await this.products.save(product);
     offer.moveToProduct(product.id, now);
     await this.offers.save(offer);

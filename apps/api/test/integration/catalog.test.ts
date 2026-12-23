@@ -1,6 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import {
   PriceHistorySchema,
+  ProductSearchResultSchema,
   SharedWishlistSchema,
   WishlistDetailSchema,
   WishlistItemSchema,
@@ -13,8 +14,11 @@ import type { ExtractProductFromUrl } from '../../src/modules/catalog/applicatio
 import { MatchProduct } from '../../src/modules/catalog/application/match-product.js';
 import {
   OFFER_REPOSITORY,
+  PRODUCT_REPOSITORY,
   type OfferRepository,
+  type ProductRepository,
 } from '../../src/modules/catalog/application/ports/catalog-repositories.js';
+import { RecentPages } from '../../src/modules/catalog/application/recent-pages.js';
 import { RefreshOfferPrices } from '../../src/modules/catalog/application/refresh-offer-prices.js';
 import { PriceAlerts } from '../../src/modules/wishlist/wishlist.public.js';
 import { DATABASE, type Database } from '../../src/shared/db/database.js';
@@ -54,6 +58,19 @@ const addItem = async (s: TestSession, listId: string, body: Record<string, unkn
   });
   expect(res.statusCode).toBe(201);
   return WishlistItemSchema.parse(res.json());
+};
+
+/** What POST /v1/extract does after reading a store page. */
+const readPage = (url: string, title: string, priceCents: number) =>
+  app.get(RecentPages).remember(url, {
+    title: { value: title, source: 'json_ld' },
+    priceCents: { value: priceCents, source: 'json_ld' },
+  });
+
+const search = async (s: TestSession, query: string) => {
+  const res = await s.request('POST', '/v1/products/search', { query });
+  expect(res.statusCode).toBe(200);
+  return ProductSearchResultSchema.parse(res.json()).items;
 };
 
 const detail = async (s: TestSession, listId: string) =>
@@ -109,6 +126,14 @@ describe('global catalog', () => {
   });
 
   it('suggests a similar title for confirmation, but never a different variant', async () => {
+    const readUrl = 'https://www.loja-d.com.br/airfryer';
+    readPage(readUrl, 'Air Fryer Mondial 4L 110V', 39_990);
+    await addItem(ana, (await createList(ana)).id, {
+      title: 'Air Fryer',
+      brand: 'Mondial',
+      url: readUrl,
+      priceCents: 39_990,
+    });
     const match = app.get(MatchProduct);
     const facts = (title: string) => ({
       title,
@@ -150,6 +175,80 @@ describe('global catalog', () => {
   });
 });
 
+describe('product search', () => {
+  it('finds products by the start of each word, without accents, and with a typo', async () => {
+    const list = await createList(ana);
+    const url = 'https://www.loja-a.com.br/liquidificador';
+    readPage(url, 'Liquidificador Philips Walita Preto 220V', 25_000);
+    await addItem(ana, list.id, { title: 'Meu liquidificador', url, priceCents: 25_000 });
+
+    for (const query of ['liquidif', 'PRÉTO walita', 'liquidificador 220 v', 'liquidifcador']) {
+      const [hit] = await search(bia, query);
+      expect(hit, query).toMatchObject({
+        title: 'Liquidificador Philips Walita Preto 220V',
+        url,
+        storeDomain: 'loja-a.com.br',
+      });
+      expect(Object.keys(hit!).sort()).toEqual([
+        'brand',
+        'imageProxyUrl',
+        'imageUrl',
+        'productId',
+        'storeDomain',
+        'title',
+        'url',
+      ]);
+    }
+    expect(await search(bia, 'geladeira')).toEqual([]);
+    expect(await search(bia, '%% ..')).toEqual([]);
+  });
+
+  it('never suggests a personal description, nor text typed over an unread link', async () => {
+    const list = await createList(ana);
+    await addItem(ana, list.id, { title: 'Remédio da minha mãe' });
+    await addItem(ana, list.id, {
+      title: 'Remédio controlado do meu pai',
+      url: 'https://www.farmacia.com.br/p/9',
+      priceCents: 5_000,
+    });
+    expect(await search(bia, 'remédio')).toEqual([]);
+    expect(await search(ana, 'remédio')).toEqual([]);
+    const match = await app
+      .get(MatchProduct)
+      .execute(
+        'https://www.outra.com.br/9',
+        { title: 'Remédio controlado do pai', brand: null, gtin: null, mpn: null, imageUrl: null },
+        5_000,
+      );
+    expect(match).toBeNull();
+  });
+
+  it('adding a suggested product reuses its offer', async () => {
+    const url = 'https://www.loja-a.com.br/kindle';
+    readPage(url, 'Kindle Paperwhite 16 GB', 79_900);
+    const first = await addItem(ana, (await createList(ana)).id, {
+      title: 'Kindle Paperwhite 16 GB',
+      url,
+      priceCents: 79_900,
+    });
+    const [hit] = await search(bia, 'kindle');
+    const second = await addItem(bia, (await createList(bia)).id, {
+      title: hit!.title,
+      url: hit!.url,
+      confirmedProductId: hit!.productId,
+    });
+    expect(second).toMatchObject({ offerId: first.offerId, matchMethod: 'same_url' });
+  });
+
+  it('is for signed-in users and validates the query', async () => {
+    const anon = await new TestSession(app).request('POST', '/v1/products/search', {
+      query: 'kindle',
+    });
+    expect(anon.statusCode).toBe(401);
+    expect((await ana.request('POST', '/v1/products/search', { query: 'k' })).statusCode).toBe(400);
+  });
+});
+
 describe('price monitoring and alerts', () => {
   it('refreshes due offers, keeps history, and e-mails an alert once', async () => {
     const list = await createList(ana);
@@ -184,6 +283,7 @@ describe('price monitoring and alerts', () => {
     } as unknown as ExtractProductFromUrl;
     const job = new RefreshOfferPrices(
       app.get<OfferRepository>(OFFER_REPOSITORY),
+      app.get<ProductRepository>(PRODUCT_REPOSITORY),
       extract,
       { now: () => new Date() },
       { next: () => crypto.randomUUID() },

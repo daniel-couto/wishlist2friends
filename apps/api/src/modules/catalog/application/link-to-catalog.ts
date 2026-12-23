@@ -16,6 +16,7 @@ import {
   type OfferRepository,
   type ProductRepository,
 } from './ports/catalog-repositories.js';
+import type { RecentPages } from './recent-pages.js';
 
 export interface LinkInput {
   /** Normalized product URL. */
@@ -46,6 +47,7 @@ export class LinkToCatalog {
     private readonly offers: OfferRepository,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
+    private readonly pages: RecentPages,
   ) {}
 
   async execute(input: LinkInput): Promise<CatalogLink> {
@@ -62,9 +64,14 @@ export class LinkToCatalog {
 
   private async link(input: LinkInput): Promise<CatalogLink> {
     const now = this.clock.now();
+    const listing = this.pages.listingOf(input.url);
     const existing = await this.offers.findByUrl(input.url);
     if (existing) {
       const product = await canonicalProduct(this.products, existing.productId);
+      if (product && listing && !product.isListed) {
+        product.list(listing, now);
+        await this.products.save(product);
+      }
       if (input.observed) await this.recordObservation(existing, input.observed);
       return {
         offerId: existing.id,
@@ -94,6 +101,7 @@ export class LinkToCatalog {
     } else {
       product = Product.create(this.ids.next(), input.facts, now);
     }
+    if (listing) product.list(listing, now);
     await this.products.save(product);
 
     const offer = Offer.create(

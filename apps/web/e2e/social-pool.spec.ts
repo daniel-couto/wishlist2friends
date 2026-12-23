@@ -53,7 +53,7 @@ test('friends: invite, see a friends-only list, pay a pool by Pix and get it con
   await anaPage.getByLabel('Quem pode ver').selectOption('friends');
   await anaPage.getByRole('button', { name: 'Salvar', exact: true }).click();
   await expect(anaPage.getByText('Amigos · ')).toBeVisible();
-  await anaPage.getByRole('button', { name: 'Preencher manualmente' }).click();
+  await anaPage.getByRole('button', { name: 'Usar descrição pessoal' }).click();
   await anaPage.getByLabel('Nome', { exact: true }).fill('Geladeira');
   await anaPage.getByLabel('Preço').fill('3.000,00');
   await anaPage.getByRole('button', { name: 'Adicionar à lista' }).click();

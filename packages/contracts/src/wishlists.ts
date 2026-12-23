@@ -260,6 +260,27 @@ export const ProductPreviewSchema = z
   .describe('Facts read from the page. The user reviews and edits them before adding the item.')
   .meta({ id: 'ProductPreview' });
 
+export const ProductSearchRequestSchema = z
+  .object({ query: z.string().trim().min(2).max(100) })
+  .meta({ id: 'ProductSearchRequest' });
+
+export const ProductSuggestionSchema = z
+  .object({
+    productId: z.uuid(),
+    title: z.string(),
+    brand: z.string().nullable(),
+    imageUrl: z.string().nullable(),
+    imageProxyUrl: z.string().nullable(),
+    url: z.string().describe('Store page to read again (POST /v1/extract) when picked'),
+    storeDomain: z.string(),
+  })
+  .describe('A catalog product read from a store page. Never says who added it.')
+  .meta({ id: 'ProductSuggestion' });
+
+export const ProductSearchResultSchema = z
+  .object({ items: z.array(ProductSuggestionSchema) })
+  .meta({ id: 'ProductSearchResult' });
+
 export const PriceHistorySchema = z
   .object({
     offer: OfferSummarySchema,
@@ -300,6 +321,9 @@ export type Availability = z.infer<typeof AvailabilitySchema>;
 export type ExtractionSource = z.infer<typeof ExtractionSourceSchema>;
 export type OfferSummary = z.infer<typeof OfferSummarySchema>;
 export type MatchMethod = z.infer<typeof MatchMethodSchema>;
+export type ProductSearchRequest = z.infer<typeof ProductSearchRequestSchema>;
+export type ProductSuggestion = z.infer<typeof ProductSuggestionSchema>;
+export type ProductSearchResult = z.infer<typeof ProductSearchResultSchema>;
 export type PriceHistory = z.infer<typeof PriceHistorySchema>;
 export type MergeProductsRequest = z.infer<typeof MergeProductsRequestSchema>;
 export type ProductRef = z.infer<typeof ProductRefSchema>;

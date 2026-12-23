@@ -209,6 +209,73 @@
         }
       }
     },
+    "/v1/products/search": {
+      "post": {
+        "operationId": "searchProducts",
+        "tags": [
+          "catalog"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Known products for autocomplete, best match first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductSearchResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Query too short or too long",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/offers/{offerId}/price-history": {
       "get": {
         "operationId": "getPriceHistory",
@@ -5034,6 +5101,19 @@
           "url"
         ]
       },
+      "ProductSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
       "MergeProductsRequest": {
         "type": "object",
         "properties": {
@@ -5982,6 +6062,64 @@
           "preorder",
           "unknown"
         ]
+      },
+      "ProductSearchResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductSuggestion"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "ProductSuggestion": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "brand": {
+            "nullable": true,
+            "type": "string"
+          },
+          "imageUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "imageProxyUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Store page to read again (POST /v1/extract) when picked"
+          },
+          "storeDomain": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "title",
+          "brand",
+          "imageUrl",
+          "imageProxyUrl",
+          "url",
+          "storeDomain"
+        ],
+        "additionalProperties": false,
+        "description": "A catalog product read from a store page. Never says who added it."
       },
       "PriceHistory": {
         "type": "object",

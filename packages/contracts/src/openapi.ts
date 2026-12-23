@@ -13,6 +13,8 @@ import {
   PriceHistorySchema,
   ProductPreviewSchema,
   ProductRefSchema,
+  ProductSearchRequestSchema,
+  ProductSearchResultSchema,
   ReserveRequestSchema,
   SharedWishlistSchema,
   UpdateItemRequestSchema,
@@ -119,6 +121,23 @@ export function buildOpenApiDocument(
             '422': problem('Store does not allow automated reading'),
             '429': problem('Too many requests'),
             '502': problem('Store page unreachable'),
+          },
+        },
+      },
+      '/v1/products/search': {
+        post: {
+          operationId: 'searchProducts',
+          tags: ['catalog'],
+          security: session,
+          requestBody: body(ProductSearchRequestSchema),
+          responses: {
+            '200': json(
+              'Known products for autocomplete, best match first',
+              ProductSearchResultSchema,
+            ),
+            '400': problem('Query too short or too long'),
+            ...authErrors,
+            '429': problem('Too many requests'),
           },
         },
       },

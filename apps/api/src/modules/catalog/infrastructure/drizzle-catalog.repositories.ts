@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, isNull, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
 import { isUniqueViolation } from '../../../shared/db/pg-errors.js';
 import type { DomainEvent } from '../../../shared/kernel/domain-event.js';
@@ -13,6 +13,9 @@ import {
 import { Offer } from '../domain/offer.js';
 import { Product } from '../domain/product.js';
 import { offers, pricePoints, products } from './catalog.schema.js';
+
+/** Minimum word similarity for a misspelled query (0 to 1). */
+const TYPO_THRESHOLD = 0.6;
 
 const toProduct = (row: typeof products.$inferSelect): Product => Product.restore({ ...row });
 const toOffer = (row: typeof offers.$inferSelect): Offer => Offer.restore({ ...row });
@@ -45,6 +48,33 @@ export class DrizzleProductRepository implements ProductRepository {
     return rows.map(toProduct);
   }
 
+  async searchListed(normalizedQuery: string, limit: number): Promise<Product[]> {
+    // Normalized text has only letters, digits, spaces and the dot of "1.5l".
+    const words = normalizedQuery.split(' ').slice(0, 10);
+    const everyWord = and(
+      ...words.map((w) => sql`${products.normalizedTitle} ~ ${`\\m${w.replace(/\./g, '\\.')}`}`),
+    )!;
+    const wordSimilarity = sql<number>`word_similarity(${normalizedQuery}, ${products.normalizedTitle})`;
+    const rows = await this.db.transaction(async (tx) => {
+      await tx.execute(
+        sql`select set_config('pg_trgm.word_similarity_threshold', ${String(TYPO_THRESHOLD)}, true)`,
+      );
+      return tx
+        .select()
+        .from(products)
+        .where(
+          and(
+            isNotNull(products.listedAt),
+            isNull(products.mergedIntoId),
+            or(everyWord, sql`${products.normalizedTitle} %> ${normalizedQuery}`),
+          ),
+        )
+        .orderBy(desc(everyWord), desc(wordSimilarity), sql`length(${products.title})`, products.id)
+        .limit(limit);
+    });
+    return rows.map(toProduct);
+  }
+
   async findSimilarTitles(normalizedTitle: string, minSimilarity: number, limit: number) {
     const similarity = sql<number>`similarity(${products.normalizedTitle}, ${normalizedTitle})`;
     // `%` uses the trigram index; the threshold is applied again on the exact score.
@@ -56,7 +86,11 @@ export class DrizzleProductRepository implements ProductRepository {
         .select({ product: products, similarity })
         .from(products)
         .where(
-          and(sql`${products.normalizedTitle} % ${normalizedTitle}`, isNull(products.mergedIntoId)),
+          and(
+            sql`${products.normalizedTitle} % ${normalizedTitle}`,
+            isNull(products.mergedIntoId),
+            isNotNull(products.listedAt),
+          ),
         )
         .orderBy(desc(similarity))
         .limit(limit);
