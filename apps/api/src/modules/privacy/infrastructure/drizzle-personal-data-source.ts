@@ -1,7 +1,11 @@
 import { and, eq, inArray, or } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
 import { feedback } from '../../feedback/infrastructure/feedback.schema.js';
-import { giftNotes, giftNotices } from '../../giving/infrastructure/giving.schema.js';
+import {
+  giftNoteReports,
+  giftNotes,
+  giftNotices,
+} from '../../giving/infrastructure/giving.schema.js';
 import { accounts, sessions, users } from '../../identity/infrastructure/identity.schema.js';
 import {
   paymentDetailChanges,
@@ -217,6 +221,15 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       .from(giftNotes)
       .innerJoin(users, eq(users.id, giftNotes.fromUserId))
       .where(eq(giftNotes.toUserId, userId));
+    const noteReports = await this.db
+      .select({
+        message: giftNoteReports.message,
+        reason: giftNoteReports.reason,
+        details: giftNoteReports.details,
+        createdAt: giftNoteReports.createdAt,
+      })
+      .from(giftNoteReports)
+      .where(eq(giftNoteReports.reporterId, userId));
     const briefings = await this.db
       .select({
         role: safetyBriefingAcceptances.role,
@@ -265,6 +278,7 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       giftNotesReceived: notesReceived.flatMap(({ message, deliveredAt, ...n }) =>
         message !== null && deliveredAt !== null ? [{ ...n, message, deliveredAt }] : [],
       ),
+      giftNoteReportsMade: noteReports,
       safetyBriefingsAccepted: briefings,
     };
   }

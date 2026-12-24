@@ -18,4 +18,10 @@
         <item quantity="one">%d item</item>
         <item quantity="other">%d itens</item>
     </plurals>
+    <string name="wishlist_notes_title">Bilhetes que vieram com presentes</string>
+    <string name="wishlist_note_from">%1$s, com “%2$s”, em %3$s</string>
+    <string name="wishlist_note_erase">Apagar</string>
+    <string name="wishlist_note_erase_confirm">Apagar este bilhete? Não dá para recuperar.</string>
+    <string name="wishlist_note_report">Denunciar bilhete</string>
+    <string name="wishlist_note_reported">Obrigado. Vamos analisar a denúncia.</string>
 </resources>

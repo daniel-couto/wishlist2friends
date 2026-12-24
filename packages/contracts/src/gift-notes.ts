@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ReportReasonSchema } from './social.js';
 
 export const GIFT_NOTE_MAX = 300;
 
@@ -46,6 +47,23 @@ export const GiftNoteBoxSchema = z
   })
   .meta({ id: 'GiftNoteBox' });
 
+export const AdminGiftNoteReportSchema = z
+  .object({
+    id: z.uuid(),
+    authorId: z.uuid(),
+    authorName: z.string(),
+    message: z.string().describe('The text as it was when reported'),
+    reason: ReportReasonSchema,
+    details: z.string().nullable(),
+    createdAt: z.iso.datetime(),
+  })
+  .meta({ id: 'AdminGiftNoteReport' });
+
+export const AdminGiftNoteReportListSchema = z
+  .object({ items: z.array(AdminGiftNoteReportSchema) })
+  .meta({ id: 'AdminGiftNoteReportList' });
+
+export type AdminGiftNoteReportList = z.infer<typeof AdminGiftNoteReportListSchema>;
 export type WriteGiftNote = z.infer<typeof WriteGiftNoteSchema>;
 export type WrittenGiftNote = z.infer<typeof WrittenGiftNoteSchema>;
 export type ReceivedGiftNote = z.infer<typeof ReceivedGiftNoteSchema>;

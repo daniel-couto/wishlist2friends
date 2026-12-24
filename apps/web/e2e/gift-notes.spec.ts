@@ -65,6 +65,9 @@ test('bilhete: written in secret, shown to the owner only after delivery', async
   await expect(received).toContainText('Vi e lembrei de você.');
   await expect(received).toContainText('Bia, com “Caneca azul”');
   await expectNoA11yViolations(anaPage);
+  await received.getByRole('button', { name: 'Denunciar bilhete' }).click();
+  await received.getByRole('button', { name: 'Enviar denúncia' }).click();
+  await expect(received).toContainText('Obrigado. Vamos analisar a denúncia.');
   anaPage.once('dialog', (d) => void d.accept());
   await received.getByRole('button', { name: /Apagar/ }).click();
   await expect(received).toBeHidden();

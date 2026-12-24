@@ -92,6 +92,8 @@ private val problemMessages = mapOf(
     "duplicate_suggestion" to R.string.ds_problem_duplicate_suggestion,
     "too_many_suggestions" to R.string.ds_problem_too_many_suggestions,
     "cannot_report_own" to R.string.ds_problem_cannot_report_own,
+    "already_delivered" to R.string.ds_problem_already_delivered,
+    "not_friends" to R.string.ds_problem_not_friends,
 )
 
 /** The label of the button that opens "Outras lojas" for an item (ADR-0038). */

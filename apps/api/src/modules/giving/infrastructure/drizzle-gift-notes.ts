@@ -8,8 +8,14 @@ import {
   wishlistItems,
   wishlists,
 } from '../../wishlist/infrastructure/wishlist.schema.js';
-import type { GiftNoteRepository, NewNote, NoteBox } from '../application/ports.js';
-import { giftNotes } from './giving.schema.js';
+import type {
+  GiftNoteRepository,
+  NewNote,
+  NewNoteReport,
+  NoteBox,
+  OpenNoteReport,
+} from '../application/ports.js';
+import { giftNoteReports, giftNotes } from './giving.schema.js';
 
 const areFriends = (a: PgColumn, b: PgColumn) => sql<boolean>`exists (
   select 1 from ${friendships}
@@ -132,5 +138,55 @@ export class DrizzleGiftNotes implements GiftNoteRepository {
       )
       .returning({ id: giftNotes.id });
     return erased.length > 0;
+  }
+
+  async report(userId: string, noteId: string, report: NewNoteReport): Promise<boolean> {
+    const [note] = await this.db
+      .select({ authorId: giftNotes.fromUserId, message: giftNotes.message })
+      .from(giftNotes)
+      .where(
+        and(
+          eq(giftNotes.id, noteId),
+          eq(giftNotes.toUserId, userId),
+          isNotNull(giftNotes.deliveredAt),
+        ),
+      );
+    if (!note || note.message === null) return false;
+    await this.db.insert(giftNoteReports).values({
+      authorId: note.authorId,
+      reporterId: userId,
+      message: note.message,
+      reason: report.reason,
+      details: report.details,
+      createdAt: report.at,
+    });
+    return true;
+  }
+
+  openReports(limit: number): Promise<OpenNoteReport[]> {
+    return this.db
+      .select({
+        id: giftNoteReports.id,
+        authorId: giftNoteReports.authorId,
+        authorName: users.name,
+        message: giftNoteReports.message,
+        reason: giftNoteReports.reason,
+        details: giftNoteReports.details,
+        createdAt: giftNoteReports.createdAt,
+      })
+      .from(giftNoteReports)
+      .innerJoin(users, eq(users.id, giftNoteReports.authorId))
+      .where(isNull(giftNoteReports.resolvedAt))
+      .orderBy(desc(giftNoteReports.createdAt))
+      .limit(limit);
+  }
+
+  async resolveReport(reportId: string, at: Date): Promise<boolean> {
+    const rows = await this.db
+      .update(giftNoteReports)
+      .set({ resolvedAt: at })
+      .where(and(eq(giftNoteReports.id, reportId), isNull(giftNoteReports.resolvedAt)))
+      .returning({ id: giftNoteReports.id });
+    return rows.length > 0;
   }
 }

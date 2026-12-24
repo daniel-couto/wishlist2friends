@@ -34,6 +34,10 @@ import br.com.wish2friends.feature.friends.FriendListsRoute
 import br.com.wish2friends.feature.friends.FriendWishlistRoute
 import br.com.wish2friends.feature.friends.FriendsRoute
 import br.com.wish2friends.feature.friends.friendsScreens
+import br.com.wish2friends.feature.giving.GivingLinks
+import br.com.wish2friends.feature.giving.GivingRoute
+import br.com.wish2friends.feature.giving.ReservationsRoute
+import br.com.wish2friends.feature.giving.givingScreens
 import br.com.wish2friends.feature.pool.PoolRoute
 import br.com.wish2friends.feature.pool.poolScreens
 import br.com.wish2friends.feature.product.AddFromShareRoute
@@ -115,6 +119,16 @@ fun W2fApp(
                 onBack = back,
             )
             if (BuildConfig.POOLS_ENABLED) poolScreens(onBack = back)
+            givingScreens(
+                GivingLinks(
+                    onOpenReservations = { navController.navigate(ReservationsRoute) },
+                    onOpenList = { navController.navigate(FriendWishlistRoute(it)) },
+                    onOpenSharedList = { token -> openWeb("l/$token") },
+                    onOpenFriends = { navController.navigateTopLevel(FriendsRoute) },
+                    onOpenStore = { context.openSuggestedLink(it) },
+                    onBack = back,
+                ),
+            )
             storesScreens(onOpenLink = { context.openSuggestedLink(it) }, onBack = back)
             composable<AccountRoute> { AccountScreen(onOpenWeb = openWeb, onSignOut = { scope.launch { session.signOut() } }) }
         }
@@ -147,6 +161,12 @@ private fun BottomBar(navController: NavHostController, waitingRequests: Int) {
             },
         )
         NavigationBarItem(
+            selected = destination?.hasRoute(GivingRoute::class) == true,
+            onClick = { navController.navigateTopLevel(GivingRoute) },
+            icon = {},
+            label = { Text(stringResource(R.string.nav_giving)) },
+        )
+        NavigationBarItem(
             selected = destination?.hasRoute(AccountRoute::class) == true,
             onClick = { navController.navigateTopLevel(AccountRoute) },
             icon = {},
@@ -161,7 +181,7 @@ private fun NavHostController.navigateTopLevel(route: Any) = navigate(route) {
     restoreState = true
 }
 
-/** The API only accepts http(s) links; checking again keeps any other scheme from reaching another app. */
+/** Links people sent us. The API only accepts http(s) links; checking again keeps any other scheme from reaching another app. */
 private fun Context.openSuggestedLink(url: String) {
     val uri = url.toUri()
     if (uri.scheme != "https" && uri.scheme != "http") return

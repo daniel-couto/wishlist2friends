@@ -139,7 +139,7 @@ export const legalPtBR = {
           'Histórico de trocas da chave Pix: 12 meses; o registro mais recente fica enquanto a conta existir, para detectar a próxima troca.',
           'Aviso de que um item reservado saiu da lista: até quem reservou dispensar, no máximo 30 dias.',
           'Bilhetes de presentes: enquanto as duas contas existirem, ou até quem recebeu apagar o texto. Bilhetes nunca entregues: até você apagar ou desistir da reserva, no máximo 12 meses.',
-          'Denúncias: até 180 dias depois de resolvidas.',
+          'Denúncias: até 180 dias depois de resolvidas. A denúncia de um bilhete guarda uma cópia do texto, mesmo que você apague o bilhete.',
           'Feedback: até 180 dias depois de resolvido ou descartado, e no máximo 2 anos.',
           'Registros de acesso ao servidor: até 7 dias.',
           'Cópias de segurança: até 30 dias; depois disso, dados excluídos deixam de existir também nelas.',
@@ -224,7 +224,7 @@ export const legalPtBR = {
           'Tentar acessar contas ou dados de outras pessoas, sobrecarregar o serviço ou coletar dados automaticamente.',
         ],
         paragraphs: [
-          'Qualquer pessoa pode denunciar uma lista ou um link de outra loja sugerido em um item. Podemos ocultar conteúdo, suspender ou excluir contas que violem estes termos, avisando você sempre que possível.',
+          'Qualquer pessoa pode denunciar uma lista, um link de outra loja sugerido em um item ou um bilhete que recebeu. Podemos ocultar conteúdo, suspender ou excluir contas que violem estes termos, avisando você sempre que possível.',
         ],
       },
       {
@@ -288,7 +288,7 @@ export const legalPtBR = {
         heading: 'O que fica, e por quanto tempo',
         items: [
           'Contribuições que você declarou em vaquinhas de outras pessoas ficam no registro do dono, sem o seu nome.',
-          'Denúncias que você enviou ficam com a lista ou o link denunciado, sem o seu nome, até 180 dias depois de resolvidas.',
+          'Denúncias que você enviou ficam com a lista, o link ou o texto do bilhete denunciado, sem o seu nome, até 180 dias depois de resolvidas.',
           'Feedback que você enviou fica sem ligação com você (e sem o seu e-mail) até 180 dias depois de resolvido, no máximo 2 anos. Se não quiser que ele fique, peça a remoção pelo e-mail de contato antes de excluir a conta.',
           'Registros de acesso ao servidor (sem IP e sem navegador): até 7 dias.',
           'Cópias de segurança (criptografadas): até 30 dias, quando são substituídas.',

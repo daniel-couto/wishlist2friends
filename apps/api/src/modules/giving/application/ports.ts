@@ -124,6 +124,25 @@ export interface NewNote {
   at: Date;
 }
 
+export type NoteReportReason = 'fraud' | 'offensive' | 'spam' | 'other';
+
+export interface NewNoteReport {
+  reason: NoteReportReason;
+  details: string | null;
+  at: Date;
+}
+
+export interface OpenNoteReport {
+  id: string;
+  authorId: string;
+  authorName: string;
+  /** The text as it was when reported. */
+  message: string;
+  reason: NoteReportReason;
+  details: string | null;
+  createdAt: Date;
+}
+
 export interface GiftNoteRepository {
   box(userId: string): Promise<NoteBox>;
   /** The item and its owner, if the user reserved it from a friend's list they can still see. */
@@ -139,5 +158,10 @@ export interface GiftNoteRepository {
     at: Date,
   ): Promise<'delivered' | 'not_friends' | 'not_found'>;
   remove(userId: string, noteId: string): Promise<boolean>;
+  /** Reports a note this user received; false when there is no such text to report. */
+  report(userId: string, noteId: string, report: NewNoteReport): Promise<boolean>;
+  openReports(limit: number): Promise<OpenNoteReport[]>;
+  /** False when there is no such open report. */
+  resolveReport(reportId: string, at: Date): Promise<boolean>;
 }
 export const GIFT_NOTES = Symbol('GiftNoteRepository');

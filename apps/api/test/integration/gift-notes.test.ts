@@ -1,5 +1,6 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import {
+  AdminGiftNoteReportListSchema,
   FriendInviteSchema,
   GiftNoteBoxSchema,
   WishlistItemSchema,
@@ -11,12 +12,13 @@ import { ConsoleMailer } from '../../src/shared/mail/mailers.js';
 import { TestSession } from '../support/auth-client.js';
 import { startDatabase, type TestDatabase } from '../support/database.js';
 import { createTestApp } from '../support/http.js';
-import { testEnv } from '../support/test-env.js';
+import { ADMIN_TOKEN, testEnv } from '../support/test-env.js';
 
 let tdb: TestDatabase;
 let app: NestFastifyApplication;
 const mailer = new ConsoleMailer();
 let seq = 0;
+const ADMIN = { 'x-admin-token': ADMIN_TOKEN };
 
 const newUser = async (name: string) => {
   const session = new TestSession(app);
@@ -157,6 +159,50 @@ describe('bilhete "porque sim"', () => {
     await write(viaMine.bia, viaMine.item.id, 'Oi');
     await viaMine.bia.request('DELETE', `/v1/reservations/${viaMine.item.id}`);
     expect((await box(viaMine.bia)).written).toEqual([]);
+  });
+
+  it('can be reported only by who received it, and the report outlives the note', async () => {
+    const { ana, bia, item } = await scene();
+    await write(bia, item.id, 'Texto ofensivo');
+    const note = (await box(bia)).written[0]!.id;
+    const report = async (who: TestSession, body: object = { reason: 'offensive', details: ' ' }) =>
+      (await who.request('POST', `/v1/gift-notes/${note}/report`, body)).statusCode;
+    const open = async () => {
+      const res = await app.inject({ url: '/v1/admin/gift-note-reports', headers: ADMIN });
+      return AdminGiftNoteReportListSchema.parse(res.json()).items;
+    };
+
+    // Before delivery the answer is the same as for a note that does not exist.
+    expect(await report(ana)).toBe(404);
+    await deliver(bia, note);
+    expect(await report(bia)).toBe(404);
+    expect(await report(await newUser('Caio'))).toBe(404);
+    expect(await report(ana, { reason: 'feio' })).toBe(400);
+    expect(await report(ana)).toBe(204);
+    expect(await exportOf(ana)).toContain('giftNoteReportsMade');
+    expect(await exportOf(bia)).not.toContain('offensive');
+
+    await remove(ana, note);
+    expect(await report(ana)).toBe(404);
+    const mine = (await open()).filter((r) => r.authorId === bia.id);
+    expect(mine).toMatchObject([
+      { authorName: 'Bia', message: 'Texto ofensivo', reason: 'offensive', details: null },
+    ]);
+    expect((await app.inject({ url: '/v1/admin/gift-note-reports' })).statusCode).toBe(401);
+    const resolve = () =>
+      app.inject({
+        method: 'POST',
+        url: `/v1/admin/gift-note-reports/${mine[0]!.id}/resolve`,
+        headers: ADMIN,
+      });
+    expect((await resolve()).statusCode).toBe(204);
+    expect((await resolve()).statusCode).toBe(404);
+    expect((await open()).filter((r) => r.authorId === bia.id)).toEqual([]);
+
+    await tdb.pool.query(`update gift_note_reports set resolved_at = now() - interval '181 days'`);
+    await app.get(PurgeExpiredData).execute();
+    const left = await tdb.pool.query('select 1 from gift_note_reports');
+    expect(left.rowCount).toBe(0);
   });
 
   it('is purged after a year if never delivered or already erased', async () => {

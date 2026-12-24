@@ -6,7 +6,7 @@ import {
   users,
   verifications,
 } from '../../identity/infrastructure/identity.schema.js';
-import { giftNotes } from '../../giving/infrastructure/giving.schema.js';
+import { giftNoteReports, giftNotes } from '../../giving/infrastructure/giving.schema.js';
 import { feedback } from '../../feedback/infrastructure/feedback.schema.js';
 import { paymentDetailChanges } from '../../pool/infrastructure/pool.schema.js';
 import {
@@ -81,6 +81,17 @@ export class DrizzleRetentionStore implements RetentionStore {
             and(
               isNotNull(wishlistReports.resolvedAt),
               lt(wishlistReports.resolvedAt, c.resolvedReportsBefore),
+            ),
+          )
+          .returning(id),
+      ),
+      resolvedNoteReports: count(
+        await tx
+          .delete(giftNoteReports)
+          .where(
+            and(
+              isNotNull(giftNoteReports.resolvedAt),
+              lt(giftNoteReports.resolvedAt, c.resolvedReportsBefore),
             ),
           )
           .returning(id),
