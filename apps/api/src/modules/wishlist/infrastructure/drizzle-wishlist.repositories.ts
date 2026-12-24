@@ -24,7 +24,10 @@ import {
   wishlistReports,
   wishlists,
 } from './wishlist.schema.js';
-import { noteRemovedReservations } from './drizzle-my-reservations.repository.js';
+import {
+  cancelReservation,
+  noteRemovedReservations,
+} from './drizzle-my-reservations.repository.js';
 
 export class DrizzleWishlistRepository implements WishlistRepository {
   constructor(private readonly db: Database) {}
@@ -228,9 +231,7 @@ export class DrizzleReservationRepository implements ReservationRepository {
   }
 
   async cancel(itemId: string, userId: string): Promise<void> {
-    await this.db
-      .delete(reservations)
-      .where(and(eq(reservations.itemId, itemId), eq(reservations.userId, userId)));
+    await cancelReservation(this.db, userId, itemId);
   }
 }
 

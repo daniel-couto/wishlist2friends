@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
-import { WishlistListSchema } from '@w2f/contracts';
+import { GiftNoteBoxSchema, WishlistListSchema } from '@w2f/contracts';
+import { ReceivedNotes } from '@/components/giving/received-notes';
 import { CreateListForm } from '@/components/lists/create-list-form';
 import { Card } from '@/components/ui/card';
 import { serverGet } from '@/lib/server-api';
@@ -10,10 +11,15 @@ import { t } from '@/i18n';
 export const metadata: Metadata = { title: t.lists.title };
 
 async function MyLists() {
-  const data = await serverGet('/v1/wishlists', WishlistListSchema, { returnTo: '/listas' });
+  const returnTo = '/listas';
+  const [data, box] = await Promise.all([
+    serverGet('/v1/wishlists', WishlistListSchema, { returnTo }),
+    serverGet('/v1/gift-notes', GiftNoteBoxSchema, { returnTo }),
+  ]);
   const lists = data?.items ?? [];
   return (
     <>
+      <ReceivedNotes notes={box?.received ?? []} />
       {lists.length === 0 ? (
         <p className="text-muted">{t.lists.empty}</p>
       ) : (

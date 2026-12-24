@@ -76,3 +76,55 @@ export interface GiftNoticeRepository {
   releasePriceDrop(userId: string, previous: Date | null): Promise<void>;
 }
 export const GIFT_NOTICES = Symbol('GiftNoticeRepository');
+
+export interface WrittenNote {
+  id: string;
+  /** null after the owner deleted the item. */
+  itemId: string | null;
+  itemTitle: string;
+  toName: string;
+  /** null after delivery: from then on the note belongs to the recipient. */
+  message: string | null;
+  deliveredAt: Date | null;
+}
+
+export interface ReceivedNote {
+  id: string;
+  itemTitle: string;
+  fromName: string;
+  message: string;
+  deliveredAt: Date;
+}
+
+export interface NoteBox {
+  written: WrittenNote[];
+  /** Delivered notes only. */
+  received: ReceivedNote[];
+}
+
+export interface NewNote {
+  itemId: string;
+  itemTitle: string;
+  fromUserId: string;
+  toUserId: string;
+  message: string;
+  at: Date;
+}
+
+export interface GiftNoteRepository {
+  box(userId: string): Promise<NoteBox>;
+  /** The item and its owner, if the user reserved it from a friend's list they can still see. */
+  reservedFromFriend(
+    userId: string,
+    itemId: string,
+  ): Promise<{ toUserId: string; itemTitle: string } | null>;
+  /** Creates or changes the note; false when it was already delivered. */
+  save(note: NewNote): Promise<boolean>;
+  deliver(
+    userId: string,
+    noteId: string,
+    at: Date,
+  ): Promise<'delivered' | 'not_friends' | 'not_found'>;
+  remove(userId: string, noteId: string): Promise<boolean>;
+}
+export const GIFT_NOTES = Symbol('GiftNoteRepository');

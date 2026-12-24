@@ -1,5 +1,6 @@
-import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, isNull, sql, type SQL } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
+import { giftNotes } from '../../giving/infrastructure/giving.schema.js';
 import { users } from '../../identity/infrastructure/identity.schema.js';
 import { friendships } from '../../social/infrastructure/social.schema.js';
 import type {
@@ -56,6 +57,26 @@ export async function noteRemovedReservations(tx: Transaction, deleted: SQL): Pr
       removedAt,
     }));
   if (notices.length > 0) await tx.insert(removedReservations).values(notices);
+}
+
+/** Deletes the reservation and the note written for it, unless the gift was already delivered (ADR-0049). */
+export function cancelReservation(db: Database, userId: string, itemId: string): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    await tx
+      .delete(giftNotes)
+      .where(
+        and(
+          eq(giftNotes.fromUserId, userId),
+          eq(giftNotes.itemId, itemId),
+          isNull(giftNotes.deliveredAt),
+        ),
+      );
+    const rows = await tx
+      .delete(reservations)
+      .where(and(eq(reservations.userId, userId), eq(reservations.itemId, itemId)))
+      .returning({ itemId: reservations.itemId });
+    return rows.length > 0;
+  });
 }
 
 function accessTo(list: Wishlist, isFriend: boolean): ReservedListAccess | null {
@@ -116,12 +137,8 @@ export class DrizzleMyReservationsRepository implements MyReservationsRepository
     return rows.length > 0;
   }
 
-  async cancel(userId: string, itemId: string): Promise<boolean> {
-    const rows = await this.db
-      .delete(reservations)
-      .where(and(eq(reservations.userId, userId), eq(reservations.itemId, itemId)))
-      .returning({ itemId: reservations.itemId });
-    return rows.length > 0;
+  cancel(userId: string, itemId: string): Promise<boolean> {
+    return cancelReservation(this.db, userId, itemId);
   }
 
   async dismissRemoved(userId: string, id: string): Promise<boolean> {
