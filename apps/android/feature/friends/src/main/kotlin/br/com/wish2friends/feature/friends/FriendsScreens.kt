@@ -73,6 +73,29 @@ fun NavGraphBuilder.friendsScreens(
     onOpenStores: (listId: String, item: WishlistItem) -> Unit,
     onBack: () -> Unit,
 ) {
+    friendsHome(onOpenFriend)
+    friendListsScreen(onOpenList, onBack)
+    composable<FriendWishlistRoute> {
+        val viewModel: FriendWishlistViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val actionError by viewModel.actionError.collectAsStateWithLifecycle()
+        val reported by viewModel.reported.collectAsStateWithLifecycle()
+        FriendWishlistScreen(
+            state = state,
+            actionError = actionError,
+            reported = reported,
+            onRefresh = viewModel::refresh,
+            onReserve = viewModel::reserve,
+            onCancel = viewModel::cancel,
+            onOpenPool = onOpenPool?.let { open -> { itemId -> open(viewModel.listId, itemId) } },
+            onOpenStores = { item -> onOpenStores(viewModel.listId, item) },
+            onReport = viewModel::report,
+            onBack = onBack,
+        )
+    }
+}
+
+private fun NavGraphBuilder.friendsHome(onOpenFriend: (String) -> Unit) {
     composable<FriendsRoute> {
         val viewModel: FriendsViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -111,25 +134,6 @@ fun NavGraphBuilder.friendsScreens(
             ),
             blocks = blocks,
             onUnblock = blocksViewModel::unblock,
-        )
-    }
-    friendListsScreen(onOpenList, onBack)
-    composable<FriendWishlistRoute> {
-        val viewModel: FriendWishlistViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val actionError by viewModel.actionError.collectAsStateWithLifecycle()
-        val reported by viewModel.reported.collectAsStateWithLifecycle()
-        FriendWishlistScreen(
-            state = state,
-            actionError = actionError,
-            reported = reported,
-            onRefresh = viewModel::refresh,
-            onReserve = viewModel::reserve,
-            onCancel = viewModel::cancel,
-            onOpenPool = onOpenPool?.let { open -> { itemId -> open(viewModel.listId, itemId) } },
-            onOpenStores = { item -> onOpenStores(viewModel.listId, item) },
-            onReport = viewModel::report,
-            onBack = onBack,
         )
     }
 }
