@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { GiftNoticesSchema } from '@w2f/contracts';
 import { AccountActions } from '@/components/account-actions';
+import { NoticeSettings } from '@/components/giving/notice-settings';
 import { Card } from '@/components/ui/card';
+import { serverGet } from '@/lib/server-api';
 import { requireUser } from '@/lib/session';
 import { t } from '@/i18n';
 
@@ -33,12 +36,28 @@ async function Account() {
   );
 }
 
+async function Notices() {
+  const notices = await serverGet('/v1/gift-notices', GiftNoticesSchema, { returnTo: '/conta' });
+  if (!notices) return null;
+  return (
+    <Card>
+      <h2 id="avisos" className="mb-4 scroll-mt-4 text-lg font-semibold">
+        {t.notices.title}
+      </h2>
+      <NoticeSettings initial={notices} />
+    </Card>
+  );
+}
+
 export default function AccountPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t.account.title}</h1>
       <Suspense fallback={<p className="text-muted">{t.app.loading}</p>}>
-        <Account />
+        <div className="space-y-6">
+          <Account />
+          <Notices />
+        </div>
       </Suspense>
     </div>
   );

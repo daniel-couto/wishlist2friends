@@ -8,6 +8,7 @@ import {
   RefreshOfferPrices,
   type PriceDroppedEvent,
 } from '../modules/catalog/catalog.public.js';
+import { GiftNotices } from '../modules/giving/giving.public.js';
 import { PurgeExpiredData } from '../modules/privacy/privacy.public.js';
 import { PriceAlerts } from '../modules/wishlist/wishlist.public.js';
 import { DATABASE, type Database } from '../shared/db/database.js';
@@ -33,6 +34,7 @@ export async function runWorker(env: Env): Promise<PgBoss> {
   const db = app.get<Database>(DATABASE);
   const refresh = app.get(RefreshOfferPrices);
   const alerts = app.get(PriceAlerts);
+  const giftNotices = app.get(GiftNotices);
   const purge = app.get(PurgeExpiredData);
 
   const boss = new PgBoss({ connectionString: env.DATABASE_URL, max: 3 });
@@ -93,7 +95,8 @@ export async function runWorker(env: Env): Promise<PgBoss> {
     async (jobs) => {
       for (const job of jobs) {
         const sent = await alerts.handle(job.data.payload);
-        logger.info({ eventId: job.data.eventId, sent }, 'price alerts');
+        const friends = await giftNotices.priceDropped(job.data.payload.productId);
+        logger.info({ eventId: job.data.eventId, sent, friends }, 'price alerts');
       }
     },
   );

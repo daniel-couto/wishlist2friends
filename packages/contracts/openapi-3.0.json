@@ -5345,6 +5345,132 @@
         }
       }
     },
+    "/v1/price-drops": {
+      "get": {
+        "operationId": "listPriceDrops",
+        "tags": [
+          "giving"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "Friends' items that cost at least 5% less than a week ago, comparing the cheapest store at both moments. At most 10, and 3 per friend.",
+        "responses": {
+          "200": {
+            "description": "Drops, biggest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceDropList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/gift-notices": {
+      "get": {
+        "operationId": "getGiftNotices",
+        "tags": [
+          "giving"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Which e-mails are on",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftNoticesOutput"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "setGiftNotices",
+        "tags": [
+          "giving"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GiftNotices"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -6087,6 +6213,19 @@
         "required": [
           "purchased"
         ]
+      },
+      "GiftNotices": {
+        "type": "object",
+        "properties": {
+          "priceDrops": {
+            "type": "boolean",
+            "description": "E-mail when an item on a friend's list gets cheaper"
+          }
+        },
+        "required": [
+          "priceDrops"
+        ],
+        "description": "E-mails about giving. Off until the person turns them on"
       },
       "Health": {
         "type": "object",
@@ -8701,6 +8840,127 @@
         "additionalProperties": false,
         "description": "An item on a friend's list that nobody has fully reserved"
       },
+      "PriceDropList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PriceDrop"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "PriceDrop": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "wishlistId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Reserve through /v1/friend-wishlists/{id}"
+          },
+          "friendName": {
+            "type": "string"
+          },
+          "listTitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "imageProxyUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "desiredQuantity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reservedQuantity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "price": {
+            "nullable": true,
+            "description": "Cheapest known price, and where",
+            "type": "object",
+            "properties": {
+              "cents": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string"
+              },
+              "url": {
+                "nullable": true,
+                "type": "string"
+              },
+              "storeDomain": {
+                "nullable": true,
+                "type": "string"
+              },
+              "checkedAt": {
+                "nullable": true,
+                "description": "When the store page was read; null for a price typed by the owner",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "cents",
+              "currency",
+              "url",
+              "storeDomain",
+              "checkedAt"
+            ],
+            "additionalProperties": false
+          },
+          "fromCents": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Cheapest price a week before"
+          },
+          "mine": {
+            "type": "boolean",
+            "description": "Reserved by the viewer and not bought yet"
+          }
+        },
+        "required": [
+          "itemId",
+          "wishlistId",
+          "friendName",
+          "listTitle",
+          "title",
+          "note",
+          "imageProxyUrl",
+          "desiredQuantity",
+          "reservedQuantity",
+          "price",
+          "fromCents",
+          "mine"
+        ],
+        "additionalProperties": false
+      },
       "Me": {
         "type": "object",
         "properties": {
@@ -8726,6 +8986,20 @@
           "emailVerified"
         ],
         "additionalProperties": false
+      },
+      "GiftNoticesOutput": {
+        "type": "object",
+        "properties": {
+          "priceDrops": {
+            "type": "boolean",
+            "description": "E-mail when an item on a friend's list gets cheaper"
+          }
+        },
+        "required": [
+          "priceDrops"
+        ],
+        "additionalProperties": false,
+        "description": "E-mails about giving. Off until the person turns them on"
       }
     },
     "securitySchemes": {

@@ -68,4 +68,15 @@ test('presentear: pick a budget, reserve a small gift from a friend’s list', a
   await expect(upTo100).toContainText('Meia colorida');
   await expect(upTo100).not.toContainText('Livro de receitas');
   await expectNoA11yViolations(biaPage);
+
+  // Notices are off until the person turns them on, and stay on after a reload.
+  await expect(biaPage.getByText('Nenhum item dos seus amigos baixou de preço')).toBeVisible();
+  await biaPage.getByRole('link', { name: 'Receber aviso por e-mail' }).click();
+  const notice = biaPage.getByRole('checkbox', { name: /baixar de preço/ });
+  await expect(notice).not.toBeChecked();
+  await notice.check();
+  await expect(biaPage.getByText('Aviso salvo.')).toBeVisible();
+  await expectNoA11yViolations(biaPage);
+  await biaPage.reload();
+  await expect(notice).toBeChecked();
 });

@@ -76,6 +76,8 @@ export interface PersonalData {
     status: string;
     createdAt: Date;
   }[];
+  /** E-mails about giving the user turned on (ADR-0048). */
+  giftNotices: { priceDrops: boolean; priceDropSentAt: Date | null } | null;
   /** Pool safety briefings the user finished: which text version, and when. */
   safetyBriefingsAccepted: { role: string; version: string; acceptedAt: Date }[];
 }
