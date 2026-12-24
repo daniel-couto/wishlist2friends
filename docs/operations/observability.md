@@ -10,7 +10,7 @@ logs, three external alerts and the Cloudflare dashboard. No metrics server, no 
 | ------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------- |
 | UptimeRobot on `/health` | tunnel, web, api or Postgres is down (one request crosses all four)   | `docker compose ps`, then the logs of the service not `Up` |
 | Healthchecks.io, worker  | the worker stopped pinging for 10 minutes (worker, queue or Postgres) | `logs worker`                                              |
-| Healthchecks.io, backup  | no successful backup in the last day                                  | `tail ~/w2f-backup.log`; `rclone lsl r2-crypt:`            |
+| Healthchecks.io, backup  | no successful backup in the last day                                  | `tail ~/w2f-backup.log`; `rclone lsl drive-crypt:`         |
 
 ## Logs
 

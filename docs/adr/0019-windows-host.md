@@ -10,7 +10,7 @@ Date: 2026-12-05 · Status: Accepted
 - Power: never sleep or hibernate on AC; lid close does nothing; Windows Update active hours plus a weekly restart window; the stack comes back by itself after a reboot.
 - Postgres data lives in a Docker volume inside the WSL 2 filesystem (not on `C:` through `/mnt/c`, which is slow and unsafe for databases).
 - Monitoring from outside the house: UptimeRobot (free) checks the public `/health` every 5 minutes; Healthchecks.io (free) expects the worker's ping every 5 minutes. Both alert by e-mail.
-- Backups: nightly `pg_dump` to Cloudflare R2.
+- Backups: nightly `pg_dump` to Cloudflare R2 (Google Drive since ADR-0045).
 
 Step-by-step instructions: `docs/deploy/windows-notebook.md`.
 

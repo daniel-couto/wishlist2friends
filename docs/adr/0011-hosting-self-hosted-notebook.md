@@ -20,7 +20,7 @@ The free-cloud mix breaks the periodic price jobs (no free worker, instances sle
 **Risks and mitigations.**
 
 - Home power or internet outage takes the app down → acceptable for a free app; a no-break/UPS helps. Status is visible through `/health`.
-- Disk failure or theft → nightly `pg_dump` copied off-site to Cloudflare R2 (free tier: 10 GB-month, free egress [Certeza: developers.cloudflare.com/r2/pricing]). To implement before public launch.
+- Disk failure or theft → nightly `pg_dump` copied off-site to Cloudflare R2 (free tier: 10 GB-month, free egress [Certeza: developers.cloudflare.com/r2/pricing]). To implement before public launch. Replaced by Google Drive in ADR-0045.
 - Notebook security → full-disk encryption, automatic OS updates, dedicated user, Docker only; Postgres is not published on any port.
 - Growth → the same compose file moves to a ~US$5/month VPS without code changes.
 
