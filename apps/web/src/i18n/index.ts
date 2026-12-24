@@ -14,6 +14,17 @@ export function formatMoney(cents: number, currency: string): string {
   return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(cents / 100);
 }
 
+const wholeReais = new Intl.NumberFormat(locale, {
+  style: 'currency',
+  currency: 'BRL',
+  maximumFractionDigits: 0,
+});
+
+/** "R$ 50", for round values the person picks. */
+export function formatWholeReais(reais: number): string {
+  return wholeReais.format(reais);
+}
+
 const dateTimeFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' });
 
 export function formatDateTime(iso: string): string {

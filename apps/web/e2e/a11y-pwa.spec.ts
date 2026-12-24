@@ -7,7 +7,14 @@ import { expectNoA11yViolations, newUser, signIn, signUp } from './support';
  * other specs, which also run axe.
  */
 const publicPages = ['/', '/entrar', '/criar-conta', '/esqueci-senha', '/seguranca'];
-const privatePages = ['/listas', '/amigos', '/conta', '/conta/pix'];
+const privatePages = [
+  '/listas',
+  '/amigos',
+  '/conta',
+  '/conta/pix',
+  '/presentear',
+  '/presentear/reservas',
+];
 
 async function sweep(page: Page, paths: string[]) {
   for (const scheme of ['light', 'dark'] as const) {

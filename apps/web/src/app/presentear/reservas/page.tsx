@@ -52,6 +52,9 @@ async function Reservations() {
 export default function MyReservationsPage() {
   return (
     <div className="space-y-6">
+      <Link href="/presentear" className="text-sm underline">
+        ← {t.reservations.back}
+      </Link>
       <div className="space-y-1">
         <h1 className="text-2xl font-bold">{t.reservations.title}</h1>
         <p className="text-muted">{t.reservations.lead}</p>

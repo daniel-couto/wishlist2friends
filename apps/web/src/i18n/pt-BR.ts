@@ -208,6 +208,20 @@ export const ptBR = {
     secretHint: 'A pessoa da lista não fica sabendo quem reservou.',
     empty: 'Esta lista ainda não tem itens.',
   },
+  giving: {
+    title: 'Presentear',
+    lead: 'Não precisa ser aniversário nem Natal. Às vezes, basta lembrar de alguém.',
+    treats: (value: string) => `Mimos até ${value}`,
+    treatsHelp:
+      'Coisas que seus amigos querem e que cabem no valor que você escolher. Misturamos a ordem todo dia.',
+    budgetLabel: 'Quanto você quer gastar',
+    upTo: (value: string) => `Até ${value}`,
+    otherBudget: 'Outro valor (R$)',
+    search: 'Procurar',
+    noIdeas:
+      'Nada nesse valor agora. Tente outro valor ou veja as listas dos seus amigos: itens sem preço não aparecem aqui.',
+    seeAt: (store: string) => `Ver em ${store}`,
+  },
   reservations: {
     title: 'Minhas reservas',
     lead: 'O que você escolheu dar, de todas as listas. Só você vê esta página.',
@@ -224,6 +238,7 @@ export const ptBR = {
     seeList: 'Ver a lista',
     cancelConfirm: (item: string) =>
       `Desistir de dar “${item}”? O item volta a ficar livre para outras pessoas.`,
+    back: 'Voltar para Presentear',
     unavailable: 'Você não vê mais esta lista',
     unavailableHelp: (name: string) =>
       `${name} deixou de compartilhar a lista com você. Se não for mais dar o presente, desista da reserva.`,

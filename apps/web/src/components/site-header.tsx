@@ -50,7 +50,7 @@ async function UserNav() {
           </>
         ) : null}
       </NavLink>
-      <NavLink href="/presentear/reservas" className={navLink}>
+      <NavLink href="/presentear" className={navLink}>
         {t.nav.give}
       </NavLink>
       <NavLink href="/conta" className={navLink}>

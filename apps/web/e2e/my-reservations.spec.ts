@@ -36,7 +36,8 @@ test('minhas reservas: reserve, mark as bought, and learn that the owner deleted
   await biaPage.getByRole('button', { name: 'Aceitar convite' }).click();
   await expect(biaPage.getByText('Pronto, agora vocês são amigos.')).toBeVisible();
 
-  await biaPage.getByRole('link', { name: 'Presentear' }).click();
+  await biaPage.getByRole('link', { name: 'Presentear', exact: true }).click();
+  await biaPage.getByRole('link', { name: 'Minhas reservas' }).click();
   await expect(biaPage.getByText(/Você ainda não reservou nada/)).toBeVisible();
   await biaPage.getByRole('link', { name: 'Ver meus amigos' }).click();
   await biaPage.getByRole('link', { name: /Ver listas/ }).click();
@@ -44,7 +45,8 @@ test('minhas reservas: reserve, mark as bought, and learn that the owner deleted
   await biaPage.getByRole('button', { name: 'Vou dar este' }).click();
   await expect(biaPage.getByText('Você reservou')).toBeVisible();
 
-  await biaPage.getByRole('link', { name: 'Presentear' }).click();
+  await biaPage.getByRole('link', { name: 'Presentear', exact: true }).click();
+  await biaPage.getByRole('link', { name: 'Minhas reservas' }).click();
   await expect(biaPage.getByRole('list', { name: 'Falta comprar' })).toContainText('Caneca azul');
   await expectNoA11yViolations(biaPage);
   await biaPage.getByRole('button', { name: /Já comprei.*Caneca azul/ }).click();

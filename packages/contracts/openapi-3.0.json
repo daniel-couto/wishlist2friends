@@ -5284,6 +5284,67 @@
         }
       }
     },
+    "/v1/gift-ideas": {
+      "get": {
+        "operationId": "listGiftIdeas",
+        "tags": [
+          "giving"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "What friends want within a budget, in reais. At most 40, and 5 per friend, in an order that changes daily. Leaves out what the viewer already reserved and items without a price.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "maxCents",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 1000000000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ideas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GiftIdeaList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "operationId": "getMe",
@@ -8529,6 +8590,116 @@
         ],
         "additionalProperties": false,
         "description": "An item this person had reserved and the owner deleted. Kept for 30 days."
+      },
+      "GiftIdeaList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GiftIdea"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "GiftIdea": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "wishlistId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+            "description": "Reserve through /v1/friend-wishlists/{id}"
+          },
+          "friendName": {
+            "type": "string"
+          },
+          "listTitle": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "imageProxyUrl": {
+            "nullable": true,
+            "type": "string"
+          },
+          "desiredQuantity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "reservedQuantity": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "price": {
+            "nullable": true,
+            "description": "Cheapest known price, and where",
+            "type": "object",
+            "properties": {
+              "cents": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "currency": {
+                "type": "string"
+              },
+              "url": {
+                "nullable": true,
+                "type": "string"
+              },
+              "storeDomain": {
+                "nullable": true,
+                "type": "string"
+              },
+              "checkedAt": {
+                "nullable": true,
+                "description": "When the store page was read; null for a price typed by the owner",
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              }
+            },
+            "required": [
+              "cents",
+              "currency",
+              "url",
+              "storeDomain",
+              "checkedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "itemId",
+          "wishlistId",
+          "friendName",
+          "listTitle",
+          "title",
+          "note",
+          "imageProxyUrl",
+          "desiredQuantity",
+          "reservedQuantity",
+          "price"
+        ],
+        "additionalProperties": false,
+        "description": "An item on a friend's list that nobody has fully reserved"
       },
       "Me": {
         "type": "object",
