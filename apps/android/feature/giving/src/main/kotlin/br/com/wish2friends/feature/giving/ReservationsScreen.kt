@@ -103,7 +103,6 @@ internal data class Confirmation(val question: String, val label: String, val on
 fun ReservationsScreen(state: Loadable<ReservationsUi>, form: ReservationsForm, links: GivingLinks, actions: ReservationsActions) {
     var confirming by remember { mutableStateOf<Confirmation?>(null) }
     confirming?.let { ConfirmDialog(it.question, it.label, onClose = { confirming = null }, onConfirm = it.onConfirm) }
-    form.draft?.let { NoteDialog(it, form.busy, form.error, actions.note) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -114,14 +113,14 @@ fun ReservationsScreen(state: Loadable<ReservationsUi>, form: ReservationsForm, 
     ) { padding ->
         PullToRefreshBox(state.refreshing, actions.onRefresh, Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {
-                // With the note open, the dialog shows the error.
+                // With a note open, its card shows the error.
                 form.error?.takeIf { form.draft == null }?.let { MessageBanner(actionErrorMessage(it)) }
                 state.error?.let { MessageBanner(errorMessage(it), onRetry = actions.onRefresh) }
                 val ui = state.data
                 if (state.initialLoading) {
                     LoadingBox()
                 } else if (ui != null) {
-                    ReservationsList(ui, form.busy, links, actions, onConfirm = { confirming = it })
+                    ReservationsList(ui, form, links, actions, onConfirm = { confirming = it })
                 }
             }
         }
@@ -131,17 +130,17 @@ fun ReservationsScreen(state: Loadable<ReservationsUi>, form: ReservationsForm, 
 @Composable
 private fun ReservationsList(
     ui: ReservationsUi,
-    busy: Boolean,
+    form: ReservationsForm,
     links: GivingLinks,
     actions: ReservationsActions,
     onConfirm: (Confirmation) -> Unit,
 ) {
     val (bought, toBuy) = ui.reservations.items.partition { it.purchased }
-    val card: @Composable (MyReservation) -> Unit = { ReservationCard(it, ui, busy, links, actions, onConfirm) }
+    val card: @Composable (MyReservation) -> Unit = { ReservationCard(it, ui, form, links, actions, onConfirm) }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item { Text(stringResource(R.string.reservations_lead)) }
-        removed(ui.reservations.removed, busy, actions.onDismiss)
-        looseNotes(ui.looseNotes, busy, actions.note, onConfirm)
+        removed(ui.reservations.removed, form.busy, actions.onDismiss)
+        looseNotes(ui.looseNotes, form, actions.note, onConfirm)
         if (ui.reservations.items.isEmpty()) {
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -170,12 +169,22 @@ private fun LazyListScope.removed(removed: List<RemovedReservation>, busy: Boole
     }
 }
 
-private fun LazyListScope.looseNotes(notes: List<WrittenNote>, busy: Boolean, actions: NoteActions, onConfirm: (Confirmation) -> Unit) {
+private fun LazyListScope.looseNotes(
+    notes: List<WrittenNote>,
+    form: ReservationsForm,
+    actions: NoteActions,
+    onConfirm: (Confirmation) -> Unit,
+) {
     if (notes.isEmpty()) return
     item { SectionTitle(stringResource(R.string.notes_loose_title), stringResource(R.string.notes_loose_help)) }
     items(notes, key = { "note-${it.id}" }) { note ->
         GiftCard(note.itemTitle, stringResource(R.string.notes_to_whom, note.toName), imageUrl = null) {
-            WrittenNoteBlock(note, canDeliver = true, busy = busy, actions = actions, onConfirm = onConfirm)
+            val draft = form.draft?.takeIf { it.itemId == note.itemId }
+            if (draft != null) {
+                NoteEditor(draft, form.busy, form.error, actions)
+            } else {
+                WrittenNoteBlock(note, canDeliver = true, busy = form.busy, actions = actions, onConfirm = onConfirm)
+            }
         }
     }
 }
@@ -184,12 +193,13 @@ private fun LazyListScope.looseNotes(notes: List<WrittenNote>, busy: Boolean, ac
 private fun ReservationCard(
     reservation: MyReservation,
     ui: ReservationsUi,
-    busy: Boolean,
+    form: ReservationsForm,
     links: GivingLinks,
     actions: ReservationsActions,
     onConfirm: (Confirmation) -> Unit,
 ) {
     val id = reservation.itemId
+    val busy = form.busy
     val gift = reservation.gift
     val cancelLabel = stringResource(R.string.reservations_cancel)
     val question = gift?.let { stringResource(R.string.reservations_cancel_confirm, it.title) }
@@ -215,7 +225,7 @@ private fun ReservationCard(
                 modifier = Modifier.testTag("cancel-$id"),
             ) { Text(cancelLabel) }
         }
-        if (gift != null) ReservationNote(reservation, gift, ui, busy, actions.note, onConfirm)
+        if (gift != null) ReservationNote(reservation, gift, ui, form, actions.note, onConfirm)
     }
 }
 
@@ -238,17 +248,20 @@ private fun ReservationNote(
     reservation: MyReservation,
     gift: ReservedGift,
     ui: ReservationsUi,
-    busy: Boolean,
+    form: ReservationsForm,
     actions: NoteActions,
     onConfirm: (Confirmation) -> Unit,
 ) {
     val note = ui.noteFor(reservation.itemId)
-    if (note != null) {
-        WrittenNoteBlock(note, canDeliver = reservation.purchased, busy = busy, actions = actions, onConfirm = onConfirm)
+    val draft = form.draft?.takeIf { it.itemId == reservation.itemId }
+    if (draft != null) {
+        NoteEditor(draft, form.busy, form.error, actions)
+    } else if (note != null) {
+        WrittenNoteBlock(note, canDeliver = reservation.purchased, busy = form.busy, actions = actions, onConfirm = onConfirm)
     } else if (ui.notes != null && gift.friendWishlistId != null) {
         OutlinedButton(
             onClick = { actions.onOpen(reservation.itemId, reservation.ownerName) },
-            enabled = !busy,
+            enabled = !form.busy,
             modifier = Modifier.testTag("write-${reservation.itemId}"),
         ) { Text(stringResource(R.string.notes_write)) }
     }

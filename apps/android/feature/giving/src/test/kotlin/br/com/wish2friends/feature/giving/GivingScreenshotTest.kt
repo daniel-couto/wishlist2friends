@@ -3,9 +3,9 @@ package br.com.wish2friends.feature.giving
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import br.com.wish2friends.core.designsystem.W2fTheme
 import br.com.wish2friends.core.model.GiftNotices
 import br.com.wish2friends.core.model.Loadable
@@ -91,6 +91,7 @@ class GivingScreenshotTest {
 
     @Test
     fun aNoteWithALinkSaysWhy() {
+        var saves = 0
         val draft = NoteDraft("i1", "Ana", "veja www.golpe.example", NoteProblem.LINK)
         compose.setContent {
             W2fTheme(darkTheme = false) {
@@ -98,11 +99,16 @@ class GivingScreenshotTest {
                     state = Loadable(ReservationsUi(sampleReservations, emptyList())),
                     form = ReservationsForm(draft = draft),
                     links = links,
-                    actions = ReservationsActions(),
+                    actions = ReservationsActions(note = NoteActions(onSave = { saves++ })),
                 )
             }
         }
-        compose.onNodeWithTag("note-text").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag("save-note").assertIsDisplayed()
+        compose.onNodeWithTag("note-text").assertIsDisplayed()
+        compose.onNodeWithText("O bilhete não pode ter links.").assertIsDisplayed()
+        // One editor at a time, in place of its own card's button only.
+        compose.onNodeWithTag("write-i1").assertDoesNotExist()
+        compose.onNodeWithTag("write-i2").assertIsDisplayed()
+        compose.onNodeWithTag("save-note").performClick()
+        assertEquals(1, saves)
     }
 }
