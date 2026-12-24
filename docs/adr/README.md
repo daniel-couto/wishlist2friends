@@ -51,3 +51,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0044](0044-first-play-release-scope.md)             | Scope of the first Google Play release                                 | Accepted                               |
 | [0045](0045-backups-google-drive.md)                 | Nightly backups go to Google Drive                                     | Accepted (texts pending lawyer review) |
 | [0046](0046-my-reservations.md)                      | "Minhas reservas": what a person promised to give, in one place        | Accepted (texts pending lawyer review) |
+| [0047](0047-gift-ideas-within-a-budget.md)           | "Mimos até R$ X", and the giving module                                | Accepted (texts pending lawyer review) |

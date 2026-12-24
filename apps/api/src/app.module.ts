@@ -4,6 +4,7 @@ import { LoggerModule } from 'nestjs-pino';
 import type { Env } from './config/env.js';
 import { FeedbackModule } from './modules/feedback/feedback.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { GivingModule } from './modules/giving/giving.module.js';
 import { IdentityModule } from './modules/identity/identity.module.js';
 import { PoolModule } from './modules/pool/pool.module.js';
 import { SocialModule } from './modules/social/social.module.js';
@@ -30,6 +31,7 @@ export class AppModule {
         SocialModule,
         WishlistModule,
         PoolModule,
+        GivingModule,
         PrivacyModule,
         FeedbackModule,
       ],

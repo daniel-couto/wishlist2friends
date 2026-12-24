@@ -95,7 +95,7 @@ export const legalPtBR = {
       {
         heading: '4. Quem vê o quê',
         items: [
-          'Suas listas aparecem para seus amigos e, se você ativar, para quem tiver o link da lista.',
+          'Suas listas aparecem para seus amigos e, se você ativar, para quem tiver o link da lista. Itens das listas que seus amigos podem ver também aparecem para eles na página Presentear.',
           'Seus amigos veem quais itens já foram reservados. Você, dono da lista, não vê quem reservou.',
           'Só você vê o que marcou como já comprado. Se você apagar um item que alguém reservou, essa pessoa é avisada de que o item saiu da lista, com o nome dele.',
           'Quando você sugere outra loja para um item, o dono da lista e os amigos confirmados dele veem o link, o preço que você informou, a data e o seu nome. Quem só tem o link da lista não vê essas sugestões.',

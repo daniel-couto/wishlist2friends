@@ -15,6 +15,7 @@ export function ReserveControls({
   reserved,
   mine,
   signedIn,
+  doneHref,
 }: {
   /** `/v1/shared/<token>` or `/v1/friend-wishlists/<id>` */
   basePath: string;
@@ -24,6 +25,8 @@ export function ReserveControls({
   reserved: number;
   mine: number;
   signedIn: boolean;
+  /** Where to go after reserving, on pages that drop the item once it is reserved. */
+  doneHref?: '/presentear/reservas';
 }) {
   const router = useRouter();
   const selectId = useId();
@@ -50,6 +53,7 @@ export function ReserveControls({
     setError(null);
     try {
       await clientFetch(path, method === 'PUT' ? { method, body: { quantity } } : { method });
+      if (doneHref && method === 'PUT') router.push(doneHref);
       router.refresh();
     } catch (err) {
       setError(errorMessage(err));

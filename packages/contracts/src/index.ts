@@ -8,4 +8,5 @@ export * from './mobile.js';
 export * from './feedback.js';
 export * from './store-suggestions.js';
 export * from './my-reservations.js';
+export * from './giving.js';
 export { buildOpenApiDocument } from './openapi.js';
