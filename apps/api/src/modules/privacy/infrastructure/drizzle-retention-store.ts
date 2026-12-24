@@ -13,7 +13,10 @@ import {
   friendRequestLinks,
   friendRequests,
 } from '../../social/infrastructure/social.schema.js';
-import { wishlistReports } from '../../wishlist/infrastructure/wishlist.schema.js';
+import {
+  removedReservations,
+  wishlistReports,
+} from '../../wishlist/infrastructure/wishlist.schema.js';
 import type { RetentionCutoffs } from '../domain/retention-policy.js';
 import type { PurgeReport, RetentionStore } from '../application/ports/retention-store.js';
 
@@ -79,6 +82,12 @@ export class DrizzleRetentionStore implements RetentionStore {
               lt(wishlistReports.resolvedAt, c.resolvedReportsBefore),
             ),
           )
+          .returning(id),
+      ),
+      removedReservations: count(
+        await tx
+          .delete(removedReservations)
+          .where(lt(removedReservations.removedAt, c.removedReservationsBefore))
           .returning(id),
       ),
       // Feedback: closed items after a while, anything after the ceiling (ADR-0037).

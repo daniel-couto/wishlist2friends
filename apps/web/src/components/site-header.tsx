@@ -7,7 +7,7 @@ import { t } from '@/i18n';
 import { NavLink } from './nav-link';
 import { SignOutButton } from './sign-out-button';
 
-const navBase = 'rounded-md px-3 py-2 text-sm font-medium';
+const navBase = 'rounded-md px-2 py-2 sm:px-3 text-sm font-medium';
 const navLink = `${navBase} hover:bg-surface`;
 // Its own hover: combined with navLink, `hover:bg-surface` and `hover:bg-accent` conflict and
 // Tailwind's stylesheet order (not class order) picked the white one.
@@ -50,6 +50,9 @@ async function UserNav() {
           </>
         ) : null}
       </NavLink>
+      <NavLink href="/presentear/reservas" className={navLink}>
+        {t.nav.give}
+      </NavLink>
       <NavLink href="/conta" className={navLink}>
         {t.nav.account}
       </NavLink>
@@ -79,7 +82,7 @@ export function SiteHeader() {
             Wish<span className="text-accent">2</span>Friends
           </span>
         </Link>
-        <nav aria-label="Principal" className="flex items-center gap-1">
+        <nav aria-label="Principal" className="flex flex-wrap items-center gap-1">
           <Suspense fallback={<span className="px-3 text-sm text-muted">{t.app.loading}</span>}>
             <UserNav />
           </Suspense>

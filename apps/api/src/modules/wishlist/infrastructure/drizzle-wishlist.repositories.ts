@@ -24,6 +24,7 @@ import {
   wishlistReports,
   wishlists,
 } from './wishlist.schema.js';
+import { noteRemovedReservations } from './drizzle-my-reservations.repository.js';
 
 export class DrizzleWishlistRepository implements WishlistRepository {
   constructor(private readonly db: Database) {}
@@ -102,7 +103,10 @@ export class DrizzleWishlistRepository implements WishlistRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await this.db.delete(wishlists).where(eq(wishlists.id, id));
+    await this.db.transaction(async (tx) => {
+      await noteRemovedReservations(tx, eq(wishlists.id, id));
+      await tx.delete(wishlists).where(eq(wishlists.id, id));
+    });
   }
 }
 
@@ -145,7 +149,10 @@ export class DrizzleWishlistItemRepository implements WishlistItemRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await this.db.delete(wishlistItems).where(eq(wishlistItems.id, id));
+    await this.db.transaction(async (tx) => {
+      await noteRemovedReservations(tx, eq(wishlistItems.id, id));
+      await tx.delete(wishlistItems).where(eq(wishlistItems.id, id));
+    });
   }
 }
 
@@ -224,19 +231,6 @@ export class DrizzleReservationRepository implements ReservationRepository {
     await this.db
       .delete(reservations)
       .where(and(eq(reservations.itemId, itemId), eq(reservations.userId, userId)));
-  }
-
-  async listByUser(
-    userId: string,
-  ): Promise<{ itemId: string; quantity: number; createdAt: Date }[]> {
-    return this.db
-      .select({
-        itemId: reservations.itemId,
-        quantity: reservations.quantity,
-        createdAt: reservations.createdAt,
-      })
-      .from(reservations)
-      .where(eq(reservations.userId, userId));
   }
 }
 

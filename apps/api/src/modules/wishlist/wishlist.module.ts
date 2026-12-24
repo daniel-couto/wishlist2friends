@@ -16,6 +16,7 @@ import { LinkToCatalog } from '../catalog/catalog.public.js';
 import { SocialModule } from '../social/social.module.js';
 import { Friendships } from '../social/social.public.js';
 import { ListAccessResolver } from './application/list-access.js';
+import { MyReservations } from './application/my-reservations.js';
 import { Moderation } from './application/moderation.js';
 import { StoreSuggestions } from './application/store-suggestions.js';
 import { StoreSuggestionsController } from './interface/http/store-suggestions.controller.js';
@@ -27,6 +28,8 @@ import {
   CATALOG_LINKER,
   CATALOG_READER,
   FRIENDSHIP_CHECKER,
+  MY_RESERVATIONS_REPOSITORY,
+  type MyReservationsRepository,
   REPORT_REPOSITORY,
   STORE_SUGGESTION_REPOSITORY,
   type FriendshipChecker,
@@ -64,6 +67,8 @@ import {
   DrizzleWishlistItemRepository,
   DrizzleWishlistRepository,
 } from './infrastructure/drizzle-wishlist.repositories.js';
+import { DrizzleMyReservationsRepository } from './infrastructure/drizzle-my-reservations.repository.js';
+import { MyReservationsController } from './interface/http/my-reservations.controller.js';
 import { SharedWishlistController } from './interface/http/shared.controller.js';
 import { WishlistsController } from './interface/http/wishlists.controller.js';
 
@@ -75,8 +80,20 @@ import { WishlistsController } from './interface/http/wishlists.controller.js';
     FriendWishlistsController,
     ModerationAdminController,
     StoreSuggestionsController,
+    MyReservationsController,
   ],
   providers: [
+    {
+      provide: MY_RESERVATIONS_REPOSITORY,
+      inject: [DATABASE],
+      useFactory: (db: Database): MyReservationsRepository =>
+        new DrizzleMyReservationsRepository(db),
+    },
+    {
+      provide: MyReservations,
+      inject: [MY_RESERVATIONS_REPOSITORY, CLOCK],
+      useFactory: (r: MyReservationsRepository, c: Clock) => new MyReservations(r, c),
+    },
     {
       provide: FRIENDSHIP_CHECKER,
       inject: [Friendships],

@@ -71,6 +71,7 @@ export function SharedListView({
                     currency={item.currency}
                     source={item.priceSource}
                     capturedAt={item.priceCapturedAt}
+                    viewerIsOwner={list.viewerIsOwner}
                   />
                   {item.note ? <p className="text-sm">{item.note}</p> : null}
                   <OffersList offers={item.offers} />

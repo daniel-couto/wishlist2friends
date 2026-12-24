@@ -21,8 +21,11 @@ export interface PersonalData {
     wishlistTitle: string;
     itemTitle: string;
     quantity: number;
+    purchasedAt: Date | null;
     createdAt: Date;
   }[];
+  /** Items the user had reserved and the owner deleted, for 30 days (ADR-0046). */
+  reservationsRemovedByOwner: { itemTitle: string; purchased: boolean; removedAt: Date }[];
   friends: { name: string; since: Date }[];
   /** Friend requests the user sent through someone's link and that still exist (ADR-0040). */
   friendRequestsSent: { to: string; createdAt: Date; expiresAt: Date }[];

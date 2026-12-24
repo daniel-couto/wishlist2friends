@@ -7,4 +7,5 @@ export * from './pools.js';
 export * from './mobile.js';
 export * from './feedback.js';
 export * from './store-suggestions.js';
+export * from './my-reservations.js';
 export { buildOpenApiDocument } from './openapi.js';

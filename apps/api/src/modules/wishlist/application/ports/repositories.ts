@@ -37,8 +37,40 @@ export interface ReservationRepository {
     now: Date;
   }): Promise<ReservationDecision>;
   cancel(itemId: string, userId: string): Promise<void>;
-  listByUser(userId: string): Promise<{ itemId: string; quantity: number; createdAt: Date }[]>;
 }
+
+/** How the person can open the list of something they reserved; null once they lost access to it. */
+export type ReservedListAccess =
+  | { readonly kind: 'friend'; readonly wishlistId: string }
+  | { readonly kind: 'link'; readonly token: string };
+
+export interface MyReservation {
+  item: WishlistItem;
+  ownerName: string;
+  listTitle: string;
+  access: ReservedListAccess | null;
+  quantity: number;
+  purchasedAt: Date | null;
+  reservedAt: Date;
+}
+
+export interface RemovedReservation {
+  id: string;
+  ownerName: string;
+  itemTitle: string;
+  purchased: boolean;
+  removedAt: Date;
+}
+
+/** A person's own reservations across every list. Writes return false when there is no such row. */
+export interface MyReservationsRepository {
+  list(userId: string): Promise<MyReservation[]>;
+  listRemoved(userId: string): Promise<RemovedReservation[]>;
+  setPurchasedAt(userId: string, itemId: string, at: Date | null): Promise<boolean>;
+  cancel(userId: string, itemId: string): Promise<boolean>;
+  dismissRemoved(userId: string, id: string): Promise<boolean>;
+}
+export const MY_RESERVATIONS_REPOSITORY = Symbol('MyReservationsRepository');
 
 /** Read-only view of identity data this module needs (display names). */
 export interface UserDirectory {
