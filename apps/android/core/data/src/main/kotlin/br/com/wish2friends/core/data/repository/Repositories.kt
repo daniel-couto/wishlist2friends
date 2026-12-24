@@ -30,6 +30,12 @@ interface SessionRepository {
 
     suspend fun signIn(email: String, password: String): Result<Unit>
 
+    /** The client id to ask Google's ID token for; null when this server does not offer Google in the app. */
+    suspend fun googleClientId(): Result<String?>
+
+    /** The first time, this creates the account (ADR-0043). */
+    suspend fun signInWithGoogle(idToken: String, nonce: String): Result<Unit>
+
     suspend fun signOut()
 
     suspend fun me(): Result<Me>

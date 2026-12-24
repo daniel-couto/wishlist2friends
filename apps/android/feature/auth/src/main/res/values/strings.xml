@@ -9,4 +9,14 @@
     <string name="auth_wrong_credentials">E-mail ou senha incorretos.</string>
     <string name="auth_forgot">Esqueci a senha</string>
     <string name="auth_create_account">Criar conta no site</string>
+    <string name="auth_or">ou</string>
+    <string name="auth_google">Continuar com o Google</string>
+    <string name="auth_google_pending">Entrando com o Google…</string>
+    <string name="auth_google_notice">Se for seu primeiro acesso, continuar com o Google cria sua conta. Ao fazer isso, você concorda com os\u0020</string>
+    <string name="auth_google_terms">Termos de uso</string>
+    <string name="auth_google_notice_and">\u0020e a\u0020</string>
+    <string name="auth_google_privacy">Política de Privacidade</string>
+    <string name="auth_google_not_linked">Já existe um cadastro com este e-mail que ainda não foi confirmado. Abra o link de confirmação que enviamos (veja também o lixo eletrônico) ou entre com e-mail e senha para receber outro. Depois disso, você também poderá entrar com o Google.</string>
+    <string name="auth_google_not_verified">O Google não confirmou este e-mail. Enviamos um link de confirmação para ele; abra-o e tente de novo.</string>
+    <string name="auth_google_failed">Não foi possível entrar com o Google. Tente de novo ou use e-mail e senha.</string>
 </resources>

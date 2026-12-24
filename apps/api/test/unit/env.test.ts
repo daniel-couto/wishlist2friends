@@ -35,6 +35,11 @@ describe('loadEnv', () => {
     expect(env.HEALTHCHECK_PING_URL).toBeUndefined();
   });
 
+  it('keeps Google sign-in in the app off by default and refuses it without a Google client', () => {
+    expect(loadEnv(base).GOOGLE_ANDROID_SIGN_IN).toBe('off');
+    expect(() => loadEnv({ ...base, GOOGLE_ANDROID_SIGN_IN: 'on' })).toThrow(/GOOGLE_CLIENT_ID/);
+  });
+
   it('accepts only https heartbeat urls', () => {
     expect(() => loadEnv({ ...base, HEALTHCHECK_PING_URL: 'http://hc-ping.com/x' })).toThrow(
       /HEALTHCHECK_PING_URL/,

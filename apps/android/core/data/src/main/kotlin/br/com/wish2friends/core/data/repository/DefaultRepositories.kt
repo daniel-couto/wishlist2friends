@@ -22,6 +22,7 @@ import br.com.wish2friends.core.network.generated.models.AcceptSafetyBriefingReq
 import br.com.wish2friends.core.network.generated.models.CreateWishlistRequest
 import br.com.wish2friends.core.network.generated.models.DeclareContributionRequest
 import br.com.wish2friends.core.network.generated.models.ExtractRequest
+import br.com.wish2friends.core.network.generated.models.MobileGoogleSignInRequest
 import br.com.wish2friends.core.network.generated.models.MobileRefreshRequest
 import br.com.wish2friends.core.network.generated.models.MobileSignInRequest
 import br.com.wish2friends.core.network.generated.models.ProductSearchRequest
@@ -58,6 +59,12 @@ class DefaultSessionRepository @Inject internal constructor(
 
     override suspend fun signIn(email: String, password: String): Result<Unit> =
         apiCall { api.mobile.mobileSignIn(MobileSignInRequest(email, password)) }
+            .map { tokens.write(AuthTokens(it.accessToken, it.refreshToken)) }
+
+    override suspend fun googleClientId(): Result<String?> = apiCall { api.mobile.getMobileConfig() }.map { it.googleClientId }
+
+    override suspend fun signInWithGoogle(idToken: String, nonce: String): Result<Unit> =
+        apiCall { api.mobile.mobileGoogleSignIn(MobileGoogleSignInRequest(idToken, nonce)) }
             .map { tokens.write(AuthTokens(it.accessToken, it.refreshToken)) }
 
     /** Revokes the session on the server when possible; the device forgets it either way. */

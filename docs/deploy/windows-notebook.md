@@ -253,6 +253,19 @@ credentials is yours to do: nobody else should hold the client secret. Steps as 
    (DNS TXT record, added in Cloudflare DNS), add the logo in Branding, and submit in
    **Verification Center**. Automated review takes minutes; manual review 2 to 3 business days.
 
-**Turning it off:** set `GOOGLE_SIGN_IN=off` (hides the button) or empty both Google values (the
-API stops accepting Google) and run `up -d`. People who joined through Google keep their accounts
-and can create a password with "Esqueci minha senha".
+10. **The Android app (optional, after step 8; ADR-0043).** The app uses the web client from step 6,
+    but Google also needs to know the app itself: **Clients → Create client**, type **Android**,
+    package name `br.com.wish2friends`, and the SHA-1 of the certificate that signs it. For the app
+    installed from Google Play, that is Play Console → **App integrity** → app signing key
+    certificate, which exists only after the first upload. An app installed by hand is signed with
+    another key and needs its own Android client (one per SHA-1; the debug build's package is
+    `br.com.wish2friends.debug`). There is nothing to copy to the server from these clients.
+
+    Then set `GOOGLE_ANDROID_SIGN_IN=on` in `infra/deploy/.env` and run `up -d`. The button appears
+    the next time the sign-in screen opens; no new app version is needed. If the account chooser
+    closes by itself or the app says it could not sign in, check the package name and the SHA-1 first.
+
+**Turning it off:** set `GOOGLE_SIGN_IN=off` (hides the button on the website),
+`GOOGLE_ANDROID_SIGN_IN=off` (hides it in the app and refuses its requests), or both flags off and both
+Google values empty (the API stops accepting Google), then run `up -d`. People who joined through
+Google keep their accounts and can create a password with "Esqueci minha senha".
