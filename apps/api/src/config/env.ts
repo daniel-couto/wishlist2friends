@@ -24,6 +24,11 @@ const EnvSchema = z.object({
   GOOGLE_CLIENT_SECRET: z.string().optional(),
   /** Extra Google client ids accepted for ID-token sign-in (Android), comma separated. */
   GOOGLE_EXTRA_CLIENT_IDS: z.string().optional(),
+  /**
+   * Offers Google sign-in in the Android app. Separate from the website's GOOGLE_SIGN_IN because the
+   * app also needs an Android OAuth client in Google Cloud (ADR-0043).
+   */
+  GOOGLE_ANDROID_SIGN_IN: z.enum(['on', 'off']).default('off'),
 
   /** "console" logs e-mails (development); "smtp" sends through any SMTP provider. */
   MAIL_TRANSPORT: z.enum(['console', 'smtp']).default('console'),
@@ -68,6 +73,13 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
         code: 'custom',
         path: ['GOOGLE_CLIENT_SECRET'],
         message: 'set both Google client id and secret',
+      });
+    }
+    if (env.GOOGLE_ANDROID_SIGN_IN === 'on' && !env.GOOGLE_CLIENT_ID) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['GOOGLE_CLIENT_ID'],
+        message: 'required when GOOGLE_ANDROID_SIGN_IN=on',
       });
     }
   }).safeParse(withoutEmptyValues(source));

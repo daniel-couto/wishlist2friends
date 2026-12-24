@@ -30,6 +30,8 @@ import {
   SuspendRequestSchema,
 } from './social.js';
 import {
+  MobileConfigSchema,
+  MobileGoogleSignInRequestSchema,
   MobileRefreshRequestSchema,
   MobileSignInRequestSchema,
   MobileTokenPairSchema,
@@ -552,6 +554,31 @@ export function mobilePaths() {
           '200': json('Signed in', MobileTokenPairSchema),
           '401': problem('Wrong e-mail or password'),
           '403': problem('E-mail not verified'),
+          '429': problem('Too many attempts'),
+        },
+      },
+    },
+    '/v1/mobile/config': {
+      get: {
+        operationId: 'getMobileConfig',
+        tags: ['mobile'],
+        responses: {
+          '200': json('What the sign-in screen offers on this server', MobileConfigSchema),
+        },
+      },
+    },
+    '/v1/mobile/google-sign-in': {
+      post: {
+        operationId: 'mobileGoogleSignIn',
+        tags: ['mobile'],
+        requestBody: body(MobileGoogleSignInRequestSchema),
+        responses: {
+          '200': json('Signed in; the first time, the account is created', MobileTokenPairSchema),
+          '401': problem('Google token refused'),
+          '403': problem(
+            'account_not_linked: an unconfirmed account has this e-mail; EMAIL_NOT_VERIFIED: Google did not verify it',
+          ),
+          '404': problem('Google sign-in is off for the app'),
           '429': problem('Too many attempts'),
         },
       },

@@ -90,7 +90,12 @@ fun W2fApp(
     ) { padding ->
         NavHost(navController, startDestination = if (signedIn) MyListsRoute else SignInRoute, Modifier.padding(padding)) {
             val back: () -> Unit = { navController.popBackStack() }
-            authScreens(onCreateAccount = { openWeb("criar-conta") }, onForgotPassword = { openWeb("esqueci-senha") })
+            authScreens(
+                onCreateAccount = { openWeb("criar-conta") },
+                onForgotPassword = { openWeb("esqueci-senha") },
+                onTerms = { openWeb("termos") },
+                onPrivacy = { openWeb("privacidade") },
+            )
             wishlistScreens(
                 onOpenList = { navController.navigate(MyListRoute(it)) },
                 onAddItem = { navController.navigate(AddItemRoute(it)) },

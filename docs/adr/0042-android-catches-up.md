@@ -31,4 +31,4 @@ changes on the server.
 - Opening `/pedido/<token>` still leads to the website. Android only lets an app open its site's links
   after checking the app's signing certificate against a file on the site, and that certificate exists
   only after the first upload to Google Play.
-- Google sign-in on Android remains separate work: it changes the server too (ADR-0039).
+- Google sign-in on Android is separate work, because it changes the server too (ADR-0043).

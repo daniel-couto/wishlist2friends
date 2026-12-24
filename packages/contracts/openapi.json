@@ -3520,6 +3520,95 @@
         }
       }
     },
+    "/v1/mobile/config": {
+      "get": {
+        "operationId": "getMobileConfig",
+        "tags": [
+          "mobile"
+        ],
+        "responses": {
+          "200": {
+            "description": "What the sign-in screen offers on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileConfig"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mobile/google-sign-in": {
+      "post": {
+        "operationId": "mobileGoogleSignIn",
+        "tags": [
+          "mobile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileGoogleSignInRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in; the first time, the account is created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileTokenPair"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Google token refused",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "account_not_linked: an unconfirmed account has this e-mail; EMAIL_NOT_VERIFIED: Google did not verify it",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Google sign-in is off for the app",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/mobile/token": {
       "post": {
         "operationId": "mobileRefresh",
@@ -5687,6 +5776,27 @@
         "required": [
           "email",
           "password"
+        ]
+      },
+      "MobileGoogleSignInRequest": {
+        "type": "object",
+        "properties": {
+          "idToken": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "description": "Google ID token from Credential Manager"
+          },
+          "nonce": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 256,
+            "description": "The nonce the app put in this Google request"
+          }
+        },
+        "required": [
+          "idToken",
+          "nonce"
         ]
       },
       "MobileRefreshRequest": {
@@ -8316,6 +8426,22 @@
           "accessToken",
           "accessTokenExpiresIn",
           "refreshToken"
+        ],
+        "additionalProperties": false
+      },
+      "MobileConfig": {
+        "type": "object",
+        "properties": {
+          "googleClientId": {
+            "description": "Google web client id the app asks the ID token for; null hides \"Continuar com o Google\"",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "googleClientId"
         ],
         "additionalProperties": false
       },

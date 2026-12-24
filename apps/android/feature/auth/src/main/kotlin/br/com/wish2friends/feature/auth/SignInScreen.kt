@@ -5,7 +5,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -14,6 +16,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -21,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -31,10 +35,20 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object SignInRoute
 
-fun NavGraphBuilder.authScreens(onCreateAccount: () -> Unit, onForgotPassword: () -> Unit) {
+fun NavGraphBuilder.authScreens(
+    onCreateAccount: () -> Unit,
+    onForgotPassword: () -> Unit,
+    onTerms: () -> Unit,
+    onPrivacy: () -> Unit,
+) {
     composable<SignInRoute> {
+        val context = LocalContext.current
         val viewModel: SignInViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
+        LifecycleResumeEffect(viewModel) {
+            viewModel.loadGoogle()
+            onPauseOrDispose { }
+        }
         SignInScreen(
             state = state,
             onEmail = viewModel::onEmail,
@@ -42,6 +56,14 @@ fun NavGraphBuilder.authScreens(onCreateAccount: () -> Unit, onForgotPassword: (
             onSubmit = viewModel::submit,
             onCreateAccount = onCreateAccount,
             onForgotPassword = onForgotPassword,
+            google = {
+                GoogleSection(
+                    state = state,
+                    onGoogle = { viewModel.continueWithGoogle { askGoogle(context, it) } },
+                    onTerms = onTerms,
+                    onPrivacy = onPrivacy,
+                )
+            },
         )
     }
 }
@@ -54,9 +76,10 @@ fun SignInScreen(
     onSubmit: () -> Unit,
     onCreateAccount: () -> Unit,
     onForgotPassword: () -> Unit,
+    google: @Composable () -> Unit = {},
 ) {
     Column(
-        Modifier.fillMaxSize().padding(24.dp),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp, androidx.compose.ui.Alignment.CenterVertically),
     ) {
         Text(stringResource(R.string.auth_title), style = MaterialTheme.typography.headlineMedium)
@@ -87,6 +110,7 @@ fun SignInScreen(
         Button(onClick = onSubmit, enabled = state.canSubmit, modifier = Modifier.fillMaxWidth().testTag("submit")) {
             Text(stringResource(if (state.submitting) R.string.auth_submitting else R.string.auth_submit))
         }
+        if (state.googleClientId != null) google()
         TextButton(onClick = onForgotPassword) { Text(stringResource(R.string.auth_forgot)) }
         TextButton(onClick = onCreateAccount) { Text(stringResource(R.string.auth_create_account)) }
     }

@@ -41,9 +41,18 @@ open class FakeBase {
 class FakeSessionRepository : FakeBase(), SessionRepository {
     override val signedIn = MutableStateFlow(false)
     var lastEmail: String? = null
+    var clientId: String? = null
+    val googleTokens = mutableListOf<Pair<String, String>>()
 
     override suspend fun signIn(email: String, password: String) = outcome {
         lastEmail = email
+        signedIn.value = true
+    }
+
+    override suspend fun googleClientId() = outcome { clientId }
+
+    override suspend fun signInWithGoogle(idToken: String, nonce: String) = outcome {
+        googleTokens += idToken to nonce
         signedIn.value = true
     }
 

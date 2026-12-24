@@ -7,6 +7,7 @@ import br.com.wish2friends.core.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -54,5 +55,69 @@ class SignInViewModelTest {
             assertEquals(AppError.Unauthorized, last.error)
             assertFalse(last.submitting)
         }
+    }
+
+    @Test
+    fun `offers Google only when the server does`() {
+        val viewModel = SignInViewModel(session)
+        viewModel.loadGoogle()
+        assertNull(viewModel.state.value.googleClientId)
+
+        session.clientId = "web-client"
+        viewModel.loadGoogle()
+        assertEquals("web-client", viewModel.state.value.googleClientId)
+    }
+
+    @Test
+    fun `sends the token from Google with the nonce of that request`() {
+        val viewModel = withGoogle()
+        lateinit var asked: GoogleRequest
+        viewModel.continueWithGoogle {
+            asked = it
+            GoogleAnswer.Token("id-token")
+        }
+
+        assertEquals("web-client", asked.clientId)
+        assertEquals(listOf("id-token" to asked.nonce), session.googleTokens)
+        assertTrue(session.signedIn.value)
+        assertFalse(viewModel.state.value.busy)
+    }
+
+    @Test
+    fun `each attempt has its own nonce`() {
+        val viewModel = withGoogle()
+        val nonces = mutableListOf<String>()
+        repeat(2) {
+            viewModel.continueWithGoogle { request ->
+                nonces += request.nonce
+                GoogleAnswer.Cancelled
+            }
+        }
+        assertEquals(2, nonces.toSet().size)
+        assertTrue(nonces.all { it.length >= 32 })
+    }
+
+    @Test
+    fun `closing the account chooser is not an error`() {
+        val viewModel = withGoogle()
+        viewModel.continueWithGoogle { GoogleAnswer.Cancelled }
+        assertNull(viewModel.state.value.googleError)
+        assertFalse(viewModel.state.value.busy)
+        assertTrue(session.googleTokens.isEmpty())
+    }
+
+    @Test
+    fun `shows why the server refused the Google account`() {
+        val viewModel = withGoogle()
+        val refused = AppError.Rejected("account_not_linked", null)
+        session.failWith = refused
+        viewModel.continueWithGoogle { GoogleAnswer.Token("id-token") }
+        assertEquals(refused, viewModel.state.value.googleError)
+        assertFalse(session.signedIn.value)
+    }
+
+    private fun withGoogle(): SignInViewModel {
+        session.clientId = "web-client"
+        return SignInViewModel(session).also { it.loadGoogle() }
     }
 }

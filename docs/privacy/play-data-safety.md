@@ -14,7 +14,7 @@ Google Play's Data safety section" (answer 10787469), read on 2026-12-05.
 | Does your app collect or share any of the required user data?         | Yes                                                                         |
 | Is all of the user data collected by your app encrypted in transit?   | Yes (HTTPS only; the debug build's plain HTTP points at the emulator host)  |
 | Do you provide a way for users to request that their data is deleted? | Yes, in the app (Conta > Excluir minha conta) and at `<site>/excluir-conta` |
-| Account creation                                                      | Username/e-mail and password (accounts are created on the website)          |
+| Account creation                                                      | Username and password (on the website); OAuth (Google, in the app too)      |
 | Delete account URL                                                    | `<PUBLIC_BASE_URL>/excluir-conta`                                           |
 
 ## Data collected
@@ -42,6 +42,10 @@ friend's Pix details on their pool, which is data about another user received fr
 collected from the app's user.
 
 ## Judgement calls to confirm
+
+- **Google sign-in** (ADR-0043): the person picks an account in Google's own chooser and we receive the
+  name, e-mail and Google account id, already declared above (Name, Email address, User IDs). We send
+  Google nothing about what happens in the app [Provável: covers our code; Google's library is theirs].
 
 - **Diagnostics** [Provável]: since ADR-0034 our logs keep no IP or user agent, but every request
   still carries the IP to Cloudflare, our service provider. Declaring Diagnostics stays the

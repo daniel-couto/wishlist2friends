@@ -37,8 +37,7 @@ implicitly. Two attacks to rule out:
   read their mailbox.
 - Data stays as in ADR-0034: only the Google subject id, name and e-mail; no photo, no tokens.
   Scopes are the basic `openid email profile`.
-- Android keeps e-mail/password for now; Google there needs Credential Manager and an Android
-  OAuth client (`GOOGLE_EXTRA_CLIENT_IDS` is already accepted by the API).
+- Android kept e-mail/password at first; Google sign-in there came with ADR-0043.
 
 ## Consequences
 

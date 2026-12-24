@@ -20,7 +20,7 @@ Neither rotates refresh tokens [Certeza: plugin types in `better-auth/dist/plugi
 - **Sign-out** (`POST /v1/mobile/sign-out`) deletes the session.
 - **Rate limits.** Sign-in allows 5 attempts per minute per IP and per e-mail. Errors keep Better Auth's codes (`INVALID_EMAIL_OR_PASSWORD`, `EMAIL_NOT_VERIFIED`).
 - **Re-authentication for Pix changes** works as on the web. A fresh sign-in creates a new session, and its `createdAt` is what the 10-minute check reads.
-- **Google sign-in on Android** (Credential Manager ID token → Better Auth `idToken` sign-in) is left for later. It needs an Android OAuth client in Google Cloud, which is the maintainer's account (rule 9).
+- **Google sign-in on Android** (Credential Manager ID token → Better Auth `idToken` sign-in) came later, in ADR-0043.
 
 **Consequences.** There is one DB lookup per bearer request (an indexed primary key), which is cheap at this scale. The web keeps cookies and never sees tokens. The app must keep the refresh token in encrypted storage.
 
