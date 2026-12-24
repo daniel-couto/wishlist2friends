@@ -104,14 +104,7 @@ fun NavGraphBuilder.friendsScreens(
             ),
         )
     }
-    composable<FriendListsRoute> {
-        val viewModel: FriendListsViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val removed by viewModel.removed.collectAsStateWithLifecycle()
-        val removeError by viewModel.removeError.collectAsStateWithLifecycle()
-        LaunchedEffect(removed) { if (removed) onBack() }
-        FriendListsScreen(state, removeError, onOpenList, viewModel::refresh, viewModel::removeFriend, onBack)
-    }
+    friendListsScreen(onOpenList, onBack)
     composable<FriendWishlistRoute> {
         val viewModel: FriendWishlistViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -129,6 +122,17 @@ fun NavGraphBuilder.friendsScreens(
             onReport = viewModel::report,
             onBack = onBack,
         )
+    }
+}
+
+private fun NavGraphBuilder.friendListsScreen(onOpenList: (String) -> Unit, onBack: () -> Unit) {
+    composable<FriendListsRoute> {
+        val viewModel: FriendListsViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val removed by viewModel.removed.collectAsStateWithLifecycle()
+        val removeError by viewModel.removeError.collectAsStateWithLifecycle()
+        LaunchedEffect(removed) { if (removed) onBack() }
+        FriendListsScreen(state, removeError, onOpenList, viewModel::refresh, viewModel::removeFriend, onBack)
     }
 }
 

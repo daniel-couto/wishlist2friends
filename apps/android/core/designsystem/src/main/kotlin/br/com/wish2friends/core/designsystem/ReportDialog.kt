@@ -59,7 +59,9 @@ fun ReportDialog(title: String, onClose: () -> Unit, onSend: (ReportReason, Stri
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSend(reason, details) }, modifier = Modifier.testTag("send-report")) { Text(stringResource(R.string.ds_report_send)) }
+            TextButton(onClick = { onSend(reason, details) }, modifier = Modifier.testTag("send-report")) {
+                Text(stringResource(R.string.ds_report_send))
+            }
         },
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.ds_cancel)) } },
     )
