@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -84,34 +82,30 @@ private fun WrittenNoteButtons(
     }
 }
 
+/** Written in place, on the gift's own card, as on the website. */
 @Composable
-internal fun NoteDialog(draft: NoteDraft, busy: Boolean, error: AppError?, actions: NoteActions) {
+internal fun NoteEditor(draft: NoteDraft, busy: Boolean, error: AppError?, actions: NoteActions) {
     val problem = when (draft.problem) {
         NoteProblem.EMPTY -> stringResource(R.string.notes_empty)
         NoteProblem.LINK -> stringResource(R.string.notes_no_links)
         null -> error?.let { actionErrorMessage(it) }
     }
-    AlertDialog(
-        onDismissRequest = actions.onClose,
-        title = { Text(stringResource(R.string.notes_label, draft.toName)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.notes_hint, draft.toName))
-                OutlinedTextField(
-                    value = draft.text,
-                    onValueChange = actions.onText,
-                    isError = problem != null,
-                    supportingText = { Text(problem ?: stringResource(R.string.notes_count, draft.text.length, GIFT_NOTE_MAX)) },
-                    minLines = 3,
-                    modifier = Modifier.fillMaxWidth().testTag("note-text"),
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = actions.onSave, enabled = !busy, modifier = Modifier.testTag("save-note")) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.notes_hint, draft.toName), style = MaterialTheme.typography.bodySmall)
+        OutlinedTextField(
+            value = draft.text,
+            onValueChange = actions.onText,
+            label = { Text(stringResource(R.string.notes_label, draft.toName)) },
+            isError = problem != null,
+            supportingText = { Text(problem ?: stringResource(R.string.notes_count, draft.text.length, GIFT_NOTE_MAX)) },
+            minLines = 3,
+            modifier = Modifier.fillMaxWidth().testTag("note-text"),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = actions.onSave, enabled = !busy, modifier = Modifier.testTag("save-note")) {
                 Text(stringResource(R.string.notes_save))
             }
-        },
-        dismissButton = { TextButton(onClick = actions.onClose) { Text(stringResource(R.string.notes_cancel)) } },
-    )
+            TextButton(onClick = actions.onClose) { Text(stringResource(R.string.notes_cancel)) }
+        }
+    }
 }
