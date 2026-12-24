@@ -5,8 +5,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import br.com.wish2friends.core.designsystem.W2fTheme
+import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Loadable
+import br.com.wish2friends.core.model.ReportReason
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -31,11 +34,13 @@ class FriendWishlistScreenshotTest {
                 FriendWishlistScreen(
                     state = Loadable(FriendWishlistUi(sampleList(), setOf("i3"), mapOf("i1" to 2))),
                     actionError = null,
+                    reported = false,
                     onRefresh = {},
                     onReserve = { reserved += it },
                     onCancel = {},
                     onOpenPool = {},
                     onOpenStores = {},
+                    onReport = { _, _ -> },
                     onBack = {},
                 )
             }
@@ -45,5 +50,51 @@ class FriendWishlistScreenshotTest {
         compose.onNodeWithTag("reserve-i1").performClick()
         assertEquals(listOf("i1"), reserved)
         compose.onRoot().captureRoboImage("src/test/screenshots/friend_wishlist.png")
+    }
+
+    @Test
+    fun withoutPoolsTheirButtonIsGoneAndTheListCanBeReported() {
+        val reports = mutableListOf<ReportReason>()
+        compose.setContent {
+            W2fTheme(darkTheme = false) {
+                FriendWishlistScreen(
+                    state = Loadable(FriendWishlistUi(sampleList(), setOf("i3"))),
+                    actionError = null,
+                    reported = false,
+                    onRefresh = {},
+                    onReserve = {},
+                    onCancel = {},
+                    onOpenPool = null,
+                    onOpenStores = {},
+                    onReport = { reason, _ -> reports += reason },
+                    onBack = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("pool-i3").assertDoesNotExist()
+        compose.onNodeWithTag("report-list").performScrollTo().performClick()
+        compose.onNodeWithTag("send-report").performClick()
+        assertEquals(listOf(ReportReason.FRAUD), reports)
+    }
+
+    @Test
+    fun endingAFriendshipAsksFirst() {
+        var removed = 0
+        compose.setContent {
+            W2fTheme(darkTheme = false) {
+                FriendListsScreen(
+                    state = Loadable(FriendWishlists("Ana", emptyList())),
+                    removeError = null,
+                    onOpenList = {},
+                    onRefresh = {},
+                    onRemoveFriend = { removed++ },
+                    onBack = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("remove-friend").performClick()
+        assertEquals(0, removed)
+        compose.onNodeWithTag("confirm-remove").performClick()
+        assertEquals(1, removed)
     }
 }

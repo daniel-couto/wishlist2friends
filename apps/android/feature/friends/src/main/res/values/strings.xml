@@ -34,6 +34,12 @@
     <string name="friends_link_turn_off">Desligar o link</string>
     <string name="friends_link_turn_off_confirm">Desligar o link? Ninguém mais consegue pedir amizade por ele. Os pedidos que já chegaram continuam aqui.</string>
     <string name="friends_request_link_text">Peça minha amizade no Wish2Friends por este link:</string>
+    <string name="friends_remove">Desfazer amizade</string>
+    <string name="friends_remove_confirm">Desfazer a amizade com %1$s?</string>
+    <string name="friends_remove_help">Vocês deixam de ver as listas um do outro na hora, e a pessoa não é avisada. Para voltar, será preciso um novo pedido ou convite.</string>
+    <string name="friends_cancel">Cancelar</string>
+    <string name="friends_report">Denunciar esta lista</string>
+    <string name="friends_reported">Obrigado. Vamos analisar a denúncia.</string>
     <plurals name="friends_item_count">
         <item quantity="one">%d item</item>
         <item quantity="other">%d itens</item>

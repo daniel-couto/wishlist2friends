@@ -48,3 +48,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0041](0041-product-autocomplete.md)                 | Product autocomplete and personal descriptions                         | Accepted (texts pending lawyer review) |
 | [0042](0042-android-catches-up.md)                   | The Android app catches up with the website                            | Accepted                               |
 | [0043](0043-google-sign-in-android.md)               | Google sign-in in the Android app                                      | Accepted                               |
+| [0044](0044-first-play-release-scope.md)             | Scope of the first Google Play release                                 | Accepted                               |

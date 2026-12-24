@@ -123,6 +123,14 @@ interface StoresRepository {
     suspend fun report(listId: String, own: Boolean, suggestionId: String, reason: ReportReason, details: String?): Result<Unit>
 }
 
+/** What a person can do about someone or something unwelcome (ADR-0023, ADR-0044). */
+interface ModerationRepository {
+    /** Ends the friendship on both sides, at once. Only a new request that this person approves restores it. */
+    suspend fun removeFriend(userId: String): Result<Unit>
+
+    suspend fun reportFriendWishlist(listId: String, reason: ReportReason, details: String?): Result<Unit>
+}
+
 interface PoolRepository {
     fun observePools(listId: String): Flow<List<Pool>?>
 

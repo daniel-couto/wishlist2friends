@@ -30,4 +30,11 @@
     <string name="ds_problem_duplicate_suggestion">Esse link já foi sugerido para este item.</string>
     <string name="ds_problem_too_many_suggestions">Este item já tem links demais sugeridos.</string>
     <string name="ds_problem_cannot_report_own">Você não pode denunciar o seu próprio link.</string>
+    <string name="ds_cancel">Cancelar</string>
+    <string name="ds_report_details">Detalhes (opcional)</string>
+    <string name="ds_report_send">Enviar denúncia</string>
+    <string name="ds_reason_fraud">Golpe ou fraude</string>
+    <string name="ds_reason_offensive">Conteúdo ofensivo</string>
+    <string name="ds_reason_spam">Spam</string>
+    <string name="ds_reason_other">Outro</string>
 </resources>

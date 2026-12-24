@@ -1,7 +1,7 @@
 # Publishing the Android app on Google Play
 
 Everything the repository can prepare is done; the steps below need Dan's accounts and decisions.
-Facts about Play were checked on 2026-12-05 against Play Console Help; re-check before acting.
+Facts about Play were checked on 2026-12-24 against Play Console Help; re-check before acting.
 
 ## 1. Decisions and costs (Dan)
 
@@ -24,8 +24,7 @@ base64 -w0 w2f-upload.jks > w2f-upload.jks.b64      # PowerShell: [Convert]::ToB
 
 Store `w2f-upload.jks` and both passwords in your password manager. Never commit them.
 
-In GitHub: Settings > Environments > New environment `play-release` (optionally with yourself as
-required reviewer), then add these environment secrets:
+In GitHub: Settings > Secrets and variables > Actions > New repository secret, four times (ADR-0044):
 
 | Secret                         | Value                            |
 | ------------------------------ | -------------------------------- |
@@ -45,42 +44,60 @@ before a release.
 
 ## 4. Play Console: App content
 
-| Section                      | Answer                                                                                                                                                               |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Privacy policy               | `https://wish2friends.com.br/privacidade`                                                                                                                            |
-| App access                   | Sign-in required: create a demo account on the live site and give its e-mail and password                                                                            |
-| Ads                          | No ads                                                                                                                                                               |
-| Content rating (IARC)        | Fill in the questionnaire: users share lists with friends; no violence, no gambling, no purchases                                                                    |
-| Target audience              | 18 and over only (terms of use § 2)                                                                                                                                  |
-| Data safety                  | Copy from [docs/privacy/play-data-safety.md](../privacy/play-data-safety.md)                                                                                         |
-| Account deletion URL         | `https://wish2friends.com.br/excluir-conta`                                                                                                                          |
-| Financial features           | [Chute] "My app doesn't provide financial features": it shows a Pix code and records what friends declare, but moves no money. Read Play's options before answering. |
-| Government app, news, health | No                                                                                                                                                                   |
+| Section                      | Answer                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Privacy policy               | `https://wish2friends.com.br/privacidade`                                                               |
+| App access                   | Sign-in required: a demo account on the live site, with a sample list and a friend whose list has items |
+| Ads                          | No ads                                                                                                  |
+| Content rating (IARC)        | Users interact and share content with friends; no violence, gambling, location sharing or purchases     |
+| Target audience              | 18 and over only (terms of use § 2)                                                                     |
+| Data safety                  | Copy from [docs/privacy/play-data-safety.md](../privacy/play-data-safety.md)                            |
+| Account deletion URL         | `https://wish2friends.com.br/excluir-conta`                                                             |
+| Financial features           | "My app doesn't provide any financial features": pools are off in the app (ADR-0044)                    |
+| Advertising ID               | No                                                                                                      |
+| Government app, news, health | No                                                                                                      |
 
 ## 5. Store listing (pt-BR)
 
-- **App name** (≤ 30): `Wish2Friends`
-- **Short description** (≤ 80): `Listas de desejos para amigos, com reservas em segredo e vaquinha por Pix.`
+- **App name** (≤ 30): `Wish2Friends: lista de desejos`
+- **Short description** (≤ 80): `Monte listas de desejos e reserve presentes sem estragar a surpresa.`
 - **Full description** (≤ 4000):
 
 ```text
 Ganhe o presente certo, sem estragar a surpresa.
 
-Monte suas listas de desejos colando o link do produto de qualquer loja, ou compartilhando direto do app da loja. Nome, foto e preço são preenchidos para você.
+Com o Wish2Friends você monta suas listas de desejos, compartilha com os amigos e cada um reserva o que vai dar. Ninguém compra presente repetido, e você não fica sabendo quem reservou o quê.
 
-• Reservas em segredo: seus amigos marcam o que vão dar e ninguém compra presente repetido. Você não fica sabendo quem reservou o quê.
-• Vaquinha por Pix: para presentes maiores, os amigos pagam direto para você por Pix e avisam no app. O Wish2Friends não recebe nem guarda dinheiro.
-• Alertas de preço: receba um e-mail quando um item da sua lista ficar mais barato.
-• Funciona sem conexão: as listas que você já abriu continuam disponíveis.
+COMO FUNCIONA
+• Crie uma lista para o aniversário, o casamento, o chá de casa nova ou só para guardar ideias.
+• Adicione itens pelo nome, colando o link de uma loja ou usando "Compartilhar" no app da loja. Quando a loja permite, nome e preço já vêm preenchidos.
+• Convide os amigos por link. Você aprova cada pedido de amizade.
+• Veja as listas dos seus amigos e reserve o presente que vai dar.
 
-Gratuito, sem anúncios e sem comissão das lojas.
+TAMBÉM TEM
+• Outras lojas: viu o mesmo produto em outro lugar? Sugira o link para quem também vai presentear.
+• Descrição pessoal: para o que não tem link, escreva do seu jeito. O texto só aparece na sua lista.
+• Consulta sem internet: as listas que você já abriu continuam disponíveis.
+
+PRIVACIDADE
+• Você escolhe se cada lista é privada, para amigos ou para quem tiver o link.
+• Dá para denunciar listas e links e desfazer amizades direto no app.
+• Você pode excluir sua conta quando quiser.
+
+O Wish2Friends é gratuito e não tem anúncios. A conta é criada no site wish2friends.com.br e o uso é para maiores de 18 anos.
 ```
 
-- **Category**: Lifestyle (Estilo de vida). **Contact e-mail**: the same `CONTACT_EMAIL` as the site.
-- **Graphics still to produce**: app icon 512 × 512 (use `apps/web/public/icons/icon-512.png` from the PWA work), feature graphic 1024 × 500, and at least 2 phone screenshots. The Roborazzi images are 1233 × 2673 (ratio above 2:1, which Play rejects), so take screenshots on an emulator or phone instead.
+- **Category**: Lifestyle (Estilo de vida). **Contact e-mail**: `contato@wish2friends.com.br`.
+- **Graphics**: in [play-assets/](play-assets/): icon 512 × 512, feature graphic 1024 × 500 and phone
+  screenshots 1080 × 1920. `node docs/release/play-assets/render.mjs` rebuilds them from the brand mark
+  and from the `play_*.png` pictures that `PlayListingScreenshotTest` renders from the real screens.
 
 ## 6. Release path
 
 1. Internal testing track: upload the `.aab`, install from the Play link on your phone.
-2. Closed testing track with 12+ testers for 14 consecutive days (see section 1).
+2. Closed testing track with 12+ testers for 14 consecutive days (see section 1). A tester who is still in
+   the internal test does not receive the closed one: leave the internal test first.
 3. Apply for production access; then promote the same bundle.
+4. After the first upload, Play Console > App integrity shows the certificate of the **app signing key**. Its
+   SHA-1 goes into the Android OAuth client (Google sign-in, deploy guide § 8) and its SHA-256 into the site's
+   `assetlinks.json` (links that open the app).

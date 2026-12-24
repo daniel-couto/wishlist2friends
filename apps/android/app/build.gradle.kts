@@ -35,11 +35,13 @@ android {
         applicationId = "br.com.wish2friends"
         // Each upload to Play needs a higher versionCode; the release workflow passes the run number.
         versionCode = releaseInput("version_code")?.toInt() ?: 1
-        versionName = "0.7.0"
+        versionName = "0.8.0"
         // Same origin as the website: the web app proxies /v1 to the API (ADR-0013).
         val apiBaseUrl = releaseInput("api_base_url") ?: "https://wish2friends.com.br/"
         require(apiBaseUrl.startsWith("https://") && apiBaseUrl.endsWith("/")) { "W2F_API_BASE_URL must be https://…/" }
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        // Pools stay on the website for now. Turning this on changes the Play financial features answer (ADR-0044).
+        buildConfigField("boolean", "POOLS_ENABLED", "false")
     }
 
     buildFeatures {

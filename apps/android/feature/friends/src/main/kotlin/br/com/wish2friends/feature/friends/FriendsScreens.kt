@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +23,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -36,6 +40,8 @@ import br.com.wish2friends.core.designsystem.EmptyState
 import br.com.wish2friends.core.designsystem.LoadingBox
 import br.com.wish2friends.core.designsystem.MessageBanner
 import br.com.wish2friends.core.designsystem.ProductCard
+import br.com.wish2friends.core.designsystem.ReportDialog
+import br.com.wish2friends.core.designsystem.actionErrorMessage
 import br.com.wish2friends.core.designsystem.errorMessage
 import br.com.wish2friends.core.designsystem.otherStoresLabel
 import br.com.wish2friends.core.model.AppError
@@ -43,6 +49,7 @@ import br.com.wish2friends.core.model.Friend
 import br.com.wish2friends.core.model.FriendItem
 import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Loadable
+import br.com.wish2friends.core.model.ReportReason
 import br.com.wish2friends.core.model.WishlistItem
 import kotlinx.serialization.Serializable
 
@@ -55,10 +62,11 @@ data class FriendListsRoute(val userId: String)
 @Serializable
 data class FriendWishlistRoute(val id: String)
 
+/** [onOpenPool] is null while pools are left out of the app (ADR-0044): their button does not show. */
 fun NavGraphBuilder.friendsScreens(
     onOpenFriend: (String) -> Unit,
     onOpenList: (String) -> Unit,
-    onOpenPool: (listId: String, itemId: String) -> Unit,
+    onOpenPool: ((listId: String, itemId: String) -> Unit)?,
     onOpenStores: (listId: String, item: WishlistItem) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -99,20 +107,26 @@ fun NavGraphBuilder.friendsScreens(
     composable<FriendListsRoute> {
         val viewModel: FriendListsViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        FriendListsScreen(state, onOpenList, viewModel::refresh, onBack)
+        val removed by viewModel.removed.collectAsStateWithLifecycle()
+        val removeError by viewModel.removeError.collectAsStateWithLifecycle()
+        LaunchedEffect(removed) { if (removed) onBack() }
+        FriendListsScreen(state, removeError, onOpenList, viewModel::refresh, viewModel::removeFriend, onBack)
     }
     composable<FriendWishlistRoute> {
         val viewModel: FriendWishlistViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
         val actionError by viewModel.actionError.collectAsStateWithLifecycle()
+        val reported by viewModel.reported.collectAsStateWithLifecycle()
         FriendWishlistScreen(
             state = state,
             actionError = actionError,
+            reported = reported,
             onRefresh = viewModel::refresh,
             onReserve = viewModel::reserve,
             onCancel = viewModel::cancel,
-            onOpenPool = { itemId -> onOpenPool(viewModel.listId, itemId) },
+            onOpenPool = onOpenPool?.let { open -> { itemId -> open(viewModel.listId, itemId) } },
             onOpenStores = { item -> onOpenStores(viewModel.listId, item) },
+            onReport = viewModel::report,
             onBack = onBack,
         )
     }
@@ -163,17 +177,32 @@ fun FriendsScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FriendListsScreen(state: Loadable<FriendWishlists>, onOpenList: (String) -> Unit, onRefresh: () -> Unit, onBack: () -> Unit) {
+fun FriendListsScreen(
+    state: Loadable<FriendWishlists>,
+    removeError: AppError?,
+    onOpenList: (String) -> Unit,
+    onRefresh: () -> Unit,
+    onRemoveFriend: () -> Unit,
+    onBack: () -> Unit,
+) {
+    var removing by remember { mutableStateOf(false) }
+    if (removing) RemoveFriendDialog(state.data?.ownerName.orEmpty(), { removing = false }, onRemoveFriend)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(state.data?.ownerName.orEmpty()) },
                 navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.friends_back)) } },
+                actions = {
+                    TextButton(onClick = { removing = true }, modifier = Modifier.testTag("remove-friend")) {
+                        Text(stringResource(R.string.friends_remove))
+                    }
+                },
             )
         },
     ) { padding ->
         PullToRefreshBox(state.refreshing, onRefresh, Modifier.fillMaxSize().padding(padding)) {
             Column(Modifier.fillMaxSize()) {
+                removeError?.let { MessageBanner(actionErrorMessage(it)) }
                 state.error?.let { MessageBanner(errorMessage(it), onRetry = onRefresh) }
                 val lists = state.data?.lists
                 when {
@@ -195,19 +224,47 @@ fun FriendListsScreen(state: Loadable<FriendWishlists>, onOpenList: (String) -> 
     }
 }
 
+@Composable
+private fun RemoveFriendDialog(name: String, onClose: () -> Unit, onRemove: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.friends_remove_confirm, name)) },
+        text = { Text(stringResource(R.string.friends_remove_help)) },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onClose()
+                    onRemove()
+                },
+                modifier = Modifier.testTag("confirm-remove"),
+            ) { Text(stringResource(R.string.friends_remove)) }
+        },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.friends_cancel)) } },
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FriendWishlistScreen(
     state: Loadable<FriendWishlistUi>,
     actionError: AppError?,
+    reported: Boolean,
     onRefresh: () -> Unit,
     onReserve: (String) -> Unit,
     onCancel: (String) -> Unit,
-    onOpenPool: (String) -> Unit,
+    onOpenPool: ((String) -> Unit)?,
     onOpenStores: (WishlistItem) -> Unit,
+    onReport: (ReportReason, String) -> Unit,
     onBack: () -> Unit,
 ) {
     val ui = state.data
+    var reporting by remember { mutableStateOf(false) }
+    if (reporting) {
+        ReportDialog(stringResource(R.string.friends_report), onClose = { reporting = false }) { reason, details ->
+            reporting = false
+            onReport(reason, details)
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -235,10 +292,20 @@ fun FriendWishlistScreen(
                                 Text(otherStoresLabel(ui.storeCounts[entry.item.id] ?: 0))
                             }
                         }
+                        item { ReportRow(reported, onReport = { reporting = true }) }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ReportRow(reported: Boolean, onReport: () -> Unit) {
+    if (reported) {
+        Text(stringResource(R.string.friends_reported), modifier = Modifier.testTag("reported"))
+    } else {
+        TextButton(onClick = onReport, modifier = Modifier.testTag("report-list")) { Text(stringResource(R.string.friends_report)) }
     }
 }
 
@@ -248,7 +315,7 @@ private fun FriendItemRow(
     hasPool: Boolean,
     onReserve: (String) -> Unit,
     onCancel: (String) -> Unit,
-    onOpenPool: (String) -> Unit,
+    onOpenPool: ((String) -> Unit)?,
 ) {
     val id = entry.item.id
     Column {
@@ -273,7 +340,7 @@ private fun FriendItemRow(
                     Text(stringResource(R.string.friends_reserve))
                 }
             }
-            if (hasPool) {
+            if (hasPool && onOpenPool != null) {
                 OutlinedButton(onClick = { onOpenPool(id) }, modifier = Modifier.testTag("pool-$id")) {
                     Text(stringResource(R.string.friends_pool))
                 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import br.com.wish2friends.core.data.repository.FriendsRepository
+import br.com.wish2friends.core.data.repository.ModerationRepository
 import br.com.wish2friends.core.data.repository.PoolRepository
 import br.com.wish2friends.core.data.repository.Refresher
 import br.com.wish2friends.core.data.repository.StoresRepository
@@ -13,6 +14,7 @@ import br.com.wish2friends.core.model.Friend
 import br.com.wish2friends.core.model.FriendWishlist
 import br.com.wish2friends.core.model.FriendWishlists
 import br.com.wish2friends.core.model.Loadable
+import br.com.wish2friends.core.model.ReportReason
 import br.com.wish2friends.core.model.countByItem
 import br.com.wish2friends.core.model.toAppError
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -58,7 +60,8 @@ class FriendsViewModel @Inject constructor(private val repository: FriendsReposi
 @HiltViewModel
 class FriendListsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    repository: FriendsRepository,
+    private val repository: FriendsRepository,
+    private val moderation: ModerationRepository,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<FriendListsRoute>()
     private val refresher = Refresher(viewModelScope, repository.observeFriendLists(route.userId)) {
@@ -66,11 +69,30 @@ class FriendListsViewModel @Inject constructor(
     }
     val state: StateFlow<Loadable<FriendWishlists>> = refresher.state
 
+    private val _removed = MutableStateFlow(false)
+
+    /** The friendship ended: there is nothing left to show here. */
+    val removed: StateFlow<Boolean> = _removed
+
+    private val _removeError = MutableStateFlow<AppError?>(null)
+    val removeError: StateFlow<AppError?> = _removeError
+
     init {
         refresher.refresh()
     }
 
     fun refresh() = refresher.refresh()
+
+    fun removeFriend() {
+        viewModelScope.launch {
+            moderation.removeFriend(route.userId)
+                .onSuccess {
+                    repository.refreshFriends()
+                    _removed.value = true
+                }
+                .onFailure { _removeError.value = it.toAppError() }
+        }
+    }
 }
 
 data class FriendWishlistUi(
@@ -86,6 +108,7 @@ class FriendWishlistViewModel @Inject constructor(
     private val friends: FriendsRepository,
     private val pools: PoolRepository,
     private val stores: StoresRepository,
+    private val moderation: ModerationRepository,
 ) : ViewModel() {
     val listId: String = savedStateHandle.toRoute<FriendWishlistRoute>().id
 
@@ -109,6 +132,9 @@ class FriendWishlistViewModel @Inject constructor(
     private val _actionError = MutableStateFlow<AppError?>(null)
     val actionError: StateFlow<AppError?> = _actionError
 
+    private val _reported = MutableStateFlow(false)
+    val reported: StateFlow<Boolean> = _reported
+
     init {
         refresher.refresh()
     }
@@ -118,6 +144,17 @@ class FriendWishlistViewModel @Inject constructor(
     fun reserve(itemId: String) = act { friends.reserve(listId, itemId, 1) }
 
     fun cancel(itemId: String) = act { friends.cancelReservation(listId, itemId) }
+
+    fun report(reason: ReportReason, details: String) {
+        viewModelScope.launch {
+            moderation.reportFriendWishlist(listId, reason, details.trim().ifEmpty { null })
+                .onSuccess {
+                    _actionError.value = null
+                    _reported.value = true
+                }
+                .onFailure { _actionError.value = it.toAppError() }
+        }
+    }
 
     private fun act(block: suspend () -> Result<Unit>) {
         viewModelScope.launch {

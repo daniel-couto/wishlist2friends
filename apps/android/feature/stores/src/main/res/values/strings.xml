@@ -14,13 +14,7 @@
     <string name="stores_remove">Remover</string>
     <string name="stores_remove_confirm">Remover este link de outra loja?</string>
     <string name="stores_report">Denunciar link</string>
-    <string name="stores_report_details">Detalhes (opcional)</string>
-    <string name="stores_report_send">Enviar denúncia</string>
     <string name="stores_reported">Obrigado. Vamos analisar a denúncia.</string>
-    <string name="stores_reason_fraud">Golpe ou fraude</string>
-    <string name="stores_reason_offensive">Conteúdo ofensivo</string>
-    <string name="stores_reason_spam">Spam</string>
-    <string name="stores_reason_other">Outro</string>
     <string name="stores_add">Sugerir outra loja</string>
     <string name="stores_url">Link do produto</string>
     <string name="stores_url_hint">Cole o endereço completo da página do produto, começando com https://</string>

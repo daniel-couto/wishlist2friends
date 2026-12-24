@@ -2,6 +2,7 @@ package br.com.wish2friends.core.testing
 
 import br.com.wish2friends.core.data.repository.FriendRequestsRepository
 import br.com.wish2friends.core.data.repository.FriendsRepository
+import br.com.wish2friends.core.data.repository.ModerationRepository
 import br.com.wish2friends.core.data.repository.PoolRepository
 import br.com.wish2friends.core.data.repository.ProductRepository
 import br.com.wish2friends.core.data.repository.SessionRepository
@@ -185,6 +186,16 @@ class FakeStoresRepository : FakeBase(), StoresRepository {
 
     override suspend fun report(listId: String, own: Boolean, suggestionId: String, reason: ReportReason, details: String?) =
         outcome { reported += suggestionId to reason }
+}
+
+class FakeModerationRepository : FakeBase(), ModerationRepository {
+    val removed = mutableListOf<String>()
+    val reported = mutableListOf<Triple<String, ReportReason, String?>>()
+
+    override suspend fun removeFriend(userId: String) = outcome { removed += userId }
+
+    override suspend fun reportFriendWishlist(listId: String, reason: ReportReason, details: String?) =
+        outcome { reported += Triple(listId, reason, details) }
 }
 
 class FakePoolRepository : FakeBase(), PoolRepository {
