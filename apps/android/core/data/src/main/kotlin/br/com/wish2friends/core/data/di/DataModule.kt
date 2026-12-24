@@ -13,18 +13,24 @@ import br.com.wish2friends.core.data.cache.CacheDatabase
 import br.com.wish2friends.core.data.cache.SnapshotDao
 import br.com.wish2friends.core.data.repository.DefaultFriendRequestsRepository
 import br.com.wish2friends.core.data.repository.DefaultFriendsRepository
+import br.com.wish2friends.core.data.repository.DefaultGiftNotesRepository
+import br.com.wish2friends.core.data.repository.DefaultGivingRepository
 import br.com.wish2friends.core.data.repository.DefaultModerationRepository
 import br.com.wish2friends.core.data.repository.DefaultPoolRepository
 import br.com.wish2friends.core.data.repository.DefaultProductRepository
+import br.com.wish2friends.core.data.repository.DefaultReservationsRepository
 import br.com.wish2friends.core.data.repository.DefaultSessionRepository
 import br.com.wish2friends.core.data.repository.DefaultStoresRepository
 import br.com.wish2friends.core.data.repository.DefaultWishlistRepository
 import br.com.wish2friends.core.data.repository.FriendRequestsRepository
 import br.com.wish2friends.core.data.repository.FriendsRepository
+import br.com.wish2friends.core.data.repository.GiftNotesRepository
+import br.com.wish2friends.core.data.repository.GivingRepository
 import br.com.wish2friends.core.data.repository.Mappers
 import br.com.wish2friends.core.data.repository.ModerationRepository
 import br.com.wish2friends.core.data.repository.PoolRepository
 import br.com.wish2friends.core.data.repository.ProductRepository
+import br.com.wish2friends.core.data.repository.ReservationsRepository
 import br.com.wish2friends.core.data.repository.SessionRepository
 import br.com.wish2friends.core.data.repository.StoresRepository
 import br.com.wish2friends.core.data.repository.WishlistRepository
@@ -112,4 +118,17 @@ internal interface DataBinds {
 
     @Binds
     fun pools(impl: DefaultPoolRepository): PoolRepository
+
+    @Binds
+    fun giving(impl: DefaultGivingRepository): GivingRepository
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal interface GiftBinds {
+    @Binds
+    fun reservations(impl: DefaultReservationsRepository): ReservationsRepository
+
+    @Binds
+    fun notes(impl: DefaultGiftNotesRepository): GiftNotesRepository
 }

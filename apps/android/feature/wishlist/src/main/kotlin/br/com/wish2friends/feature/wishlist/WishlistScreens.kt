@@ -60,7 +60,19 @@ fun NavGraphBuilder.wishlistScreens(
     composable<MyListsRoute> {
         val viewModel: MyListsViewModel = hiltViewModel()
         val state by viewModel.state.collectAsStateWithLifecycle()
-        MyListsScreen(state, onOpenList, viewModel::refresh, viewModel::create)
+        val notesViewModel: ReceivedNotesViewModel = hiltViewModel()
+        val notes by notesViewModel.state.collectAsStateWithLifecycle()
+        MyListsScreen(
+            state = state,
+            notes = notes,
+            onOpenList = onOpenList,
+            onRefresh = {
+                viewModel.refresh()
+                notesViewModel.refresh()
+            },
+            onCreate = viewModel::create,
+            noteActions = ReceivedNotesActions(notesViewModel::erase, notesViewModel::report),
+        )
     }
     composable<MyListRoute> {
         val viewModel: MyListViewModel = hiltViewModel()
@@ -81,9 +93,11 @@ fun NavGraphBuilder.wishlistScreens(
 @Composable
 fun MyListsScreen(
     state: Loadable<List<Wishlist>>,
+    notes: ReceivedNotesUi,
     onOpenList: (String) -> Unit,
     onRefresh: () -> Unit,
     onCreate: (String) -> Unit,
+    noteActions: ReceivedNotesActions,
 ) {
     var creating by rememberSaveable { mutableStateOf(false) }
     Scaffold(
@@ -100,13 +114,15 @@ fun MyListsScreen(
                 val lists = state.data
                 when {
                     lists == null && state.refreshing -> LoadingBox()
-                    lists.isNullOrEmpty() -> EmptyState(stringResource(R.string.wishlist_empty))
+                    lists.isNullOrEmpty() && notes.notes.isEmpty() -> EmptyState(stringResource(R.string.wishlist_empty))
                     else -> LazyColumn(
                         // Room at the end so that the button never covers the last row.
                         contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(lists, key = { it.id }) { list ->
+                        if (notes.notes.isNotEmpty()) item { ReceivedNotesSection(notes, noteActions) }
+                        if (lists.isNullOrEmpty()) item { Text(stringResource(R.string.wishlist_empty)) }
+                        items(lists.orEmpty(), key = { it.id }) { list ->
                             ListRow(list, Modifier.clickable { onOpenList(list.id) })
                         }
                     }

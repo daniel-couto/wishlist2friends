@@ -67,6 +67,17 @@ class ModelTest {
         assertEquals(0.25f, samplePool(target = 1000, confirmed = 250).progress)
     }
 
+    @Test
+    fun `notes with links are told apart from plain text`() {
+        listOf("https://golpe.example", "veja www.golpe.example", "WWW.x", "x://y").forEach { assertTrue(it, hasLink(it)) }
+        listOf("Porque sim!", "awww. que fofo", "às 10:30 // sala 2").forEach { assertFalse(it, hasLink(it)) }
+    }
+
+    @Test
+    fun `round amounts have no cents`() {
+        assertEquals("R$\u00A01.500", formatWholeReais(1500))
+    }
+
     private fun sampleItem(desired: Int) = WishlistItem(
         id = "i1", title = "Livro", url = null, imageUrl = null, price = null, storeDomain = null,
         priority = Priority.MEDIUM, desiredQuantity = desired, note = null,
