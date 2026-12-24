@@ -8,7 +8,7 @@ export const FriendInviteSchema = z
   .meta({ id: 'FriendInvite' });
 
 export const InviteRefusalSchema = z
-  .enum(['invite_expired', 'invite_used', 'own_invite'])
+  .enum(['invite_expired', 'invite_used', 'own_invite', 'you_blocked'])
   .meta({ id: 'InviteRefusal' });
 
 export const InvitePreviewSchema = z
@@ -47,8 +47,10 @@ export const FriendRequestLinkPreviewSchema = z
   .object({
     ownerName: z.string(),
     state: z
-      .enum(['can_request', 'requested', 'already_friends', 'own_link'])
-      .describe('What the viewer can do; a declined request still reads "requested"'),
+      .enum(['can_request', 'requested', 'already_friends', 'own_link', 'you_blocked'])
+      .describe(
+        'What the viewer can do; a declined request still reads "requested". "you_blocked": the viewer blocked the owner and has to unblock them first',
+      ),
   })
   .meta({ id: 'FriendRequestLinkPreview' });
 
@@ -77,6 +79,14 @@ export const FriendSchema = z
 export const FriendListSchema = z
   .object({ items: z.array(FriendSchema) })
   .meta({ id: 'FriendList' });
+
+export const BlockedPersonSchema = z
+  .object({ userId: z.uuid(), name: z.string(), blockedAt: z.iso.datetime() })
+  .meta({ id: 'BlockedPerson' });
+
+export const BlockedPersonListSchema = z
+  .object({ items: z.array(BlockedPersonSchema) })
+  .meta({ id: 'BlockedPersonList' });
 
 export const FriendWishlistSummarySchema = z
   .object({
@@ -140,6 +150,8 @@ export type FriendRequest = z.infer<typeof FriendRequestSchema>;
 export type FriendRequestList = z.infer<typeof FriendRequestListSchema>;
 export type Friend = z.infer<typeof FriendSchema>;
 export type FriendList = z.infer<typeof FriendListSchema>;
+export type BlockedPerson = z.infer<typeof BlockedPersonSchema>;
+export type BlockedPersonList = z.infer<typeof BlockedPersonListSchema>;
 export type FriendWishlists = z.infer<typeof FriendWishlistsSchema>;
 export type ReportRequest = z.infer<typeof ReportRequestSchema>;
 export type AdminReportList = z.infer<typeof AdminReportListSchema>;

@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import {
+  BlockedPersonListSchema,
   FriendListSchema,
   FriendRequestListSchema,
   MyFriendRequestLinkSchema,
 } from '@w2f/contracts';
+import { BlockPerson } from '@/components/friends/block-person';
+import { BlockedPeople } from '@/components/friends/blocked-people';
 import { FriendRequestInbox } from '@/components/friends/friend-request-inbox';
 import { FriendRequestLinkManager } from '@/components/friends/friend-request-link-manager';
 import { InviteCreator } from '@/components/friends/invite-creator';
@@ -20,13 +23,14 @@ export const metadata: Metadata = { title: t.friends.title };
 
 async function Friends() {
   const options = { returnTo: '/amigos' };
-  const [friends, requests, myLink, baseUrl] = await Promise.all([
+  const [friends, requests, myLink, blocks, baseUrl] = await Promise.all([
     serverGet('/v1/friends', FriendListSchema, options),
     serverGet('/v1/friends/requests', FriendRequestListSchema, options),
     serverGet('/v1/friends/request-link', MyFriendRequestLinkSchema, options),
+    serverGet('/v1/friends/blocks', BlockedPersonListSchema, options),
     publicBaseUrl(),
   ]);
-  if (!friends || !requests || !myLink) return null;
+  if (!friends || !requests || !myLink || !blocks) return null;
   return (
     <>
       <FriendRequestInbox requests={requests.items} />
@@ -49,6 +53,7 @@ async function Friends() {
                   <span className="sr-only">: {f.name}</span>
                 </Link>
                 <RemoveFriend userId={f.userId} name={f.name} />
+                <BlockPerson path={`/v1/friends/${f.userId}/block`} name={f.name} />
               </div>
             </li>
           ))}
@@ -62,6 +67,7 @@ async function Friends() {
         <h2 className="mb-4 text-lg font-semibold">{t.friends.inviteTitle}</h2>
         <InviteCreator publicBaseUrl={baseUrl} />
       </Card>
+      <BlockedPeople people={blocks.items} />
     </>
   );
 }

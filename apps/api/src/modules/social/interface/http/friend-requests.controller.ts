@@ -36,6 +36,8 @@ function toProblem(error: FriendRequestError): ProblemException {
       });
     case 'own_link':
       return ProblemException.conflict('own_link', 'Este link é seu');
+    case 'you_blocked':
+      return ProblemException.conflict('you_blocked', 'Você bloqueou esta pessoa');
     case 'requests_full':
       return ProblemException.conflict(
         'requests_full',

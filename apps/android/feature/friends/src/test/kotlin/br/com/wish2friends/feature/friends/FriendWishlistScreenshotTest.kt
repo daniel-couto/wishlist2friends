@@ -74,8 +74,9 @@ class FriendWishlistScreenshotTest {
     }
 
     @Test
-    fun endingAFriendshipAsksFirst() {
+    fun endingAFriendshipAndBlockingAskFirst() {
         var removed = 0
+        var blocked = 0
         compose.setContent {
             W2fTheme(darkTheme = false) {
                 FriendListsScreen(
@@ -84,13 +85,21 @@ class FriendWishlistScreenshotTest {
                     onOpenList = {},
                     onRefresh = {},
                     onRemoveFriend = { removed++ },
+                    onBlockFriend = { blocked++ },
                     onBack = {},
                 )
             }
         }
+        compose.onNodeWithTag("friend-options").performClick()
         compose.onNodeWithTag("remove-friend").performClick()
         assertEquals(0, removed)
         compose.onNodeWithTag("confirm-remove").performClick()
         assertEquals(1, removed)
+
+        compose.onNodeWithTag("friend-options").performClick()
+        compose.onNodeWithTag("block-friend").performClick()
+        assertEquals(0, blocked)
+        compose.onNodeWithTag("confirm").performClick()
+        assertEquals(1, blocked)
     }
 }

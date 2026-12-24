@@ -36,6 +36,8 @@ class DefaultFriendRequestsRepository @Inject internal constructor(
 
     override suspend fun decline(id: String): Result<Unit> = apiCall { api.friends.declineFriendRequest(id) }.asUnit().dropping(id)
 
+    override suspend fun block(id: String): Result<Unit> = apiCall { api.friends.blockFriendRequester(id) }.asUnit().dropping(id)
+
     override suspend fun link(): Result<RequestLink?> = apiCall { api.friends.getMyFriendRequestLink() }.map { it.link?.let(::requestLink) }
 
     override suspend fun createLink(): Result<RequestLink> = apiCall { api.friends.createFriendRequestLink() }.map(::requestLink)

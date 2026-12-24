@@ -38,5 +38,8 @@ data class FriendInvite(val token: String, val link: String)
 /** Someone who opened the person's request link and is waiting for an answer (ADR-0040). */
 data class FriendRequest(val id: String, val name: String, val email: String, val createdAt: String)
 
+/** Someone this person blocked (ADR-0052). Only who blocked can see it. */
+data class BlockedPerson(val userId: String, val name: String, val blockedAt: String)
+
 /** The reusable link that lets people ask for friendship. It grants nothing by itself. */
 data class RequestLink(val url: String, val expiresAt: String)

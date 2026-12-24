@@ -316,6 +316,19 @@ export const ptBR = {
     noLists: 'Esta pessoa ainda não compartilhou listas com amigos.',
     back: 'Voltar para amigos',
   },
+  blocks: {
+    block: 'Bloquear',
+    confirm: (name: string) =>
+      `Bloquear ${name}? A amizade ou o pedido termina, vocês deixam de ver as listas para amigos um do outro e os novos pedidos dessa pessoa não chegam até você. Ela não é avisada. Listas que você abriu por link continuam visíveis para quem tiver o link.`,
+    title: 'Pessoas bloqueadas',
+    help: 'Elas não conseguem virar suas amigas nem são avisadas do bloqueio. Só você vê esta lista.',
+    since: (date: string) => `Bloqueio feito em ${date}`,
+    unblock: 'Desbloquear',
+    unblockConfirm: (name: string) =>
+      `Desbloquear ${name}? A pessoa vai poder pedir sua amizade de novo. Vocês não voltam a ser amigos automaticamente.`,
+    youBlocked:
+      'Você bloqueou esta pessoa. Para voltar a ser amigos, desbloqueie na página Amigos.',
+  },
   invite: {
     title: 'Convite de amizade',
     from: (name: string) => `${name} convidou você para ser amigos no Wish2Friends.`,
@@ -334,6 +347,8 @@ export const ptBR = {
       invite_expired: 'Este convite expirou. Peça um novo.',
       invite_used: 'Este convite já foi usado por outra pessoa. Peça um novo.',
       own_invite: 'Este convite é seu. Mande o link para um amigo.',
+      you_blocked:
+        'Você bloqueou esta pessoa. Para voltar a ser amigos, desbloqueie na página Amigos.',
     } as Record<string, string>,
   },
   friendRequests: {
@@ -635,6 +650,8 @@ export const ptBR = {
       invite_used: 'Este convite já foi usado. Peça um novo.',
       own_invite: 'Este convite é seu.',
       own_link: 'Este link é seu.',
+      you_blocked:
+        'Você bloqueou esta pessoa. Para voltar a ser amigos, desbloqueie na página Amigos.',
       requests_full:
         'Esta pessoa já tem muitos pedidos esperando resposta. Tente de novo outro dia.',
       pool_exists: 'Este item já tem uma vaquinha.',

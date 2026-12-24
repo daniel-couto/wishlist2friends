@@ -127,6 +127,13 @@
       "when": 1798087495623,
       "tag": "0017_gift_note_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798088147019,
+      "tag": "0018_friend_blocks",
+      "breakpoints": true
     }
   ]
 }

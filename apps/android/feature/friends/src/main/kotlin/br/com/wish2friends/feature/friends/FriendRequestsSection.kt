@@ -32,6 +32,7 @@ import br.com.wish2friends.core.model.formatDay
 data class FriendRequestActions(
     val onApprove: (String) -> Unit = {},
     val onDecline: (String) -> Unit = {},
+    val onBlock: (String) -> Unit = {},
     val onCreateLink: () -> Unit = {},
     val onTurnOffLink: () -> Unit = {},
     val onShareLink: (String) -> Unit = {},
@@ -54,6 +55,8 @@ internal fun LazyListScope.friendRequests(ui: FriendRequestsUi, actions: FriendR
 @Composable
 private fun RequestCard(request: FriendRequest, busy: Boolean, actions: FriendRequestActions) {
     var checking by rememberSaveable(request.id) { mutableStateOf(false) }
+    var blocking by rememberSaveable(request.id) { mutableStateOf(false) }
+    if (blocking) BlockDialog(request.name, onClose = { blocking = false }, onBlock = { actions.onBlock(request.id) })
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(request.name, style = MaterialTheme.typography.titleSmall)
@@ -82,6 +85,11 @@ private fun RequestCard(request: FriendRequest, busy: Boolean, actions: FriendRe
                         enabled = !busy,
                         modifier = Modifier.testTag("decline-${request.id}"),
                     ) { Text(stringResource(R.string.friends_decline)) }
+                    TextButton(
+                        onClick = { blocking = true },
+                        enabled = !busy,
+                        modifier = Modifier.testTag("block-${request.id}"),
+                    ) { Text(stringResource(R.string.friends_block)) }
                 }
             }
         }

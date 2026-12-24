@@ -83,9 +83,13 @@ class FriendListsViewModel @Inject constructor(
 
     fun refresh() = refresher.refresh()
 
-    fun removeFriend() {
+    fun removeFriend() = end { moderation.removeFriend(route.userId) }
+
+    fun blockFriend() = end { moderation.blockFriend(route.userId).onSuccess { moderation.refreshBlocked() } }
+
+    private fun end(block: suspend () -> Result<Unit>) {
         viewModelScope.launch {
-            moderation.removeFriend(route.userId)
+            block()
                 .onSuccess {
                     repository.refreshFriends()
                     _removed.value = true

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import br.com.wish2friends.core.data.repository.FriendRequestsRepository
 import br.com.wish2friends.core.data.repository.FriendsRepository
+import br.com.wish2friends.core.data.repository.ModerationRepository
 import br.com.wish2friends.core.model.AppError
 import br.com.wish2friends.core.model.FriendRequest
 import br.com.wish2friends.core.model.RequestLink
@@ -32,6 +33,7 @@ data class FriendRequestsUi(
 class FriendRequestsViewModel @Inject constructor(
     private val requests: FriendRequestsRepository,
     private val friends: FriendsRepository,
+    private val moderation: ModerationRepository,
 ) : ViewModel() {
     private val local = MutableStateFlow(FriendRequestsUi())
     val state: StateFlow<FriendRequestsUi> = combine(local, requests.waiting) { ui, waiting -> ui.copy(waiting = waiting) }
@@ -52,6 +54,8 @@ class FriendRequestsViewModel @Inject constructor(
     fun approve(id: String) = act { requests.approve(id).onSuccess { friends.refreshFriends() } }
 
     fun decline(id: String) = act { requests.decline(id) }
+
+    fun block(id: String) = act { requests.block(id).onSuccess { moderation.refreshBlocked() } }
 
     fun createLink() = act { requests.createLink().map { link -> local.update { it.copy(link = link, linkKnown = true) } } }
 

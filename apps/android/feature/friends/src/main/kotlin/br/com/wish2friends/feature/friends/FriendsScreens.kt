@@ -3,6 +3,7 @@ package br.com.wish2friends.feature.friends
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
@@ -70,40 +73,7 @@ fun NavGraphBuilder.friendsScreens(
     onOpenStores: (listId: String, item: WishlistItem) -> Unit,
     onBack: () -> Unit,
 ) {
-    composable<FriendsRoute> {
-        val viewModel: FriendsViewModel = hiltViewModel()
-        val state by viewModel.state.collectAsStateWithLifecycle()
-        val inviteError by viewModel.inviteError.collectAsStateWithLifecycle()
-        val requestsViewModel: FriendRequestsViewModel = hiltViewModel()
-        val requests by requestsViewModel.state.collectAsStateWithLifecycle()
-        val context = LocalContext.current
-        val chooserTitle = stringResource(R.string.friends_invite_chooser)
-        val inviteText = stringResource(R.string.friends_invite_text)
-        val requestText = stringResource(R.string.friends_request_link_text)
-        val share = { text: String ->
-            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-            context.startActivity(Intent.createChooser(send, chooserTitle))
-        }
-        LaunchedEffect(viewModel) { viewModel.inviteLinks.collect { link -> share("$inviteText $link") } }
-        FriendsScreen(
-            state = state,
-            requests = requests,
-            inviteError = inviteError,
-            onOpenFriend = onOpenFriend,
-            onRefresh = {
-                viewModel.refresh()
-                requestsViewModel.refresh()
-            },
-            onInvite = viewModel::invite,
-            requestActions = FriendRequestActions(
-                onApprove = requestsViewModel::approve,
-                onDecline = requestsViewModel::decline,
-                onCreateLink = requestsViewModel::createLink,
-                onTurnOffLink = requestsViewModel::turnOffLink,
-                onShareLink = { link -> share("$requestText $link") },
-            ),
-        )
-    }
+    friendsHome(onOpenFriend)
     friendListsScreen(onOpenList, onBack)
     composable<FriendWishlistRoute> {
         val viewModel: FriendWishlistViewModel = hiltViewModel()
@@ -125,6 +95,49 @@ fun NavGraphBuilder.friendsScreens(
     }
 }
 
+private fun NavGraphBuilder.friendsHome(onOpenFriend: (String) -> Unit) {
+    composable<FriendsRoute> {
+        val viewModel: FriendsViewModel = hiltViewModel()
+        val state by viewModel.state.collectAsStateWithLifecycle()
+        val inviteError by viewModel.inviteError.collectAsStateWithLifecycle()
+        val requestsViewModel: FriendRequestsViewModel = hiltViewModel()
+        val requests by requestsViewModel.state.collectAsStateWithLifecycle()
+        val blocksViewModel: BlocksViewModel = hiltViewModel()
+        val blocks by blocksViewModel.state.collectAsStateWithLifecycle()
+        val context = LocalContext.current
+        val chooserTitle = stringResource(R.string.friends_invite_chooser)
+        val inviteText = stringResource(R.string.friends_invite_text)
+        val requestText = stringResource(R.string.friends_request_link_text)
+        val share = { text: String ->
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+            context.startActivity(Intent.createChooser(send, chooserTitle))
+        }
+        LaunchedEffect(viewModel) { viewModel.inviteLinks.collect { link -> share("$inviteText $link") } }
+        FriendsScreen(
+            state = state,
+            requests = requests,
+            inviteError = inviteError,
+            onOpenFriend = onOpenFriend,
+            onRefresh = {
+                viewModel.refresh()
+                requestsViewModel.refresh()
+                blocksViewModel.refresh()
+            },
+            onInvite = viewModel::invite,
+            requestActions = FriendRequestActions(
+                onApprove = requestsViewModel::approve,
+                onDecline = requestsViewModel::decline,
+                onBlock = requestsViewModel::block,
+                onCreateLink = requestsViewModel::createLink,
+                onTurnOffLink = requestsViewModel::turnOffLink,
+                onShareLink = { link -> share("$requestText $link") },
+            ),
+            blocks = blocks,
+            onUnblock = blocksViewModel::unblock,
+        )
+    }
+}
+
 private fun NavGraphBuilder.friendListsScreen(onOpenList: (String) -> Unit, onBack: () -> Unit) {
     composable<FriendListsRoute> {
         val viewModel: FriendListsViewModel = hiltViewModel()
@@ -132,7 +145,15 @@ private fun NavGraphBuilder.friendListsScreen(onOpenList: (String) -> Unit, onBa
         val removed by viewModel.removed.collectAsStateWithLifecycle()
         val removeError by viewModel.removeError.collectAsStateWithLifecycle()
         LaunchedEffect(removed) { if (removed) onBack() }
-        FriendListsScreen(state, removeError, onOpenList, viewModel::refresh, viewModel::removeFriend, onBack)
+        FriendListsScreen(
+            state = state,
+            removeError = removeError,
+            onOpenList = onOpenList,
+            onRefresh = viewModel::refresh,
+            onRemoveFriend = viewModel::removeFriend,
+            onBlockFriend = viewModel::blockFriend,
+            onBack = onBack,
+        )
     }
 }
 
@@ -146,6 +167,8 @@ fun FriendsScreen(
     onRefresh: () -> Unit,
     onInvite: () -> Unit,
     requestActions: FriendRequestActions,
+    blocks: BlocksUi = BlocksUi(),
+    onUnblock: (String) -> Unit = {},
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.friends_title)) }) },
@@ -172,6 +195,7 @@ fun FriendsScreen(
                             ProductCard(title = friend.name, imageUrl = null, modifier = Modifier.clickable { onOpenFriend(friend.userId) })
                         }
                         item { RequestLinkCard(requests, requestActions) }
+                        blockedPeople(blocks, onUnblock)
                     }
                 }
             }
@@ -187,20 +211,15 @@ fun FriendListsScreen(
     onOpenList: (String) -> Unit,
     onRefresh: () -> Unit,
     onRemoveFriend: () -> Unit,
+    onBlockFriend: () -> Unit,
     onBack: () -> Unit,
 ) {
-    var removing by remember { mutableStateOf(false) }
-    if (removing) RemoveFriendDialog(state.data?.ownerName.orEmpty(), { removing = false }, onRemoveFriend)
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(state.data?.ownerName.orEmpty()) },
                 navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.friends_back)) } },
-                actions = {
-                    TextButton(onClick = { removing = true }, modifier = Modifier.testTag("remove-friend")) {
-                        Text(stringResource(R.string.friends_remove))
-                    }
-                },
+                actions = { FriendOptions(state.data?.ownerName.orEmpty(), onRemoveFriend, onBlockFriend) },
             )
         },
     ) { padding ->
@@ -224,6 +243,39 @@ fun FriendListsScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Ending the friendship and blocking, both asking first. */
+@Composable
+private fun FriendOptions(name: String, onRemove: () -> Unit, onBlock: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf(false) }
+    var blocking by remember { mutableStateOf(false) }
+    if (removing) RemoveFriendDialog(name, { removing = false }, onRemove)
+    if (blocking) BlockDialog(name, { blocking = false }, onBlock)
+    Box {
+        TextButton(onClick = { open = true }, modifier = Modifier.testTag("friend-options")) {
+            Text(stringResource(R.string.friends_options))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.friends_remove)) },
+                onClick = {
+                    open = false
+                    removing = true
+                },
+                modifier = Modifier.testTag("remove-friend"),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.friends_block)) },
+                onClick = {
+                    open = false
+                    blocking = true
+                },
+                modifier = Modifier.testTag("block-friend"),
+            )
         }
     }
 }

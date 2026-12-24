@@ -14,7 +14,11 @@ import {
   pools,
   safetyBriefingAcceptances,
 } from '../../pool/infrastructure/pool.schema.js';
-import { friendRequests, friendships } from '../../social/infrastructure/social.schema.js';
+import {
+  friendBlocks,
+  friendRequests,
+  friendships,
+} from '../../social/infrastructure/social.schema.js';
 import {
   removedReservations,
   reservations,
@@ -103,6 +107,12 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       .from(friendRequests)
       .innerJoin(users, eq(users.id, friendRequests.recipientId))
       .where(eq(friendRequests.requesterId, userId));
+    // Only the person's own blocks: someone who was blocked is not told (ADR-0052).
+    const blockRows = await this.db
+      .select({ name: users.name, blockedAt: friendBlocks.createdAt })
+      .from(friendBlocks)
+      .innerJoin(users, eq(users.id, friendBlocks.blockedId))
+      .where(eq(friendBlocks.blockerId, userId));
     const [details] = await this.db
       .select({
         keyType: paymentDetails.keyType,
@@ -263,6 +273,7 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       reservationsRemovedByOwner: removedRows,
       friends: friendRows,
       friendRequestsSent: requestRows,
+      peopleBlocked: blockRows,
       paymentDetails: details ?? null,
       paymentDetailChanges: changes,
       poolsOwned: owned.map(({ id, ...p }) => ({

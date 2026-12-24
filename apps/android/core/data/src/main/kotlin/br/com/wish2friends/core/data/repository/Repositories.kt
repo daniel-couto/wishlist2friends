@@ -1,5 +1,6 @@
 package br.com.wish2friends.core.data.repository
 
+import br.com.wish2friends.core.model.BlockedPerson
 import br.com.wish2friends.core.model.Friend
 import br.com.wish2friends.core.model.FriendInvite
 import br.com.wish2friends.core.model.FriendRequest
@@ -98,6 +99,9 @@ interface FriendRequestsRepository {
 
     suspend fun decline(id: String): Result<Unit>
 
+    /** Declines and blocks who asked. They are not told. */
+    suspend fun block(id: String): Result<Unit>
+
     /** The active link, or null when there is none. */
     suspend fun link(): Result<RequestLink?>
 
@@ -125,6 +129,17 @@ interface StoresRepository {
 
 /** What a person can do about someone or something unwelcome (ADR-0023, ADR-0044). */
 interface ModerationRepository {
+    /** People this person blocked: in memory only, never in the offline cache. */
+    val blocked: StateFlow<List<BlockedPerson>>
+
+    suspend fun refreshBlocked(): Result<Unit>
+
+    /** Ends the friendship and keeps the two from becoming friends again. They are not told. */
+    suspend fun blockFriend(userId: String): Result<Unit>
+
+    /** Lets the person ask for friendship again; it does not bring the friendship back. */
+    suspend fun unblock(userId: String): Result<Unit>
+
     /** Ends the friendship on both sides, at once. Only a new request that this person approves restores it. */
     suspend fun removeFriend(userId: String): Result<Unit>
 

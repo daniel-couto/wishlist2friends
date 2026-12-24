@@ -37,6 +37,14 @@
     <string name="friends_remove">Desfazer amizade</string>
     <string name="friends_remove_confirm">Desfazer a amizade com %1$s?</string>
     <string name="friends_remove_help">Vocês deixam de ver as listas um do outro na hora, e a pessoa não é avisada. Para voltar, será preciso um novo pedido ou convite.</string>
+    <string name="friends_options">Opções</string>
+    <string name="friends_block">Bloquear</string>
+    <string name="friends_block_confirm">Bloquear %1$s? A amizade ou o pedido termina, vocês deixam de ver as listas para amigos um do outro e os novos pedidos dessa pessoa não chegam até você. Ela não é avisada. Listas que você abriu por link continuam visíveis para quem tiver o link.</string>
+    <string name="friends_blocked_title">Pessoas bloqueadas</string>
+    <string name="friends_blocked_hint">Elas não conseguem virar suas amigas nem são avisadas do bloqueio. Só você vê esta lista.</string>
+    <string name="friends_blocked_since">Bloqueio feito em %1$s</string>
+    <string name="friends_unblock">Desbloquear</string>
+    <string name="friends_unblock_confirm">Desbloquear %1$s? A pessoa vai poder pedir sua amizade de novo. Vocês não voltam a ser amigos automaticamente.</string>
     <string name="friends_cancel">Cancelar</string>
     <string name="friends_report">Denunciar esta lista</string>
     <string name="friends_reported">Obrigado. Vamos analisar a denúncia.</string>

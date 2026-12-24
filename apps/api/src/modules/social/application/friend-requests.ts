@@ -8,11 +8,17 @@ import {
   type FriendRequestLink,
   type RequestLinkState,
 } from '../domain/friend-request.js';
-import type { FriendRequestRepository, PendingRequest, SocialRepository } from './ports.js';
+import type {
+  FriendBlockRepository,
+  FriendRequestRepository,
+  PendingRequest,
+  SocialRepository,
+} from './ports.js';
 
 export type FriendRequestError =
   | { readonly kind: 'not_found' }
   | { readonly kind: 'own_link' }
+  | { readonly kind: 'you_blocked' }
   | { readonly kind: 'requests_full' };
 
 export interface RequestLinkPreview {
@@ -25,6 +31,7 @@ export class FriendRequests {
   constructor(
     private readonly requests: FriendRequestRepository,
     private readonly social: SocialRepository,
+    private readonly blocks: FriendBlockRepository,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
     private readonly tokens: TokenGenerator,
@@ -70,7 +77,7 @@ export class FriendRequests {
     const link = await this.requests.findLinkByToken(token, now);
     if (!link) return err({ kind: 'not_found' });
     const state = await this.stateFor(link, requesterId);
-    if (state === 'own_link') return err({ kind: 'own_link' });
+    if (state === 'own_link' || state === 'you_blocked') return err({ kind: state });
     if (state !== 'can_request') return ok({ state });
     const outcome = await this.requests.addRequest(
       token,
@@ -84,6 +91,7 @@ export class FriendRequests {
       MAX_PENDING_REQUESTS,
     );
     if (outcome === 'link_gone') return err({ kind: 'not_found' });
+    if (outcome === 'you_blocked') return err({ kind: 'you_blocked' });
     if (outcome === 'full') return err({ kind: 'requests_full' });
     return ok({ state: 'requested' });
   }
@@ -109,6 +117,7 @@ export class FriendRequests {
   private async stateFor(link: FriendRequestLink, viewerId: string): Promise<RequestLinkState> {
     if (link.ownerId === viewerId) return 'own_link';
     if (await this.social.areFriends(friendPair(link.ownerId, viewerId))) return 'already_friends';
+    if (await this.blocks.hasBlocked(viewerId, link.ownerId)) return 'you_blocked';
     const asked = await this.requests.hasRequest(link.ownerId, viewerId, this.clock.now());
     return asked ? 'requested' : 'can_request';
   }

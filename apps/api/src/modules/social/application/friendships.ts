@@ -4,11 +4,14 @@ import {
   INVITE_TTL_MS,
   friendPair,
   inviteRefusal,
+  type FriendInviteProps,
   type InviteRefusal,
 } from '../domain/friend-invite.js';
-import type { Friend, SocialRepository, TokenHasher } from './ports.js';
+import type { Friend, FriendBlockRepository, SocialRepository, TokenHasher } from './ports.js';
 
-export type SocialError = { readonly kind: 'not_found' } | { readonly kind: InviteRefusal };
+/** `you_blocked`: the viewer blocked the inviter and has to unblock them first. */
+export type Refusal = InviteRefusal | 'you_blocked';
+export type SocialError = { readonly kind: 'not_found' } | { readonly kind: Refusal };
 
 export interface InvitePreview {
   inviterName: string;
@@ -20,13 +23,14 @@ export interface InvitePreview {
   inviterEmail: string | null;
   expiresAt: Date;
   /** Why the viewer could not accept it, if they could not. */
-  refusal: InviteRefusal | null;
+  refusal: Refusal | null;
   alreadyFriends: boolean;
 }
 
 export class Friendships {
   constructor(
     private readonly repo: SocialRepository,
+    private readonly blocks: FriendBlockRepository,
     private readonly hasher: TokenHasher,
     private readonly clock: Clock,
     private readonly ids: IdGenerator,
@@ -50,13 +54,13 @@ export class Friendships {
   }
 
   async preview(token: string, viewerId: string): Promise<Result<InvitePreview, SocialError>> {
-    const invite = await this.repo.findInviteByTokenHash(this.hasher.hash(token));
+    const invite = await this.findInvite(token, viewerId);
     if (!invite) return err({ kind: 'not_found' });
     const inviter = await this.repo.inviterIdentity(invite.inviterId);
     const alreadyFriends =
       invite.inviterId !== viewerId &&
       (await this.repo.areFriends(friendPair(invite.inviterId, viewerId)));
-    const refusal = alreadyFriends ? null : inviteRefusal(invite, viewerId, this.clock.now());
+    const refusal = alreadyFriends ? null : await this.refusalFor(invite, viewerId);
     return ok({
       inviterName: inviter?.name ?? '',
       inviterEmail: refusal || alreadyFriends ? null : (inviter?.email ?? null),
@@ -67,17 +71,16 @@ export class Friendships {
   }
 
   async accept(token: string, userId: string): Promise<Result<{ friendId: string }, SocialError>> {
-    const invite = await this.repo.findInviteByTokenHash(this.hasher.hash(token));
+    const invite = await this.findInvite(token, userId);
     if (!invite) return err({ kind: 'not_found' });
     const pair = friendPair(invite.inviterId, userId);
     if (invite.inviterId !== userId && (await this.repo.areFriends(pair))) {
       return ok({ friendId: invite.inviterId });
     }
-    const now = this.clock.now();
-    const refusal = inviteRefusal(invite, userId, now);
+    const refusal = await this.refusalFor(invite, userId);
     if (refusal) return err({ kind: refusal });
-    await this.repo.acceptInvite(invite.id, pair, userId, now);
-    return ok({ friendId: invite.inviterId });
+    const accepted = await this.repo.acceptInvite(invite.id, pair, userId, this.clock.now());
+    return accepted ? ok({ friendId: invite.inviterId }) : err({ kind: 'not_found' });
   }
 
   list(userId: string): Promise<Friend[]> {
@@ -90,5 +93,17 @@ export class Friendships {
 
   areFriends(a: string, b: string): Promise<boolean> {
     return a === b ? Promise.resolve(false) : this.repo.areFriends(friendPair(a, b));
+  }
+
+  /** To someone the inviter blocked, the invite does not exist. */
+  private async findInvite(token: string, viewerId: string): Promise<FriendInviteProps | null> {
+    const invite = await this.repo.findInviteByTokenHash(this.hasher.hash(token));
+    if (!invite || (await this.blocks.hasBlocked(invite.inviterId, viewerId))) return null;
+    return invite;
+  }
+
+  private async refusalFor(invite: FriendInviteProps, viewerId: string): Promise<Refusal | null> {
+    if (await this.blocks.hasBlocked(viewerId, invite.inviterId)) return 'you_blocked';
+    return inviteRefusal(invite, viewerId, this.clock.now());
   }
 }
