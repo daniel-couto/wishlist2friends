@@ -9,7 +9,7 @@ Confidence tags: `[Certeza]` checked, `[Provável]` expected to work, to confirm
 | Item                                           | Cost                    | Status          |
 | ---------------------------------------------- | ----------------------- | --------------- |
 | A domain with DNS on Cloudflare                | ≈ R$40/year (`.com.br`) | to buy          |
-| Cloudflare account (Tunnel, DNS, R2)           | free                    | you have one    |
+| Cloudflare account (Tunnel, DNS)               | free                    | you have one    |
 | E-mail sending (SMTP) for verification e-mails | Resend free tier        | chosen (Resend) |
 | UptimeRobot and Healthchecks.io accounts       | free                    | to create       |
 | Google OAuth client (optional, § 8)            | free                    | optional        |
@@ -161,40 +161,58 @@ computer only.
 
 Both run outside your house, so a power or internet failure still sends the e-mail.
 
-## 6. Backups to Cloudflare R2
+## 6. Backups to Google Drive
 
-Dumps are encrypted on the notebook before upload (rclone `crypt`), so Cloudflare only stores
-ciphertext.
+A copy of the database goes to your Google Drive every night, encrypted on the notebook before upload
+(rclone `crypt`, ADR-0045). Google stores files it cannot read. Each copy is about 1.5 MB today.
 
-1. Cloudflare > R2 > create bucket `w2f-backups`; create an R2 API token with read/write on it.
-2. Inside Ubuntu: `sudo apt install rclone`, then `rclone config`:
-   - new remote `r2`, type S3, provider Cloudflare, with the token's key, secret and endpoint;
-   - new remote `r2-crypt`, type `crypt`, remote `r2:w2f-backups`, filename encryption `standard`,
-     and let rclone generate both passwords.
-3. **Save both crypt passwords in your password manager now.** Without them no backup can be
-   restored. They are stored in `~/.config/rclone/rclone.conf`, which a broken notebook takes with it.
-4. Test: `infra/deploy/backup.sh`, then `rclone ls r2-crypt:` (readable names) and
-   `rclone ls r2:w2f-backups` (scrambled names).
-5. Schedule: `crontab -e` and add these two lines:
+1. **Google Cloud Console**, same project as the sign-in (§ 8):
+   - **APIs & Services → Library → Google Drive API → Enable**;
+   - **Google Auth Platform → Clients → Create client**, type **Desktop app**, name
+     `Wish2Friends backup`. Keep the client ID and secret at hand. rclone needs a client of your own:
+     its shared one is being retired. The project must be **In production** (§ 8 step 7), or Google
+     cancels the authorization after a week.
+2. **On the notebook**, in Ubuntu (`sudo apt install rclone` if it is missing):
+
+   ```bash
+   ~/wish2friends/infra/deploy/setup-backup.sh
+   ```
+
+   It asks for the client ID and secret, opens Google's page (use a browser **on the notebook** and
+   pick the account whose Drive will hold the copies), shows the encryption password once, makes the
+   first copy, downloads it back to check that it opens, and schedules it for 03:15 every day. The
+   access covers only the files rclone creates, not the rest of the Drive.
+
+3. **Save the encryption password in your password manager** when the script asks. Without it no copy
+   can be restored. A broken notebook takes the only other copy of it
+   (`~/.config/rclone/rclone.conf`) along.
+4. Optional: put `W2F_BACKUP_PING_URL=<backup check ping URL>` before the command in `crontab -e`, to
+   hear about a night without a backup.
+5. In `crontab -e`, also add:
 
    ```cron
-   15 3 * * * W2F_BACKUP_PING_URL=<backup check ping URL> $HOME/wish2friends/infra/deploy/backup.sh >> $HOME/w2f-backup.log 2>&1
    30 4 * * 1 cd $HOME/wish2friends && docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env up -d --force-recreate --no-deps api worker web >> $HOME/w2f-recreate.log 2>&1
    ```
 
-   The second line recreates the app containers every Monday at 04:30 (a few seconds offline).
-   That drops their request logs, which hold IP addresses, so they never outlive the 30 days the
-   privacy policy promises.
+   It recreates the app containers every Monday at 04:30 (a few seconds offline). That drops their
+   request logs, so they never outlive the 7 days the privacy policy promises.
 
-Backups older than 30 days are deleted, so an account erased on request is gone from backups within 30 days.
+Copies older than 30 days are deleted for good, skipping Drive's trash, so an account erased on request
+is gone from backups within 30 days. Do not move or copy them elsewhere in the Drive.
 
 Restore (test it once):
 
 ```bash
-rclone copy r2-crypt:<file>.dump /tmp/
+rclone lsf drive-crypt:
+rclone copy drive-crypt:<file>.dump /tmp/
 docker compose -f infra/deploy/compose.yml --env-file infra/deploy/.env exec -T postgres \
   pg_restore -U w2f -d w2f --clean --if-exists < /tmp/<file>.dump
+rm /tmp/<file>.dump
 ```
+
+On a new machine, create both remotes again with `rclone config`: `w2f-drive` (Drive, the **same**
+client ID, scope `drive.file`; another client cannot see the files) and `drive-crypt` (crypt over
+`w2f-drive:w2f-backups`, with the saved password and no second password).
 
 ## 7. Reading logs and spotting trouble
 
