@@ -14,6 +14,7 @@ export const ptBR = {
   nav: {
     myLists: 'Minhas listas',
     friends: 'Amigos',
+    give: 'Presentear',
     account: 'Conta',
     signIn: 'Entrar',
     signUp: 'Criar conta',
@@ -164,6 +165,7 @@ export const ptBR = {
       `${reserved} de ${desired} reservado${desired === 1 ? '' : 's'}`,
     priceAsOf: (date: string) => `preço em ${date}`,
     manualPrice: 'preço informado por você',
+    manualPriceOfOwner: 'preço informado pela pessoa da lista',
     priceFormat: 'Use números, por exemplo 1.299,90',
     priceAlert: 'Avise-me por e-mail quando custar até (opcional)',
     priceAlertHint: 'Acompanhamos o preço nas lojas conhecidas uma vez por dia.',
@@ -205,6 +207,31 @@ export const ptBR = {
     remaining: (n: number) => (n === 1 ? 'Falta 1' : `Faltam ${n}`),
     secretHint: 'A pessoa da lista não fica sabendo quem reservou.',
     empty: 'Esta lista ainda não tem itens.',
+  },
+  reservations: {
+    title: 'Minhas reservas',
+    lead: 'O que você escolheu dar, de todas as listas. Só você vê esta página.',
+    empty:
+      'Você ainda não reservou nada. Abra a lista de um amigo e toque em “Vou dar este” no que quiser dar.',
+    seeFriends: 'Ver meus amigos',
+    toBuy: 'Falta comprar',
+    bought: 'Já comprei',
+    markBought: 'Já comprei',
+    unmarkBought: 'Ainda não comprei',
+    of: (item: string) => `: ${item}`,
+    forWhom: (name: string, list: string) => `Para ${name} · ${list}`,
+    quantity: (n: number) => `${n} unidades`,
+    seeList: 'Ver a lista',
+    cancelConfirm: (item: string) =>
+      `Desistir de dar “${item}”? O item volta a ficar livre para outras pessoas.`,
+    unavailable: 'Você não vê mais esta lista',
+    unavailableHelp: (name: string) =>
+      `${name} deixou de compartilhar a lista com você. Se não for mais dar o presente, desista da reserva.`,
+    unavailableCancelConfirm: 'Desistir desta reserva?',
+    removedTitle: 'Saíram das listas',
+    removedItem: (name: string) => `${name} apagou este item da lista.`,
+    removedBought: 'Você tinha marcado que já comprou.',
+    dismiss: 'Entendi',
   },
   friends: {
     title: 'Amigos',

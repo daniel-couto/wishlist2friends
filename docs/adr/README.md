@@ -50,3 +50,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0043](0043-google-sign-in-android.md)               | Google sign-in in the Android app                                      | Accepted                               |
 | [0044](0044-first-play-release-scope.md)             | Scope of the first Google Play release                                 | Accepted                               |
 | [0045](0045-backups-google-drive.md)                 | Nightly backups go to Google Drive                                     | Accepted (texts pending lawyer review) |
+| [0046](0046-my-reservations.md)                      | "Minhas reservas": what a person promised to give, in one place        | Accepted (texts pending lawyer review) |

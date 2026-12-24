@@ -102,6 +102,8 @@ export const reservations = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     quantity: integer('quantity').notNull(),
+    /** Set by the person who reserved ("já comprei"). Shown to nobody else (ADR-0046). */
+    purchasedAt: timestamp('purchased_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull(),
   },
@@ -109,6 +111,30 @@ export const reservations = pgTable(
     primaryKey({ columns: [t.itemId, t.userId] }),
     index('reservations_user_idx').on(t.userId),
     check('reservations_quantity_check', sql`${t.quantity} between 1 and 99`),
+  ],
+);
+
+/**
+ * What tells a person that an item they reserved was deleted by its owner (ADR-0046). Written in
+ * the same transaction as the deletion; dismissed by the person or purged after 30 days.
+ */
+export const removedReservations = pgTable(
+  'removed_reservations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    itemTitle: text('item_title').notNull(),
+    purchased: boolean('purchased').notNull(),
+    removedAt: timestamp('removed_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    index('removed_reservations_user_idx').on(t.userId, t.removedAt),
+    index('removed_reservations_owner_idx').on(t.ownerId),
   ],
 );
 

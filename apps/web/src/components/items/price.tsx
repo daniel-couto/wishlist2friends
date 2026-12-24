@@ -5,17 +5,22 @@ export function Price({
   currency,
   source,
   capturedAt,
+  viewerIsOwner = true,
 }: {
   cents: number | null;
   currency: string | null;
   source: string | null;
   capturedAt: string | null;
+  /** Who typed a manual price: the viewer, or the person whose list this is. */
+  viewerIsOwner?: boolean;
 }) {
   if (cents == null || !currency) return null;
   // Prices change: always say when (and from where) we saw this one (prompt §5.3).
   const detail =
     source === 'manual'
-      ? t.item.manualPrice
+      ? viewerIsOwner
+        ? t.item.manualPrice
+        : t.item.manualPriceOfOwner
       : capturedAt
         ? t.item.priceAsOf(formatDate(capturedAt))
         : null;

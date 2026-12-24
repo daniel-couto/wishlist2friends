@@ -27,7 +27,7 @@ export type LegalDocument = {
 };
 
 /** Bump when the text changes in substance, and tell users by e-mail when it matters (terms § 11). */
-const updatedAt = '2026-12-23';
+const updatedAt = '2026-12-24';
 
 export const legalPtBR = {
   footer: {
@@ -71,7 +71,7 @@ export const legalPtBR = {
         heading: '2. O que guardamos',
         items: [
           'Conta: nome (pode ser um apelido), e-mail, se o e-mail foi confirmado e, se você entrar com o Google, só o identificador da sua conta Google. Não guardamos sua foto do Google nem os tokens de acesso dela. Sua senha é guardada só como hash (Argon2id); nunca a vemos.',
-          'O que você cria: listas, itens, links e preços, reservas que você faz, convites, pedidos de amizade e amizades, links de outras lojas que você sugere nos itens de amigos (com o preço que você informar e a data), denúncias que você envia.',
+          'O que você cria: listas, itens, links e preços, reservas que você faz (e se você marcou que já comprou), convites, pedidos de amizade e amizades, links de outras lojas que você sugere nos itens de amigos (com o preço que você informar e a data), denúncias que você envia.',
           'Feedback sobre o app: o tipo (erro, ideia, elogio ou outro), o texto que você escreve, a primeira parte do endereço da página de onde veio (por exemplo, /listas), se veio do site ou do app Android e a versão do app. Se você estiver conectado, o feedback fica ligado à sua conta; se marcar que podemos responder, usamos o e-mail da conta só para isso. Sem conta, a mensagem chega sem nome. Não guardamos IP nem navegador.',
           'Vaquinha: se você cadastrar dados Pix, guardamos a chave, o nome do recebedor e a cidade, além de um histórico de alterações com a chave mascarada. Só aceitamos chave aleatória: não pedimos nem guardamos CPF, e uma chave de CPF, CNPJ, celular ou e-mail ficaria visível para quem vê a vaquinha. Nas vaquinhas, guardamos as contribuições que seus amigos declaram (valor, mensagem e se é anônima).',
           'Dados técnicos: sessões (só a validade; não guardamos seu endereço IP nem o navegador) e registros de acesso ao servidor (endereço da página, horário e resultado, sem IP e sem navegador).',
@@ -97,6 +97,7 @@ export const legalPtBR = {
         items: [
           'Suas listas aparecem para seus amigos e, se você ativar, para quem tiver o link da lista.',
           'Seus amigos veem quais itens já foram reservados. Você, dono da lista, não vê quem reservou.',
+          'Só você vê o que marcou como já comprado. Se você apagar um item que alguém reservou, essa pessoa é avisada de que o item saiu da lista, com o nome dele.',
           'Quando você sugere outra loja para um item, o dono da lista e os amigos confirmados dele veem o link, o preço que você informou, a data e o seu nome. Quem só tem o link da lista não vê essas sugestões.',
           'Quando você cria um convite de amizade, quem abrir o link, estando conectado, vê seu nome e seu e-mail enquanto o convite puder ser aceito, para confirmar que o convite é seu.',
           'Quando você cria um link de pedido de amizade, quem abrir o link, estando conectado, vê seu nome. Quando você pede a amizade de alguém por um link desses, essa pessoa vê seu nome, seu e-mail e a data do pedido, para confirmar que é você antes de aprovar.',
@@ -135,6 +136,7 @@ export const legalPtBR = {
           'Convites de amizade: apagados quando vencem (7 dias).',
           'Links de pedido de amizade: até você desligar ou trocar o link, ou vencerem (30 dias). Pedidos de amizade: até serem aprovados ou, sem resposta ou recusados, por 30 dias.',
           'Histórico de trocas da chave Pix: 12 meses; o registro mais recente fica enquanto a conta existir, para detectar a próxima troca.',
+          'Aviso de que um item reservado saiu da lista: até quem reservou dispensar, no máximo 30 dias.',
           'Denúncias: até 180 dias depois de resolvidas.',
           'Feedback: até 180 dias depois de resolvido ou descartado, e no máximo 2 anos.',
           'Registros de acesso ao servidor: até 7 dias.',

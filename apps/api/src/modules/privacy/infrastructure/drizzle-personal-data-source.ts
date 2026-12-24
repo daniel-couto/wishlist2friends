@@ -11,6 +11,7 @@ import {
 } from '../../pool/infrastructure/pool.schema.js';
 import { friendRequests, friendships } from '../../social/infrastructure/social.schema.js';
 import {
+  removedReservations,
   reservations,
   wishlistItems,
   storeSuggestions,
@@ -60,12 +61,22 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
         wishlistTitle: wishlists.title,
         itemTitle: wishlistItems.title,
         quantity: reservations.quantity,
+        purchasedAt: reservations.purchasedAt,
         createdAt: reservations.createdAt,
       })
       .from(reservations)
       .innerJoin(wishlistItems, eq(wishlistItems.id, reservations.itemId))
       .innerJoin(wishlists, eq(wishlists.id, wishlistItems.wishlistId))
       .where(eq(reservations.userId, userId));
+
+    const removedRows = await this.db
+      .select({
+        itemTitle: removedReservations.itemTitle,
+        purchased: removedReservations.purchased,
+        removedAt: removedReservations.removedAt,
+      })
+      .from(removedReservations)
+      .where(eq(removedReservations.userId, userId));
 
     const friendRows = await this.db
       .select({ name: users.name, since: friendships.createdAt })
@@ -207,6 +218,7 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
           .map(({ wishlistId: _w, ...rest }) => rest),
       })),
       reservationsMade: made,
+      reservationsRemovedByOwner: removedRows,
       friends: friendRows,
       friendRequestsSent: requestRows,
       paymentDetails: details ?? null,
