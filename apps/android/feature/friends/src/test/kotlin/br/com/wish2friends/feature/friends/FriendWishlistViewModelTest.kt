@@ -9,13 +9,17 @@ import br.com.wish2friends.core.model.FriendWishlist
 import br.com.wish2friends.core.model.Money
 import br.com.wish2friends.core.model.Pool
 import br.com.wish2friends.core.model.Priority
+import br.com.wish2friends.core.model.ReportReason
 import br.com.wish2friends.core.model.WishlistItem
 import br.com.wish2friends.core.testing.FakeFriendsRepository
+import br.com.wish2friends.core.testing.FakeModerationRepository
 import br.com.wish2friends.core.testing.FakePoolRepository
 import br.com.wish2friends.core.testing.FakeStoresRepository
 import br.com.wish2friends.core.testing.MainDispatcherRule
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,7 +50,15 @@ class FriendWishlistViewModelTest {
     private val friends = FakeFriendsRepository().apply { wishlists.value = mapOf("l1" to sampleList()) }
     private val pools = FakePoolRepository()
 
-    private fun viewModel() = FriendWishlistViewModel(SavedStateHandle(FriendWishlistRoute("l1")), friends, pools, FakeStoresRepository())
+    private val moderation = FakeModerationRepository()
+
+    private fun viewModel() = FriendWishlistViewModel(
+        SavedStateHandle(FriendWishlistRoute("l1")),
+        friends,
+        pools,
+        FakeStoresRepository(),
+        moderation,
+    )
 
     @Test
     fun `marks items that have an open pool`() = runTest {
@@ -67,5 +79,33 @@ class FriendWishlistViewModelTest {
         friends.failWith = AppError.Rejected("item_fully_reserved", null)
         vm.reserve("i3")
         assertEquals(AppError.Rejected("item_fully_reserved", null), vm.actionError.value)
+    }
+
+    @Test
+    fun `reports the list and thanks only when it was sent`() = runTest {
+        val vm = viewModel()
+        moderation.failWith = AppError.Offline
+        vm.report(ReportReason.SPAM, " ")
+        assertFalse(vm.reported.value)
+        assertEquals(AppError.Offline, vm.actionError.value)
+
+        moderation.failWith = null
+        vm.report(ReportReason.SPAM, " ")
+        assertTrue(vm.reported.value)
+        assertEquals(listOf(Triple("l1", ReportReason.SPAM, null)), moderation.reported)
+    }
+
+    @Test
+    fun `ends a friendship, and stays on the screen when that fails`() = runTest {
+        val vm = FriendListsViewModel(SavedStateHandle(FriendListsRoute("u2")), friends, moderation)
+        moderation.failWith = AppError.Offline
+        vm.removeFriend()
+        assertFalse(vm.removed.value)
+        assertEquals(AppError.Offline, vm.removeError.value)
+
+        moderation.failWith = null
+        vm.removeFriend()
+        assertTrue(vm.removed.value)
+        assertEquals(listOf("u2"), moderation.removed)
     }
 }

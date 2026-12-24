@@ -17,7 +17,7 @@ jobs:
   bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    environment: play-release
+    if: github.ref == 'refs/heads/main'
     defaults:
       run:
         working-directory: apps/android

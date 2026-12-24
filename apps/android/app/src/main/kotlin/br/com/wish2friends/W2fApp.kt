@@ -106,11 +106,15 @@ fun W2fApp(
             friendsScreens(
                 onOpenFriend = { navController.navigate(FriendListsRoute(it)) },
                 onOpenList = { navController.navigate(FriendWishlistRoute(it)) },
-                onOpenPool = { listId, itemId -> navController.navigate(PoolRoute(listId, itemId)) },
+                onOpenPool = if (BuildConfig.POOLS_ENABLED) {
+                    { listId, itemId -> navController.navigate(PoolRoute(listId, itemId)) }
+                } else {
+                    null
+                },
                 onOpenStores = { listId, item -> navController.navigate(StoresRoute(listId, item.id, item.title, own = false)) },
                 onBack = back,
             )
-            poolScreens(onBack = back)
+            if (BuildConfig.POOLS_ENABLED) poolScreens(onBack = back)
             storesScreens(onOpenLink = { context.openSuggestedLink(it) }, onBack = back)
             composable<AccountRoute> { AccountScreen(onOpenWeb = openWeb, onSignOut = { scope.launch { session.signOut() } }) }
         }
