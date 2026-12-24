@@ -19,11 +19,14 @@ import { WeeklyWish } from './application/weekly-wish.js';
 import { DrizzleFriendWishes } from './infrastructure/drizzle-friend-wishes.js';
 import { DrizzleGiftNotes } from './infrastructure/drizzle-gift-notes.js';
 import { DrizzleGiftNotices } from './infrastructure/drizzle-gift-notices.js';
-import { GiftNotesController } from './interface/http/gift-notes.controller.js';
+import {
+  GiftNoteReportsAdminController,
+  GiftNotesController,
+} from './interface/http/gift-notes.controller.js';
 import { GivingController } from './interface/http/giving.controller.js';
 
 @Module({
-  controllers: [GivingController, GiftNotesController],
+  controllers: [GivingController, GiftNotesController, GiftNoteReportsAdminController],
   providers: [
     {
       provide: GIFT_NOTES,

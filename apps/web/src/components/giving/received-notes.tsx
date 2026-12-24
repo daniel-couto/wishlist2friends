@@ -3,6 +3,7 @@
 import type { ReceivedGiftNote } from '@w2f/contracts';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { ReportButton } from '@/components/shared/report-button';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { clientFetch, errorMessage } from '@/lib/client-api';
@@ -45,6 +46,7 @@ export function ReceivedNotes({ notes }: { notes: ReceivedGiftNote[] }) {
                 <span className="sr-only">{t.reservations.of(n.itemTitle)}</span>
               </Button>
             </div>
+            <ReportButton path={`/v1/gift-notes/${n.id}/report`} label={t.notes.report} />
           </li>
         ))}
       </ul>

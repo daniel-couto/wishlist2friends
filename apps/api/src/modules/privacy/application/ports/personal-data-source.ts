@@ -92,6 +92,13 @@ export interface PersonalData {
   }[];
   /** Only delivered ones: an undelivered note would spoil the surprise and is the giver's data. */
   giftNotesReceived: { from: string; itemTitle: string; message: string; deliveredAt: Date }[];
+  /** Notes the user received and reported (ADR-0051). */
+  giftNoteReportsMade: {
+    message: string;
+    reason: string;
+    details: string | null;
+    createdAt: Date;
+  }[];
   /** Pool safety briefings the user finished: which text version, and when. */
   safetyBriefingsAccepted: { role: string; version: string; acceptedAt: Date }[];
 }

@@ -259,6 +259,7 @@ export const ptBR = {
     from: (name: string, item: string, date: string) => `${name}, com “${item}”, em ${date}`,
     erase: 'Apagar',
     eraseConfirm: 'Apagar este bilhete? Não dá para recuperar.',
+    report: 'Denunciar bilhete',
   },
   notices: {
     title: 'Avisos por e-mail',

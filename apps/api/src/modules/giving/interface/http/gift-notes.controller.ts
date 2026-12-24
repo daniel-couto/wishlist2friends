@@ -11,14 +11,26 @@ import {
   Put,
   UseGuards,
 } from '@nestjs/common';
-import { WriteGiftNoteSchema, type GiftNoteBox, type WriteGiftNote } from '@w2f/contracts';
+import {
+  ReportRequestSchema,
+  WriteGiftNoteSchema,
+  type AdminGiftNoteReportList,
+  type GiftNoteBox,
+  type ReportRequest,
+  type WriteGiftNote,
+} from '@w2f/contracts';
 import type { Result } from '@w2f/domain';
+import { AdminTokenGuard } from '../../../../shared/http/admin-token.guard.js';
+import { FixedWindowLimiter } from '../../../../shared/http/fixed-window-limiter.js';
 import { ProblemException } from '../../../../shared/http/problem.js';
 import { ZodValidationPipe } from '../../../../shared/http/zod-validation.pipe.js';
 import { AuthGuard, User, type CurrentUser } from '../../../identity/interface/http/auth.guard.js';
 import { GiftNotes, type GiftNoteError } from '../../application/gift-notes.js';
 
 const uuid = new ParseUUIDPipe({ version: '4', errorHttpStatusCode: 404 });
+
+/** Reports of notes per user per day, the same limit as for lists (ADR-0023). */
+const reportLimiter = new FixedWindowLimiter(10, 24 * 60 * 60 * 1000);
 
 const PROBLEMS: Record<GiftNoteError, { title: string; status: number }> = {
   not_found: { title: 'Bilhete ou reserva não encontrado', status: 404 },
@@ -66,5 +78,42 @@ export class GiftNotesController {
   @HttpCode(204)
   async remove(@Param('id', uuid) id: string, @User() user: CurrentUser): Promise<void> {
     orThrow(await this.notes.remove(user.id, id));
+  }
+
+  @Post(':id/report')
+  @HttpCode(204)
+  async report(
+    @Param('id', uuid) id: string,
+    @User() user: CurrentUser,
+    @Body(new ZodValidationPipe(ReportRequestSchema)) body: ReportRequest,
+  ): Promise<void> {
+    if (!reportLimiter.hit(user.id)) {
+      throw new ProblemException({
+        type: 'too_many_requests',
+        title: 'Muitas denúncias hoje. Tente amanhã.',
+        status: 429,
+      });
+    }
+    orThrow(await this.notes.report(user.id, id, body.reason, body.details ?? null));
+  }
+}
+
+/** Maintainer-only moderation (ADMIN_TOKEN). */
+@Controller('v1/admin/gift-note-reports')
+@UseGuards(AdminTokenGuard)
+export class GiftNoteReportsAdminController {
+  constructor(private readonly notes: GiftNotes) {}
+
+  @Get()
+  @Header('cache-control', 'private, no-store')
+  async open(): Promise<AdminGiftNoteReportList> {
+    const items = await this.notes.openReports();
+    return { items: items.map((r) => ({ ...r, createdAt: r.createdAt.toISOString() })) };
+  }
+
+  @Post(':id/resolve')
+  @HttpCode(204)
+  async resolve(@Param('id', uuid) id: string): Promise<void> {
+    orThrow(await this.notes.resolveReport(id));
   }
 }
