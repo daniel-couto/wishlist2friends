@@ -16,6 +16,7 @@ import {
   type GiftIdeasQuery,
   type GiftNotices as GiftNoticesDto,
   type PriceDropList,
+  type WeeklyWish as WeeklyWishDto,
 } from '@w2f/contracts';
 import { ZodValidationPipe } from '../../../../shared/http/zod-validation.pipe.js';
 import { IMAGE_SIGNER, type ImageUrlSigner } from '../../../../shared/net/image-signer.js';
@@ -23,6 +24,7 @@ import { AuthGuard, User, type CurrentUser } from '../../../identity/interface/h
 import { GiftIdeas } from '../../application/gift-ideas.js';
 import { GiftNotices } from '../../application/gift-notices.js';
 import { PriceDrops } from '../../application/price-drops.js';
+import { WeeklyWish } from '../../application/weekly-wish.js';
 import { toGiftIdeaDto } from './mappers.js';
 
 /** Giving for no special reason: ideas taken from friends' lists (ADR-0047, ADR-0048). */
@@ -32,6 +34,7 @@ export class GivingController {
   constructor(
     private readonly ideas: GiftIdeas,
     private readonly drops: PriceDrops,
+    private readonly weekly: WeeklyWish,
     private readonly notices: GiftNotices,
     @Inject(IMAGE_SIGNER) private readonly signer: ImageUrlSigner,
   ) {}
@@ -57,6 +60,13 @@ export class GivingController {
         mine: d.mine,
       })),
     };
+  }
+
+  @Get('weekly-wish')
+  @Header('cache-control', 'private, no-store')
+  async weeklyWish(@User() user: CurrentUser): Promise<WeeklyWishDto> {
+    const wish = await this.weekly.of(user.id);
+    return { item: wish && toGiftIdeaDto(wish, this.signer) };
   }
 
   @Get('gift-notices')

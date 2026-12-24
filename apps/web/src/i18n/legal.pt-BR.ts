@@ -88,7 +88,7 @@ export const legalPtBR = {
           'Exibir seus dados Pix nas suas vaquinhas: consentimento (art. 7º, I), que você revoga a qualquer momento removendo os dados em Conta > Pix.',
           'Segurança, prevenção de fraude (por exemplo, o histórico de trocas da chave Pix), moderação de denúncias e registros de acesso: legítimo interesse (art. 7º, IX).',
           'Guardamos só o necessário para essas finalidades e apagamos automaticamente o que passou do prazo (veja a seção 7).',
-          'Enviar e-mails da conta (confirmação, redefinição de senha, exclusão, alertas de preço) e os avisos que você ligar em Conta, como o de queda de preço nas listas dos amigos. Não enviamos propaganda.',
+          'Enviar e-mails da conta (confirmação, redefinição de senha, exclusão, alertas de preço) e os avisos que você ligar em Conta, como o de queda de preço nas listas dos amigos e o desejo da semana. Não enviamos propaganda.',
           'Ler o feedback que você envia para corrigir erros e melhorar o app: legítimo interesse (art. 7º, IX). Responder por e-mail só acontece se você marcar essa opção.',
         ],
       },

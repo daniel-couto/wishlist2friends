@@ -5,6 +5,7 @@ import {
   GiftNoticesSchema,
   PriceDropListSchema,
   WishlistItemSchema,
+  WeeklyWishSchema,
   WishlistSchema,
 } from '@w2f/contracts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -79,8 +80,11 @@ const cheaperOffer = (itemId: string, url: string, priceCents: number, availabil
 const drops = async (who: TestSession) =>
   PriceDropListSchema.parse((await who.request('GET', '/v1/price-drops')).json()).items;
 
-const turnOn = (who: TestSession, priceDrops = true) =>
-  who.request('PUT', '/v1/gift-notices', { priceDrops });
+const turnOn = (who: TestSession, priceDrops = true, weeklyWish = false) =>
+  who.request('PUT', '/v1/gift-notices', { priceDrops, weeklyWish });
+
+const weekly = async (who: TestSession) =>
+  WeeklyWishSchema.parse((await who.request('GET', '/v1/weekly-wish')).json()).item;
 
 const productOf = async (itemId: string): Promise<{ offerId: string; productId: string }> => {
   const { rows } = await tdb.pool.query<{ offerId: string; productId: string }>(
@@ -287,6 +291,7 @@ describe('Baixaram de preço', () => {
     await befriend(ana, caio);
     expect(GiftNoticesSchema.parse((await bia.request('GET', '/v1/gift-notices')).json())).toEqual({
       priceDrops: false,
+      weeklyWish: false,
     });
     for (const who of [ana, bia, davi]) expect((await turnOn(who)).statusCode).toBe(204);
     const list = await newList(ana, 'friends');
@@ -329,5 +334,51 @@ describe('Baixaram de preço', () => {
     await expect(notices.priceDropped(item.productId)).rejects.toThrow('smtp down');
     failing.mockRestore();
     expect(await notices.priceDropped(item.productId)).toBe(1);
+  });
+});
+
+describe('Desejo da semana', () => {
+  it('stays the same all week and moves on when someone reserves it', async () => {
+    const [ana, bia, caio] = [await newUser('Ana'), await newUser('Bia'), await newUser('Caio')];
+    await befriend(ana, bia);
+    await befriend(ana, caio);
+    expect(await weekly(bia)).toBeNull();
+    await addItem(ana, (await newList(ana, 'private')).id, 'Segredo', 1000);
+    expect(await weekly(bia)).toBeNull();
+
+    const list = await newList(ana, 'friends');
+    for (const title of ['Um', 'Dois', 'Sem preço']) {
+      await addItem(ana, list.id, title, title === 'Sem preço' ? null : 1000);
+    }
+    const first = await weekly(bia);
+    expect(first).toMatchObject({ friendName: 'Ana', wishlistId: list.id });
+    expect(await weekly(bia)).toEqual(first);
+    await reserve(caio, list.id, first!.itemId);
+    const second = await weekly(bia);
+    expect(second).not.toBeNull();
+    expect(second!.itemId).not.toBe(first!.itemId);
+  });
+
+  it('e-mails once a week, only people who asked and have something to see', async () => {
+    const [ana, bia, caio, lonely] = [
+      await newUser('Ana'),
+      await newUser('Bia'),
+      await newUser('Caio'),
+      await newUser('Davi'),
+    ];
+    await befriend(ana, bia);
+    await befriend(ana, caio);
+    await addItem(ana, (await newList(ana, 'friends')).id, 'Violão azul', 1000);
+    for (const who of [bia, lonely]) await turnOn(who, false, true);
+
+    const notices = app.get(GiftNotices);
+    expect(await notices.weeklyWishes()).toBe(1);
+    expect(await notices.weeklyWishes()).toBe(0);
+    const weeklyMails = mailer.sent.filter((m) => /desejo da semana/.test(m.subject));
+    expect(weeklyMails).toHaveLength(1);
+    expect(weeklyMails[0]!.text + weeklyMails[0]!.html).not.toMatch(/Violão|Ana|Bia/);
+
+    await tdb.pool.query(`update gift_notices set weekly_wish_sent_at = now() - interval '7 days'`);
+    expect(await notices.weeklyWishes()).toBe(1);
   });
 });

@@ -56,24 +56,37 @@ export interface FriendWishes {
     perFriend: number;
     limit: number;
   }): Promise<PriceDropWish[]>;
+
+  /**
+   * One wish that depends only on `seed` and on what is open. Draws the friend first and then the item, so
+   * a long list has the same chance as a short one.
+   */
+  pickOne(viewerId: string, seed: string): Promise<FriendWish | null>;
 }
 export const FRIEND_WISHES = Symbol('FriendWishes');
 
 export interface NoticePreferences {
   priceDrops: boolean;
+  weeklyWish: boolean;
+}
+
+export type NoticeKind = keyof NoticePreferences;
+
+export interface NoticeReader {
+  userId: string;
+  email: string;
+  lastSentAt: Date | null;
 }
 
 export interface GiftNoticeRepository {
   preferences(userId: string): Promise<NoticePreferences>;
   save(userId: string, preferences: NoticePreferences): Promise<void>;
   /** People with the notice on, not written to since `quietSince`, with a friend who wants this product. */
-  priceDropReaders(
-    productId: string,
-    quietSince: Date,
-  ): Promise<{ userId: string; email: string; lastSentAt: Date | null }[]>;
+  priceDropReaders(productId: string, quietSince: Date): Promise<NoticeReader[]>;
+  weeklyWishReaders(quietSince: Date): Promise<NoticeReader[]>;
   /** Marks the person as written to; false when another run did it first or the notice was turned off. */
-  claimPriceDrop(userId: string, now: Date, quietSince: Date): Promise<boolean>;
-  releasePriceDrop(userId: string, previous: Date | null): Promise<void>;
+  claim(kind: NoticeKind, userId: string, now: Date, quietSince: Date): Promise<boolean>;
+  release(kind: NoticeKind, userId: string, previous: Date | null): Promise<void>;
 }
 export const GIFT_NOTICES = Symbol('GiftNoticeRepository');
 

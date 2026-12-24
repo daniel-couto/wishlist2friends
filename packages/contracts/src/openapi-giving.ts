@@ -1,5 +1,10 @@
 import { ProblemSchema } from './common.js';
-import { GiftIdeaListSchema, GiftNoticesSchema, PriceDropListSchema } from './giving.js';
+import {
+  GiftIdeaListSchema,
+  GiftNoticesSchema,
+  PriceDropListSchema,
+  WeeklyWishSchema,
+} from './giving.js';
 
 const problem = (description: string) => ({
   description,
@@ -46,6 +51,22 @@ export function givingPaths() {
           '200': {
             description: 'Drops, biggest first',
             content: { 'application/json': { schema: PriceDropListSchema } },
+          },
+          '401': problem('Not signed in'),
+        },
+      },
+    },
+    '/v1/weekly-wish': {
+      get: {
+        operationId: 'getWeeklyWish',
+        tags: ['giving'],
+        security: session,
+        description:
+          "One item from a friend's list, the same from Monday to Sunday while it is available.",
+        responses: {
+          '200': {
+            description: 'Wish of the week',
+            content: { 'application/json': { schema: WeeklyWishSchema } },
           },
           '401': problem('Not signed in'),
         },

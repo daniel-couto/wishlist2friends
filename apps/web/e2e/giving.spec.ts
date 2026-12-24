@@ -42,6 +42,7 @@ test('presentear: pick a budget, reserve a small gift from a friend’s list', a
   await expect(biaPage.getByText('Pronto, agora vocês são amigos.')).toBeVisible();
 
   await biaPage.getByRole('link', { name: 'Presentear', exact: true }).click();
+  await expect(biaPage.getByRole('region', { name: 'Desejo da semana' })).toContainText('Para Ana');
   const upTo50 = biaPage.getByRole('list', { name: /Mimos até R\$\s50/ });
   await expect(upTo50).toContainText('Meia colorida');
   await expect(upTo50).not.toContainText('Livro de receitas');

@@ -94,6 +94,15 @@ export class DrizzleFriendWishes implements FriendWishes {
     return rows.map(toWish);
   }
 
+  async pickOne(viewerId: string, seed: string): Promise<FriendWish | null> {
+    const { rows } = await this.db.execute<WishRow>(sql`
+      with open as (${openWishes(viewerId)})
+      select * from open
+      order by md5(${seed}::text || owner_id::text), md5(${seed}::text || item_id::text)
+      limit 1`);
+    return rows[0] ? toWish(rows[0]) : null;
+  }
+
   async priceDrops(input: Parameters<FriendWishes['priceDrops']>[0]): Promise<PriceDropWish[]> {
     const since = input.since.toISOString();
     // Price of each offer at `since`: its last point until then or, for a newer offer, its first point. So

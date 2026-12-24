@@ -5384,6 +5384,45 @@
         }
       }
     },
+    "/v1/weekly-wish": {
+      "get": {
+        "operationId": "getWeeklyWish",
+        "tags": [
+          "giving"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "description": "One item from a friend's list, the same from Monday to Sunday while it is available.",
+        "responses": {
+          "200": {
+            "description": "Wish of the week",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeeklyWish"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/gift-notices": {
       "get": {
         "operationId": "getGiftNotices",
@@ -6456,10 +6495,15 @@
           "priceDrops": {
             "type": "boolean",
             "description": "E-mail when an item on a friend's list gets cheaper"
+          },
+          "weeklyWish": {
+            "type": "boolean",
+            "description": "E-mail once a week with an idea"
           }
         },
         "required": [
-          "priceDrops"
+          "priceDrops",
+          "weeklyWish"
         ],
         "description": "E-mails about giving. Off until the person turns them on"
       },
@@ -9210,6 +9254,24 @@
         ],
         "additionalProperties": false
       },
+      "WeeklyWish": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "nullable": true,
+            "description": "null when no friend has anything open",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GiftIdea"
+              }
+            ]
+          }
+        },
+        "required": [
+          "item"
+        ],
+        "additionalProperties": false
+      },
       "GiftNoteBox": {
         "type": "object",
         "properties": {
@@ -9340,10 +9402,15 @@
           "priceDrops": {
             "type": "boolean",
             "description": "E-mail when an item on a friend's list gets cheaper"
+          },
+          "weeklyWish": {
+            "type": "boolean",
+            "description": "E-mail once a week with an idea"
           }
         },
         "required": [
-          "priceDrops"
+          "priceDrops",
+          "weeklyWish"
         ],
         "additionalProperties": false,
         "description": "E-mails about giving. Off until the person turns them on"

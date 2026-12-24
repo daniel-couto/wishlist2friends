@@ -54,3 +54,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0047](0047-gift-ideas-within-a-budget.md)           | "Mimos até R$ X", and the giving module                                | Accepted (texts pending lawyer review) |
 | [0048](0048-price-drops-for-friends.md)              | "Baixaram de preço" for friends, and opt-in notices                    | Accepted (texts pending lawyer review) |
 | [0049](0049-gift-notes.md)                           | The "porque sim" note, shown only after delivery                       | Accepted (texts pending lawyer review) |
+| [0050](0050-weekly-wish.md)                          | "Desejo da semana"                                                     | Accepted (texts pending lawyer review) |
