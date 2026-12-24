@@ -193,6 +193,8 @@ export class DrizzlePersonalDataSource implements PersonalDataSource {
       .select({
         priceDrops: giftNotices.priceDrops,
         priceDropSentAt: giftNotices.priceDropSentAt,
+        weeklyWish: giftNotices.weeklyWish,
+        weeklyWishSentAt: giftNotices.weeklyWishSentAt,
       })
       .from(giftNotices)
       .where(eq(giftNotices.userId, userId));

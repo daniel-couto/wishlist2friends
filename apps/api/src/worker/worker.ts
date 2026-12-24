@@ -21,6 +21,7 @@ import { pruneOutbox, relayOutbox } from '../shared/outbox/outbox-relay.js';
 export const HEARTBEAT_QUEUE = 'system.heartbeat';
 export const OUTBOX_QUEUE = 'system.outbox-relay';
 export const REFRESH_PRICES_QUEUE = 'catalog.refresh-prices';
+export const WEEKLY_WISH_QUEUE = 'giving.weekly-wish';
 export const PURGE_EXPIRED_QUEUE = 'privacy.purge-expired';
 
 /** Offers re-checked per run; with a run every 10 minutes that is up to 4,320 checks a day. */
@@ -45,6 +46,7 @@ export async function runWorker(env: Env): Promise<PgBoss> {
     OUTBOX_QUEUE,
     REFRESH_PRICES_QUEUE,
     PURGE_EXPIRED_QUEUE,
+    WEEKLY_WISH_QUEUE,
     PRICE_DROPPED,
   ]) {
     await boss.createQueue(q);
@@ -88,6 +90,13 @@ export async function runWorker(env: Env): Promise<PgBoss> {
   await boss.work(PURGE_EXPIRED_QUEUE, async () => {
     const deleted = await purge.execute();
     logger.info({ job: PURGE_EXPIRED_QUEUE, deleted }, 'expired data purged');
+  });
+
+  // "Desejo da semana" (ADR-0050): Fridays at 13:00 UTC, 10:00 in Brasília.
+  await boss.schedule(WEEKLY_WISH_QUEUE, '0 13 * * 5');
+  await boss.work(WEEKLY_WISH_QUEUE, async () => {
+    const sent = await giftNotices.weeklyWishes();
+    logger.info({ job: WEEKLY_WISH_QUEUE, sent }, 'weekly wishes');
   });
 
   await boss.work<{ eventId: string; payload: PriceDroppedEvent['payload'] }>(

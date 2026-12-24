@@ -15,6 +15,7 @@ import {
   type GiftNoticeRepository,
 } from './application/ports.js';
 import { PriceDrops } from './application/price-drops.js';
+import { WeeklyWish } from './application/weekly-wish.js';
 import { DrizzleFriendWishes } from './infrastructure/drizzle-friend-wishes.js';
 import { DrizzleGiftNotes } from './infrastructure/drizzle-gift-notes.js';
 import { DrizzleGiftNotices } from './infrastructure/drizzle-gift-notices.js';
@@ -50,15 +51,26 @@ import { GivingController } from './interface/http/giving.controller.js';
       useFactory: (w: FriendWishes, c: Clock) => new PriceDrops(w, c),
     },
     {
+      provide: WeeklyWish,
+      inject: [FRIEND_WISHES, CLOCK],
+      useFactory: (w: FriendWishes, c: Clock) => new WeeklyWish(w, c),
+    },
+    {
       provide: GIFT_NOTICES,
       inject: [DATABASE],
       useFactory: (db: Database): GiftNoticeRepository => new DrizzleGiftNotices(db),
     },
     {
       provide: GiftNotices,
-      inject: [GIFT_NOTICES, FRIEND_WISHES, MAILER, CLOCK, ENV],
-      useFactory: (n: GiftNoticeRepository, w: FriendWishes, m: Mailer, c: Clock, env: Env) =>
-        new GiftNotices(n, w, m, c, env.PUBLIC_BASE_URL),
+      inject: [GIFT_NOTICES, FRIEND_WISHES, WeeklyWish, MAILER, CLOCK, ENV],
+      useFactory: (
+        n: GiftNoticeRepository,
+        w: FriendWishes,
+        ww: WeeklyWish,
+        m: Mailer,
+        c: Clock,
+        env: Env,
+      ) => new GiftNotices(n, w, ww, m, c, env.PUBLIC_BASE_URL),
     },
   ],
 })

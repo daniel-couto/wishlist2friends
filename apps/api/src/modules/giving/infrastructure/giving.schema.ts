@@ -11,6 +11,8 @@ export const giftNotices = pgTable('gift_notices', {
   priceDrops: boolean('price_drops').notNull().default(false),
   /** Limits how often we write to the same person. */
   priceDropSentAt: timestamp('price_drop_sent_at', { withTimezone: true }),
+  weeklyWish: boolean('weekly_wish').notNull().default(false),
+  weeklyWishSentAt: timestamp('weekly_wish_sent_at', { withTimezone: true }),
 });
 
 /**

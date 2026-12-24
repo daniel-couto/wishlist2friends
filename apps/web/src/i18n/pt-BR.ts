@@ -221,6 +221,8 @@ export const ptBR = {
     noIdeas:
       'Nada nesse valor agora. Tente outro valor ou veja as listas dos seus amigos: itens sem preço não aparecem aqui.',
     seeAt: (store: string) => `Ver em ${store}`,
+    weekly: 'Desejo da semana',
+    weeklyHelp: 'Uma ideia por semana, tirada da lista de um dos seus amigos.',
     drops: 'Baixaram de preço',
     dropsHelp: 'Itens dos seus amigos que estão mais baratos do que há uma semana.',
     noDrops: 'Nenhum item dos seus amigos baixou de preço nos últimos dias.',
@@ -263,6 +265,8 @@ export const ptBR = {
     priceDrops: 'Quando um presente que um amigo quer baixar de preço',
     priceDropsHint:
       'No máximo um e-mail por dia. Vale também para o que você reservou e ainda não comprou.',
+    weeklyWish: 'O desejo da semana',
+    weeklyWishHint: 'Uma ideia de presente, às sextas-feiras, tirada da lista de um amigo.',
     saved: 'Aviso salvo.',
   },
   reservations: {

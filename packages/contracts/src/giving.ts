@@ -48,10 +48,16 @@ export const PriceDropListSchema = z
 export const GiftNoticesSchema = z
   .object({
     priceDrops: z.boolean().describe("E-mail when an item on a friend's list gets cheaper"),
+    weeklyWish: z.boolean().describe('E-mail once a week with an idea'),
   })
   .describe('E-mails about giving. Off until the person turns them on')
   .meta({ id: 'GiftNotices' });
 
+export const WeeklyWishSchema = z
+  .object({ item: GiftIdeaSchema.nullable().describe('null when no friend has anything open') })
+  .meta({ id: 'WeeklyWish' });
+
+export type WeeklyWish = z.infer<typeof WeeklyWishSchema>;
 export type PriceDrop = z.infer<typeof PriceDropSchema>;
 export type PriceDropList = z.infer<typeof PriceDropListSchema>;
 export type GiftNotices = z.infer<typeof GiftNoticesSchema>;

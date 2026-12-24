@@ -38,6 +38,13 @@ export function NoticeSettings({ initial }: { initial: GiftNotices }) {
         disabled={pending}
         onChange={(event) => void change({ ...notices, priceDrops: event.target.checked })}
       />
+      <CheckboxField
+        label={t.notices.weeklyWish}
+        hint={t.notices.weeklyWishHint}
+        checked={notices.weeklyWish}
+        disabled={pending}
+        onChange={(event) => void change({ ...notices, weeklyWish: event.target.checked })}
+      />
       {result ? <Alert tone={result.tone}>{result.text}</Alert> : null}
     </div>
   );

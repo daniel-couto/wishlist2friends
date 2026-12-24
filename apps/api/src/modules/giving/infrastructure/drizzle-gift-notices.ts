@@ -4,7 +4,12 @@ import { offers } from '../../catalog/infrastructure/catalog.schema.js';
 import { users } from '../../identity/infrastructure/identity.schema.js';
 import { friendships } from '../../social/infrastructure/social.schema.js';
 import { wishlistItems, wishlists } from '../../wishlist/infrastructure/wishlist.schema.js';
-import type { GiftNoticeRepository, NoticePreferences } from '../application/ports.js';
+import type {
+  GiftNoticeRepository,
+  NoticeKind,
+  NoticePreferences,
+  NoticeReader,
+} from '../application/ports.js';
 import { giftNotices } from './giving.schema.js';
 
 export class DrizzleGiftNotices implements GiftNoticeRepository {
@@ -12,10 +17,10 @@ export class DrizzleGiftNotices implements GiftNoticeRepository {
 
   async preferences(userId: string): Promise<NoticePreferences> {
     const [row] = await this.db
-      .select({ priceDrops: giftNotices.priceDrops })
+      .select({ priceDrops: giftNotices.priceDrops, weeklyWish: giftNotices.weeklyWish })
       .from(giftNotices)
       .where(eq(giftNotices.userId, userId));
-    return row ?? { priceDrops: false };
+    return row ?? { priceDrops: false, weeklyWish: false };
   }
 
   async save(userId: string, preferences: NoticePreferences): Promise<void> {
@@ -25,7 +30,7 @@ export class DrizzleGiftNotices implements GiftNoticeRepository {
       .onConflictDoUpdate({ target: giftNotices.userId, set: preferences });
   }
 
-  priceDropReaders(productId: string, quietSince: Date) {
+  priceDropReaders(productId: string, quietSince: Date): Promise<NoticeReader[]> {
     return this.db
       .select({
         userId: giftNotices.userId,
@@ -36,9 +41,8 @@ export class DrizzleGiftNotices implements GiftNoticeRepository {
       .innerJoin(users, eq(users.id, giftNotices.userId))
       .where(
         and(
-          eq(giftNotices.priceDrops, true),
           eq(users.emailVerified, true),
-          or(isNull(giftNotices.priceDropSentAt), lte(giftNotices.priceDropSentAt, quietSince)),
+          due('priceDrops', quietSince),
           sql`exists (
             select 1 from ${wishlistItems} i
             join ${offers} o on o.id = i.offer_id
@@ -50,25 +54,44 @@ export class DrizzleGiftNotices implements GiftNoticeRepository {
       );
   }
 
-  async claimPriceDrop(userId: string, now: Date, quietSince: Date): Promise<boolean> {
+  weeklyWishReaders(quietSince: Date): Promise<NoticeReader[]> {
+    return this.db
+      .select({
+        userId: giftNotices.userId,
+        email: users.email,
+        lastSentAt: giftNotices.weeklyWishSentAt,
+      })
+      .from(giftNotices)
+      .innerJoin(users, eq(users.id, giftNotices.userId))
+      .where(and(eq(users.emailVerified, true), due('weeklyWish', quietSince)));
+  }
+
+  async claim(kind: NoticeKind, userId: string, now: Date, quietSince: Date): Promise<boolean> {
     const rows = await this.db
       .update(giftNotices)
-      .set({ priceDropSentAt: now })
-      .where(
-        and(
-          eq(giftNotices.userId, userId),
-          eq(giftNotices.priceDrops, true),
-          or(isNull(giftNotices.priceDropSentAt), lte(giftNotices.priceDropSentAt, quietSince)),
-        ),
-      )
+      .set(sentAt(kind, now))
+      .where(and(eq(giftNotices.userId, userId), due(kind, quietSince)))
       .returning({ userId: giftNotices.userId });
     return rows.length > 0;
   }
 
-  async releasePriceDrop(userId: string, previous: Date | null): Promise<void> {
+  async release(kind: NoticeKind, userId: string, previous: Date | null): Promise<void> {
     await this.db
       .update(giftNotices)
-      .set({ priceDropSentAt: previous })
+      .set(sentAt(kind, previous))
       .where(eq(giftNotices.userId, userId));
   }
+}
+
+/** The notice is on and was not sent since `quietSince`. */
+function due(kind: NoticeKind, quietSince: Date) {
+  const [on, last] =
+    kind === 'priceDrops'
+      ? [giftNotices.priceDrops, giftNotices.priceDropSentAt]
+      : [giftNotices.weeklyWish, giftNotices.weeklyWishSentAt];
+  return and(eq(on, true), or(isNull(last), lte(last, quietSince)));
+}
+
+function sentAt(kind: NoticeKind, at: Date | null) {
+  return kind === 'priceDrops' ? { priceDropSentAt: at } : { weeklyWishSentAt: at };
 }

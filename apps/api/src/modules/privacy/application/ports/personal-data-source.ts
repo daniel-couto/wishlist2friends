@@ -77,7 +77,12 @@ export interface PersonalData {
     createdAt: Date;
   }[];
   /** E-mails about giving the user turned on (ADR-0048). */
-  giftNotices: { priceDrops: boolean; priceDropSentAt: Date | null } | null;
+  giftNotices: {
+    priceDrops: boolean;
+    priceDropSentAt: Date | null;
+    weeklyWish: boolean;
+    weeklyWishSentAt: Date | null;
+  } | null;
   /** Notes the user wrote to go with gifts (ADR-0049). */
   giftNotesWritten: {
     itemTitle: string;
