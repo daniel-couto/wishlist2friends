@@ -2,10 +2,13 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import {
   FriendInviteSchema,
   GiftIdeaListSchema,
+  GiftNoticesSchema,
+  PriceDropListSchema,
   WishlistItemSchema,
   WishlistSchema,
 } from '@w2f/contracts';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { GiftNotices } from '../../src/modules/giving/giving.public.js';
 import { ConsoleMailer } from '../../src/shared/mail/mailers.js';
 import { TestSession } from '../support/auth-client.js';
 import { startDatabase, type TestDatabase } from '../support/database.js';
@@ -72,6 +75,57 @@ const cheaperOffer = (itemId: string, url: string, priceCents: number, availabil
      from wishlist_items i join offers o on o.id = i.offer_id where i.id = $1`,
     [itemId, url, priceCents, availability],
   );
+
+const drops = async (who: TestSession) =>
+  PriceDropListSchema.parse((await who.request('GET', '/v1/price-drops')).json()).items;
+
+const turnOn = (who: TestSession, priceDrops = true) =>
+  who.request('PUT', '/v1/gift-notices', { priceDrops });
+
+const productOf = async (itemId: string): Promise<{ offerId: string; productId: string }> => {
+  const { rows } = await tdb.pool.query<{ offerId: string; productId: string }>(
+    `select o.id as "offerId", o.product_id as "productId"
+     from wishlist_items i join offers o on o.id = i.offer_id where i.id = $1`,
+    [itemId],
+  );
+  return rows[0]!;
+};
+
+/** A store item whose offer cost `before` ten days ago and costs `now` since an hour ago. */
+const droppedItem = async (
+  owner: TestSession,
+  listId: string,
+  title: string,
+  before: number,
+  now: number,
+) => {
+  const item = await addItem(owner, listId, title, before, {
+    url: `https://loja${++seq}.com.br/${seq}`,
+    priceSource: 'json_ld',
+  });
+  const { offerId, productId } = await productOf(item.id);
+  await tdb.pool.query('delete from price_points where offer_id = $1', [offerId]);
+  await tdb.pool.query(
+    `insert into price_points (id, offer_id, price_cents, currency, availability, source, captured_at)
+     values (gen_random_uuid(), $1, $2, 'BRL', 'in_stock', 'json_ld', now() - interval '10 days'),
+            (gen_random_uuid(), $1, $3, 'BRL', 'in_stock', 'json_ld', now() - interval '1 hour')`,
+    [offerId, before, now],
+  );
+  await tdb.pool.query(
+    `update offers set price_cents = $2, currency = 'BRL', availability = 'in_stock',
+       last_checked_at = now() where id = $1`,
+    [offerId, now],
+  );
+  return { ...item, productId };
+};
+
+const mailsTo = async (who: { id: string }) => {
+  const { rows } = await tdb.pool.query<{ email: string }>(
+    'select email from users where id = $1',
+    [who.id],
+  );
+  return mailer.sent.filter((m) => m.to === rows[0]!.email && /baixou de preço/.test(m.subject));
+};
 
 beforeAll(async () => {
   tdb = await startDatabase();
@@ -177,5 +231,103 @@ describe('Mimos até R$ X', () => {
     const found = await ideas(bia, 5000);
     expect(found.filter((i) => i.friendName === 'Ana')).toHaveLength(5);
     expect(titles(found)).toContain('Único');
+  });
+});
+
+describe('Baixaram de preço', () => {
+  it("shows friends' items at least 5% cheaper than a week ago", async () => {
+    const [ana, bia, davi] = [await newUser('Ana'), await newUser('Bia'), await newUser('Davi')];
+    await befriend(ana, bia);
+    const list = await newList(ana, 'friends');
+    const hidden = await newList(ana, 'private');
+    const book = await droppedItem(ana, list.id, 'Livro', 10_000, 8000);
+    await droppedItem(ana, list.id, 'Quase igual', 10_000, 9600);
+    await droppedItem(ana, list.id, 'Subiu', 5000, 6000);
+    await droppedItem(ana, hidden.id, 'Segredo', 10_000, 1000);
+    await addItem(ana, list.id, 'Digitado', 1000);
+
+    expect(await drops(bia)).toMatchObject([
+      { title: 'Livro', fromCents: 10_000, price: { cents: 8000 }, mine: false },
+    ]);
+    expect(await drops(davi)).toEqual([]);
+    expect(await drops(ana)).toEqual([]);
+
+    // Another store that was already cheaper last week: the best price did not fall.
+    await cheaperOffer(book.id, `https://barata.com.br/${++seq}`, 7900, 'in_stock');
+    await tdb.pool.query(
+      `insert into price_points (id, offer_id, price_cents, currency, availability, source, captured_at)
+       select gen_random_uuid(), id, 7900, 'BRL', 'in_stock', 'json_ld', now() - interval '1 day'
+       from offers where product_id = $1 and store_domain = 'barata.com.br'`,
+      [book.productId],
+    );
+    expect(await drops(bia)).toEqual([]);
+  });
+
+  it('keeps showing what the viewer reserved until it is bought, but not what others took', async () => {
+    const [ana, bia, caio] = [await newUser('Ana'), await newUser('Bia'), await newUser('Caio')];
+    await befriend(ana, bia);
+    await befriend(ana, caio);
+    const list = await newList(ana, 'friends');
+    const item = await droppedItem(ana, list.id, 'Jogo', 10_000, 7000);
+    await reserve(bia, list.id, item.id);
+    expect(await drops(bia)).toMatchObject([{ title: 'Jogo', mine: true }]);
+    expect(await drops(caio)).toEqual([]);
+    await bia.request('PUT', `/v1/reservations/${item.id}/purchased`, { purchased: true });
+    expect(await drops(bia)).toEqual([]);
+  });
+
+  it('e-mails only people who asked, once a day, without saying what or whose', async () => {
+    const [ana, bia, caio, davi] = [
+      await newUser('Ana'),
+      await newUser('Bia'),
+      await newUser('Caio'),
+      await newUser('Davi'),
+    ];
+    await befriend(ana, bia);
+    await befriend(ana, caio);
+    expect(GiftNoticesSchema.parse((await bia.request('GET', '/v1/gift-notices')).json())).toEqual({
+      priceDrops: false,
+    });
+    for (const who of [ana, bia, davi]) expect((await turnOn(who)).statusCode).toBe(204);
+    const list = await newList(ana, 'friends');
+    const item = await droppedItem(ana, list.id, 'Violão azul', 10_000, 7000);
+
+    const notices = app.get(GiftNotices);
+    expect(await notices.priceDropped(item.productId)).toBe(1);
+    expect(await notices.priceDropped(item.productId)).toBe(0);
+    const [mail] = await mailsTo(bia);
+    expect(mail?.text).toContain('/presentear');
+    expect(`${mail?.subject}${mail?.text}${mail?.html}`).not.toMatch(/Violão|Ana|Bia|70,00/);
+    // Not the owner, not a friend with the notice off, not a stranger.
+    for (const who of [ana, caio, davi]) expect(await mailsTo(who)).toEqual([]);
+
+    const dayBefore = `update gift_notices set price_drop_sent_at = now() - interval '25 hours'`;
+    await tdb.pool.query(dayBefore);
+    await turnOn(bia, false);
+    expect(await notices.priceDropped(item.productId)).toBe(0);
+    await turnOn(bia);
+    expect(await notices.priceDropped(item.productId)).toBe(1);
+
+    // Fully reserved by someone else: no use telling Bia.
+    await tdb.pool.query(dayBefore);
+    await reserve(caio, list.id, item.id);
+    expect(await notices.priceDropped(item.productId)).toBe(0);
+
+    const exported = (await bia.request('GET', '/v1/me/export')).json<{
+      data: { giftNotices: { priceDrops: boolean } };
+    }>();
+    expect(exported.data.giftNotices.priceDrops).toBe(true);
+  });
+
+  it('tries again when the e-mail could not be sent', async () => {
+    const [ana, bia] = [await newUser('Ana'), await newUser('Bia')];
+    await befriend(ana, bia);
+    await turnOn(bia);
+    const item = await droppedItem(ana, (await newList(ana, 'friends')).id, 'Vaso', 10_000, 7000);
+    const notices = app.get(GiftNotices);
+    const failing = vi.spyOn(mailer, 'send').mockRejectedValueOnce(new Error('smtp down'));
+    await expect(notices.priceDropped(item.productId)).rejects.toThrow('smtp down');
+    failing.mockRestore();
+    expect(await notices.priceDropped(item.productId)).toBe(1);
   });
 });

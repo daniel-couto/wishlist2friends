@@ -221,6 +221,21 @@ export const ptBR = {
     noIdeas:
       'Nada nesse valor agora. Tente outro valor ou veja as listas dos seus amigos: itens sem preço não aparecem aqui.',
     seeAt: (store: string) => `Ver em ${store}`,
+    drops: 'Baixaram de preço',
+    dropsHelp: 'Itens dos seus amigos que estão mais baratos do que há uma semana.',
+    noDrops: 'Nenhum item dos seus amigos baixou de preço nos últimos dias.',
+    turnNoticeOn: 'Receber aviso por e-mail',
+    noticeIsOn: 'Aviso por e-mail ligado',
+    was: 'Antes',
+    now: 'agora',
+    alreadyYours: 'Você já reservou este.',
+  },
+  notices: {
+    title: 'Avisos por e-mail',
+    priceDrops: 'Quando um presente que um amigo quer baixar de preço',
+    priceDropsHint:
+      'No máximo um e-mail por dia. Vale também para o que você reservou e ainda não comprou.',
+    saved: 'Aviso salvo.',
   },
   reservations: {
     title: 'Minhas reservas',

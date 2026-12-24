@@ -1,5 +1,5 @@
 import { ProblemSchema } from './common.js';
-import { GiftIdeaListSchema } from './giving.js';
+import { GiftIdeaListSchema, GiftNoticesSchema, PriceDropListSchema } from './giving.js';
 
 const problem = (description: string) => ({
   description,
@@ -7,7 +7,7 @@ const problem = (description: string) => ({
 });
 const session: Record<string, string[]>[] = [{ sessionCookie: [] }, { bearerAuth: [] }];
 
-/** Giving without an occasion (ADR-0047). */
+/** Giving without an occasion (ADR-0047, ADR-0048). */
 export function givingPaths() {
   return {
     '/v1/gift-ideas': {
@@ -30,6 +30,50 @@ export function givingPaths() {
             description: 'Ideas',
             content: { 'application/json': { schema: GiftIdeaListSchema } },
           },
+          '400': problem('Invalid input'),
+          '401': problem('Not signed in'),
+        },
+      },
+    },
+    '/v1/price-drops': {
+      get: {
+        operationId: 'listPriceDrops',
+        tags: ['giving'],
+        security: session,
+        description:
+          "Friends' items that cost at least 5% less than a week ago, comparing the cheapest store at both moments. At most 10, and 3 per friend.",
+        responses: {
+          '200': {
+            description: 'Drops, biggest first',
+            content: { 'application/json': { schema: PriceDropListSchema } },
+          },
+          '401': problem('Not signed in'),
+        },
+      },
+    },
+    '/v1/gift-notices': {
+      get: {
+        operationId: 'getGiftNotices',
+        tags: ['giving'],
+        security: session,
+        responses: {
+          '200': {
+            description: 'Which e-mails are on',
+            content: { 'application/json': { schema: GiftNoticesSchema } },
+          },
+          '401': problem('Not signed in'),
+        },
+      },
+      put: {
+        operationId: 'setGiftNotices',
+        tags: ['giving'],
+        security: session,
+        requestBody: {
+          required: true,
+          content: { 'application/json': { schema: GiftNoticesSchema } },
+        },
+        responses: {
+          '204': { description: 'Saved' },
           '400': problem('Invalid input'),
           '401': problem('Not signed in'),
         },

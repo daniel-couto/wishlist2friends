@@ -36,6 +36,25 @@ export const GiftIdeaListSchema = z
   .object({ items: z.array(GiftIdeaSchema) })
   .meta({ id: 'GiftIdeaList' });
 
+export const PriceDropSchema = GiftIdeaSchema.extend({
+  fromCents: z.number().int().describe('Cheapest price a week before'),
+  mine: z.boolean().describe('Reserved by the viewer and not bought yet'),
+}).meta({ id: 'PriceDrop' });
+
+export const PriceDropListSchema = z
+  .object({ items: z.array(PriceDropSchema) })
+  .meta({ id: 'PriceDropList' });
+
+export const GiftNoticesSchema = z
+  .object({
+    priceDrops: z.boolean().describe("E-mail when an item on a friend's list gets cheaper"),
+  })
+  .describe('E-mails about giving. Off until the person turns them on')
+  .meta({ id: 'GiftNotices' });
+
+export type PriceDrop = z.infer<typeof PriceDropSchema>;
+export type PriceDropList = z.infer<typeof PriceDropListSchema>;
+export type GiftNotices = z.infer<typeof GiftNoticesSchema>;
 export type GiftIdeasQuery = z.infer<typeof GiftIdeasQuerySchema>;
 export type GiftIdea = z.infer<typeof GiftIdeaSchema>;
 export type GiftIdeaList = z.infer<typeof GiftIdeaListSchema>;

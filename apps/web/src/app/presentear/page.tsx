@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { GiftIdeaListSchema } from '@w2f/contracts';
 import { BudgetPicker } from '@/components/giving/budget-picker';
 import { GiftIdeaCard } from '@/components/giving/gift-idea-card';
+import { PriceDrops } from '@/components/giving/price-drops';
 import { buttonClass } from '@/components/ui/button';
 import { parseBudget } from '@/lib/budget';
 import { serverGet } from '@/lib/server-api';
@@ -54,7 +55,10 @@ export default function GivingPage({ searchParams }: PageProps<'/presentear'>) {
         </Link>
       </div>
       <Suspense fallback={<p className="text-muted">{t.app.loading}</p>}>
-        <Ideas searchParams={searchParams} />
+        <div className="space-y-10">
+          <PriceDrops />
+          <Ideas searchParams={searchParams} />
+        </div>
       </Suspense>
     </div>
   );

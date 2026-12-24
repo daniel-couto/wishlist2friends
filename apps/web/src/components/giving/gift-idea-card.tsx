@@ -1,9 +1,22 @@
 import type { GiftIdea } from '@w2f/contracts';
 import Link from 'next/link';
 import { ReserveControls } from '@/components/items/reserve-controls';
+import { buttonClass } from '@/components/ui/button';
 import { formatDate, formatMoney, t } from '@/i18n';
 
-export function GiftIdeaCard({ idea, returnTo }: { idea: GiftIdea; returnTo: string }) {
+export function GiftIdeaCard({
+  idea,
+  returnTo,
+  fromCents,
+  mine = false,
+}: {
+  idea: GiftIdea;
+  returnTo: string;
+  /** What it cost a week ago, when the price fell. */
+  fromCents?: number;
+  /** The viewer already reserved it. */
+  mine?: boolean;
+}) {
   const { price } = idea;
   return (
     <article className="flex gap-4 rounded-xl border border-border bg-surface p-4">
@@ -24,6 +37,13 @@ export function GiftIdeaCard({ idea, returnTo }: { idea: GiftIdea; returnTo: str
         </p>
         {price ? (
           <p>
+            {fromCents === undefined ? null : (
+              <span className="mr-2 text-sm text-muted">
+                <span className="sr-only">{t.giving.was} </span>
+                <s>{formatMoney(fromCents, price.currency)}</s>
+                <span className="sr-only">, {t.giving.now}</span>
+              </span>
+            )}
             <span className="font-semibold">{formatMoney(price.cents, price.currency)}</span>
             <span className="ml-2 text-xs text-muted">
               (
@@ -52,16 +72,25 @@ export function GiftIdeaCard({ idea, returnTo }: { idea: GiftIdea; returnTo: str
             <span className="sr-only">{t.reservations.of(idea.title)}</span>
           </Link>
         </p>
-        <ReserveControls
-          basePath={`/v1/friend-wishlists/${idea.wishlistId}`}
-          returnTo={returnTo}
-          itemId={idea.itemId}
-          desired={idea.desiredQuantity}
-          reserved={idea.reservedQuantity}
-          mine={0}
-          signedIn
-          doneHref="/presentear/reservas"
-        />
+        {mine ? (
+          <p className="space-y-2">
+            <span className="block text-sm">{t.giving.alreadyYours}</span>
+            <Link href="/presentear/reservas" className={buttonClass('secondary')}>
+              {t.reservations.title}
+            </Link>
+          </p>
+        ) : (
+          <ReserveControls
+            basePath={`/v1/friend-wishlists/${idea.wishlistId}`}
+            returnTo={returnTo}
+            itemId={idea.itemId}
+            desired={idea.desiredQuantity}
+            reserved={idea.reservedQuantity}
+            mine={0}
+            signedIn
+            doneHref="/presentear/reservas"
+          />
+        )}
       </div>
     </article>
   );

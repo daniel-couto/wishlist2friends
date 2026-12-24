@@ -23,6 +23,13 @@ export interface WishPrice {
   checkedAt: Date | null;
 }
 
+export interface PriceDropWish extends FriendWish {
+  /** The cheapest price a week before. */
+  fromCents: number;
+  /** The viewer reserved it and has not bought it yet. */
+  mine: boolean;
+}
+
 export interface FriendWishes {
   /**
    * Wishes of the viewer's friends that cost at most `maxCents` in reais, in an order that depends only on
@@ -35,5 +42,37 @@ export interface FriendWishes {
     perFriend: number;
     limit: number;
   }): Promise<FriendWish[]>;
+
+  /**
+   * Wishes that now cost at least `minDrop` (a fraction) less than at `since`, comparing the cheapest price of
+   * the product at both moments, biggest drop first. Includes what the viewer reserved and has not bought.
+   */
+  priceDrops(input: {
+    viewerId: string;
+    since: Date;
+    minDrop: number;
+    /** Only this product. */
+    productId?: string;
+    perFriend: number;
+    limit: number;
+  }): Promise<PriceDropWish[]>;
 }
 export const FRIEND_WISHES = Symbol('FriendWishes');
+
+export interface NoticePreferences {
+  priceDrops: boolean;
+}
+
+export interface GiftNoticeRepository {
+  preferences(userId: string): Promise<NoticePreferences>;
+  save(userId: string, preferences: NoticePreferences): Promise<void>;
+  /** People with the notice on, not written to since `quietSince`, with a friend who wants this product. */
+  priceDropReaders(
+    productId: string,
+    quietSince: Date,
+  ): Promise<{ userId: string; email: string; lastSentAt: Date | null }[]>;
+  /** Marks the person as written to; false when another run did it first or the notice was turned off. */
+  claimPriceDrop(userId: string, now: Date, quietSince: Date): Promise<boolean>;
+  releasePriceDrop(userId: string, previous: Date | null): Promise<void>;
+}
+export const GIFT_NOTICES = Symbol('GiftNoticeRepository');
