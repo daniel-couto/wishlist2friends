@@ -108,4 +108,12 @@ class FriendWishlistViewModelTest {
         assertTrue(vm.removed.value)
         assertEquals(listOf("u2"), moderation.removed)
     }
+
+    @Test
+    fun `blocks a friend and leaves the screen`() = runTest {
+        val vm = FriendListsViewModel(SavedStateHandle(FriendListsRoute("u2")), friends, moderation)
+        vm.blockFriend()
+        assertTrue(vm.removed.value)
+        assertEquals(listOf("u2"), moderation.blocked.value.map { it.userId })
+    }
 }

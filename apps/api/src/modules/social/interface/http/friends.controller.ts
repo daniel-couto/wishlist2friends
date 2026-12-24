@@ -36,6 +36,8 @@ function toProblem(error: SocialError): ProblemException {
       return ProblemException.conflict('invite_used', 'Este convite já foi usado');
     case 'own_invite':
       return ProblemException.conflict('own_invite', 'Este convite é seu');
+    case 'you_blocked':
+      return ProblemException.conflict('you_blocked', 'Você bloqueou esta pessoa');
   }
 }
 

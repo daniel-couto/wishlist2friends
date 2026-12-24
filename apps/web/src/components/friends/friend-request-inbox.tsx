@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import type { FriendRequest } from '@w2f/contracts';
+import { BlockPerson } from '@/components/friends/block-person';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -63,6 +64,11 @@ function RequestRow({ request }: { request: FriendRequest }) {
               {t.friendRequests.decline}
               <span className="sr-only">{t.friendRequests.of(request.name)}</span>
             </Button>
+            <BlockPerson
+              path={`/v1/friends/requests/${request.id}/block`}
+              name={request.name}
+              disabled={pending}
+            />
           </div>
         )}
       </div>

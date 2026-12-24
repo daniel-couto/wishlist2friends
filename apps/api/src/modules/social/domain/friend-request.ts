@@ -25,5 +25,9 @@ export const REQUEST_TTL_MS = 30 * DAY_MS;
 /** A leaked link can fill the inbox only up to here. */
 export const MAX_PENDING_REQUESTS = 50;
 
-/** What someone opening the link can do. A declined request looks the same as a waiting one. */
-export type RequestLinkState = 'can_request' | 'requested' | 'already_friends' | 'own_link';
+/**
+ * What someone opening the link can do. A declined request looks the same as a waiting one, and so
+ * does one sent by a person the owner blocked. `you_blocked`: the viewer blocked the owner.
+ */
+export type RequestLinkState =
+  'can_request' | 'requested' | 'already_friends' | 'own_link' | 'you_blocked';

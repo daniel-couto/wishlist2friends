@@ -1447,7 +1447,7 @@
             }
           },
           "409": {
-            "description": "Expired, already used, or your own invite",
+            "description": "Expired, already used, your own invite, or you blocked the inviter",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1686,7 +1686,7 @@
             }
           },
           "409": {
-            "description": "Your own link, or too many requests waiting",
+            "description": "Your own link, too many requests waiting, or you blocked the owner",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -1846,6 +1846,190 @@
           },
           "404": {
             "description": "Not waiting for my answer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/friends/requests/{id}/block": {
+      "post": {
+        "operationId": "blockFriendRequester",
+        "tags": [
+          "friends"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Blocked who asked; they are not told"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not waiting for my answer",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/friends/blocks": {
+      "get": {
+        "operationId": "listBlockedPeople",
+        "tags": [
+          "friends"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "People I blocked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockedPersonList"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/friends/blocks/{userId}": {
+      "delete": {
+        "operationId": "unblockPerson",
+        "tags": [
+          "friends"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unblocked (or was not blocked); does not make you friends again"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/friends/{userId}/block": {
+      "post": {
+        "operationId": "blockFriend",
+        "tags": [
+          "friends"
+        ],
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Blocked and no longer friends; they are not told"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not a friend",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8448,7 +8632,8 @@
         "enum": [
           "invite_expired",
           "invite_used",
-          "own_invite"
+          "own_invite",
+          "you_blocked"
         ]
       },
       "AcceptInviteResponse": {
@@ -8516,9 +8701,10 @@
               "can_request",
               "requested",
               "already_friends",
-              "own_link"
+              "own_link",
+              "you_blocked"
             ],
-            "description": "What the viewer can do; a declined request still reads \"requested\""
+            "description": "What the viewer can do; a declined request still reads \"requested\". \"you_blocked\": the viewer blocked the owner and has to unblock them first"
           }
         },
         "required": [
@@ -8590,6 +8776,45 @@
           "email",
           "createdAt",
           "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "BlockedPersonList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedPerson"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "BlockedPerson": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "blockedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "blockedAt"
         ],
         "additionalProperties": false
       },

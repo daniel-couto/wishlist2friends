@@ -4,7 +4,8 @@ import type { Database } from '../../../shared/db/database.js';
 import { users } from '../../identity/infrastructure/identity.schema.js';
 import type { FriendInviteProps } from '../domain/friend-invite.js';
 import type { Friend, SocialRepository, TokenHasher } from '../application/ports.js';
-import { betweenPair } from './friend-request-pair.js';
+import { blocksBetween, lockPair } from './friend-pair-lock.js';
+import { betweenPair } from './friend-request-conditions.js';
 import { friendInvites, friendRequests, friendships } from './social.schema.js';
 
 export const sha256Hasher: TokenHasher = {
@@ -32,8 +33,10 @@ export class DrizzleSocialRepository implements SocialRepository {
     pair: readonly [string, string],
     userId: string,
     now: Date,
-  ): Promise<void> {
-    await this.db.transaction(async (tx) => {
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      await lockPair(tx, pair);
+      if ((await blocksBetween(tx, pair)).length > 0) return false;
       // Only the first acceptance counts; a racing second one finds accepted_by already set.
       await tx
         .update(friendInvites)
@@ -44,6 +47,7 @@ export class DrizzleSocialRepository implements SocialRepository {
         .values({ userA: pair[0], userB: pair[1], createdAt: now })
         .onConflictDoNothing();
       await tx.delete(friendRequests).where(betweenPair(pair));
+      return true;
     });
   }
 

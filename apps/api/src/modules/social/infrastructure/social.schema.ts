@@ -46,6 +46,25 @@ export const friendships = pgTable(
   ],
 );
 
+/** Who blocked whom (ADR-0052). A row keeps the two from becoming friends, either way. */
+export const friendBlocks = pgTable(
+  'friend_blocks',
+  {
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.blockerId, t.blockedId] }),
+    index('friend_blocks_blocked_idx').on(t.blockedId),
+    check('friend_blocks_not_self', sql`${t.blockerId} <> ${t.blockedId}`),
+  ],
+);
+
 /** At most one reusable "ask to be my friend" link per person (ADR-0040). */
 export const friendRequestLinks = pgTable('friend_request_links', {
   ownerId: uuid('owner_id')

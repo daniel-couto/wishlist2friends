@@ -17,6 +17,7 @@ import {
 import {
   AcceptInviteResponseSchema,
   AdminReportListSchema,
+  BlockedPersonListSchema,
   FriendInviteSchema,
   FriendListSchema,
   FriendRequestLinkPreviewSchema,
@@ -111,7 +112,7 @@ export function socialPaths() {
           '200': json('Now friends', AcceptInviteResponseSchema),
           ...authErrors,
           '404': problem('Unknown invite'),
-          '409': problem('Expired, already used, or your own invite'),
+          '409': problem('Expired, already used, your own invite, or you blocked the inviter'),
         },
       },
     },
@@ -168,7 +169,7 @@ export function socialPaths() {
           '200': json('Waiting for approval (or already friends)', FriendRequestResultSchema),
           ...authErrors,
           '404': problem('Unknown, expired or turned off'),
-          '409': problem('Your own link, or too many requests waiting'),
+          '409': problem('Your own link, too many requests waiting, or you blocked the owner'),
           '429': problem('Too many requests sent today'),
         },
       },
@@ -204,6 +205,52 @@ export function socialPaths() {
           '204': noContent('Declined; the requester is not told'),
           ...authErrors,
           '404': problem('Not waiting for my answer'),
+        },
+      },
+    },
+    '/v1/friends/requests/{id}/block': {
+      post: {
+        operationId: 'blockFriendRequester',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('id')],
+        responses: {
+          '204': noContent('Blocked who asked; they are not told'),
+          ...authErrors,
+          '404': problem('Not waiting for my answer'),
+        },
+      },
+    },
+    '/v1/friends/blocks': {
+      get: {
+        operationId: 'listBlockedPeople',
+        tags: ['friends'],
+        security: session,
+        responses: { '200': json('People I blocked', BlockedPersonListSchema), ...authErrors },
+      },
+    },
+    '/v1/friends/blocks/{userId}': {
+      delete: {
+        operationId: 'unblockPerson',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('userId')],
+        responses: {
+          '204': noContent('Unblocked (or was not blocked); does not make you friends again'),
+          ...authErrors,
+        },
+      },
+    },
+    '/v1/friends/{userId}/block': {
+      post: {
+        operationId: 'blockFriend',
+        tags: ['friends'],
+        security: session,
+        parameters: [uuidParam('userId')],
+        responses: {
+          '204': noContent('Blocked and no longer friends; they are not told'),
+          ...authErrors,
+          '404': problem('Not a friend'),
         },
       },
     },

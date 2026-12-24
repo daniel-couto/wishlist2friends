@@ -28,6 +28,16 @@ export function AskFriendship({
       </Alert>
     );
   }
+  if (state === 'you_blocked') {
+    return (
+      <div className="space-y-3">
+        <Alert tone="info">{t.blocks.youBlocked}</Alert>
+        <Link href="/amigos" className={buttonClass('secondary')}>
+          {t.friends.title}
+        </Link>
+      </div>
+    );
+  }
   if (state !== 'can_request') {
     return (
       <div className="space-y-3">

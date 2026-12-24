@@ -56,3 +56,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0049](0049-gift-notes.md)                           | The "porque sim" note, shown only after delivery                       | Accepted (texts pending lawyer review) |
 | [0050](0050-weekly-wish.md)                          | "Desejo da semana"                                                     | Accepted (texts pending lawyer review) |
 | [0051](0051-giving-in-the-app-and-note-reports.md)   | "Presentear" in the Android app, and reports of notes                  | Accepted (texts pending lawyer review) |
+| [0052](0052-blocking-people.md)                      | Blocking a person                                                      | Accepted (texts pending lawyer review) |

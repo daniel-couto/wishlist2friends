@@ -10,6 +10,7 @@ import br.com.wish2friends.core.data.repository.StoresRepository
 import br.com.wish2friends.core.data.repository.WishlistRepository
 import br.com.wish2friends.core.model.AppError
 import br.com.wish2friends.core.model.AppException
+import br.com.wish2friends.core.model.BlockedPerson
 import br.com.wish2friends.core.model.Friend
 import br.com.wish2friends.core.model.FriendInvite
 import br.com.wish2friends.core.model.FriendRequest
@@ -143,6 +144,7 @@ class FakeFriendRequestsRepository : FakeBase(), FriendRequestsRepository {
     override val waiting = MutableStateFlow<List<FriendRequest>>(emptyList())
     val approved = mutableListOf<String>()
     val declined = mutableListOf<String>()
+    val blocked = mutableListOf<String>()
     var activeLink: RequestLink? = null
     private var created = 0
 
@@ -155,6 +157,11 @@ class FakeFriendRequestsRepository : FakeBase(), FriendRequestsRepository {
 
     override suspend fun decline(id: String) = outcome {
         declined += id
+        waiting.value = waiting.value.filterNot { it.id == id }
+    }
+
+    override suspend fun block(id: String) = outcome {
+        blocked += id
         waiting.value = waiting.value.filterNot { it.id == id }
     }
 
@@ -189,8 +196,23 @@ class FakeStoresRepository : FakeBase(), StoresRepository {
 }
 
 class FakeModerationRepository : FakeBase(), ModerationRepository {
+    override val blocked = MutableStateFlow<List<BlockedPerson>>(emptyList())
     val removed = mutableListOf<String>()
     val reported = mutableListOf<Triple<String, ReportReason, String?>>()
+
+    /** What the API would answer on the next refresh. */
+    var blockedOnServer: List<BlockedPerson> = emptyList()
+
+    override suspend fun refreshBlocked() = outcome { blocked.value = blockedOnServer }
+
+    override suspend fun blockFriend(userId: String) = outcome {
+        blockedOnServer += BlockedPerson(userId, "Pessoa $userId", "2026-12-24T12:00:00.000Z")
+    }
+
+    override suspend fun unblock(userId: String) = outcome {
+        blockedOnServer = blockedOnServer.filterNot { it.userId == userId }
+        blocked.value = blockedOnServer
+    }
 
     override suspend fun removeFriend(userId: String) = outcome { removed += userId }
 

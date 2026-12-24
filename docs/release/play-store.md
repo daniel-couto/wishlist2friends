@@ -81,7 +81,7 @@ TAMBÉM TEM
 
 PRIVACIDADE
 • Você escolhe se cada lista é privada, para amigos ou para quem tiver o link.
-• Dá para denunciar listas e links e desfazer amizades direto no app.
+• Dá para denunciar listas e links, bloquear pessoas e desfazer amizades direto no app.
 • Você pode excluir sua conta quando quiser.
 
 O Wish2Friends é gratuito e não tem anúncios. A conta é criada no site wish2friends.com.br e o uso é para maiores de 18 anos.
