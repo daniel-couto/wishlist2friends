@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, lt, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
 import type { Database } from '../../../shared/db/database.js';
 import {
   mobileRefreshTokens,
@@ -6,6 +6,7 @@ import {
   users,
   verifications,
 } from '../../identity/infrastructure/identity.schema.js';
+import { giftNotes } from '../../giving/infrastructure/giving.schema.js';
 import { feedback } from '../../feedback/infrastructure/feedback.schema.js';
 import { paymentDetailChanges } from '../../pool/infrastructure/pool.schema.js';
 import {
@@ -88,6 +89,17 @@ export class DrizzleRetentionStore implements RetentionStore {
         await tx
           .delete(removedReservations)
           .where(lt(removedReservations.removedAt, c.removedReservationsBefore))
+          .returning(id),
+      ),
+      giftNotes: count(
+        await tx
+          .delete(giftNotes)
+          .where(
+            and(
+              or(isNull(giftNotes.deliveredAt), isNull(giftNotes.message)),
+              lt(giftNotes.updatedAt, c.idleGiftNotesBefore),
+            ),
+          )
           .returning(id),
       ),
       // Feedback: closed items after a while, anything after the ceiling (ADR-0037).

@@ -23,14 +23,14 @@ Google Play's Data safety section" (answer 10787469), read on 2026-12-05.
 providers acting for us (Cloudflare, Resend, the server host), which Play exempts.
 No data is used for advertising, marketing, analytics or profiling.
 
-| Category                 | Data type                    | Collected | Required or optional | Purposes                                                      | What it is                                                                               |
-| ------------------------ | ---------------------------- | --------- | -------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Personal info            | Name                         | Yes       | Required             | App functionality, Account management                         | Account name, shown to friends                                                           |
-| Personal info            | Email address                | Yes       | Required             | App functionality, Account management                         | Sign-in and account e-mails (verification, reset, price alerts)                          |
-| Personal info            | User IDs                     | Yes       | Required             | App functionality, Account management                         | Internal account id; session id inside the access token                                  |
-| App activity             | Other user-generated content | Yes       | Optional             | App functionality                                             | Lists, items, product and store links, reports, feedback (sent through the website form) |
-| App activity             | Other actions                | Yes       | Optional             | App functionality                                             | Reservations, friend invites accepted, friend requests, friendships                      |
-| App info and performance | Diagnostics                  | Yes       | Required             | App functionality, Fraud prevention, security, and compliance | Server request logs (path, status; no IP or user agent since ADR-0034), kept ≤ 7 days    |
+| Category                 | Data type                    | Collected | Required or optional | Purposes                                                      | What it is                                                                                         |
+| ------------------------ | ---------------------------- | --------- | -------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Personal info            | Name                         | Yes       | Required             | App functionality, Account management                         | Account name, shown to friends                                                                     |
+| Personal info            | Email address                | Yes       | Required             | App functionality, Account management                         | Sign-in and account e-mails (verification, reset, price alerts)                                    |
+| Personal info            | User IDs                     | Yes       | Required             | App functionality, Account management                         | Internal account id; session id inside the access token                                            |
+| App activity             | Other user-generated content | Yes       | Optional             | App functionality                                             | Lists, items, product and store links, reports, feedback and gift notes (both only on the website) |
+| App activity             | Other actions                | Yes       | Optional             | App functionality                                             | Reservations, friend invites accepted, friend requests, friendships                                |
+| App info and performance | Diagnostics                  | Yes       | Required             | App functionality, Fraud prevention, security, and compliance | Server request logs (path, status; no IP or user agent since ADR-0034), kept ≤ 7 days              |
 
 Not collected by the app: location, phone number, address, contacts, photos or files, messages,
 calendar, health, web browsing history, installed apps, crash logs (no crash SDK), device or

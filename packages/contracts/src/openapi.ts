@@ -2,6 +2,7 @@ import { createDocument } from 'zod-openapi';
 import { HealthSchema, ProblemSchema } from './common.js';
 import { MeSchema } from './me.js';
 import { feedbackPaths } from './openapi-feedback.js';
+import { giftNotePaths } from './openapi-gift-notes.js';
 import { givingPaths } from './openapi-giving.js';
 import { myReservationPaths } from './openapi-my-reservations.js';
 import { storeSuggestionPaths } from './openapi-store-suggestions.js';
@@ -340,6 +341,7 @@ export function buildOpenApiDocument(
       ...storeSuggestionPaths(),
       ...myReservationPaths(),
       ...givingPaths(),
+      ...giftNotePaths(),
       '/v1/me': {
         get: {
           operationId: 'getMe',

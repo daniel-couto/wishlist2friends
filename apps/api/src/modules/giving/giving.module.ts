@@ -4,21 +4,36 @@ import { DATABASE, type Database } from '../../shared/db/database.js';
 import { CLOCK, type Clock } from '../../shared/kernel/clock.js';
 import { MAILER, type Mailer } from '../../shared/mail/mailer.js';
 import { GiftIdeas } from './application/gift-ideas.js';
+import { GiftNotes } from './application/gift-notes.js';
 import { GiftNotices } from './application/gift-notices.js';
 import {
   FRIEND_WISHES,
+  GIFT_NOTES,
   GIFT_NOTICES,
   type FriendWishes,
+  type GiftNoteRepository,
   type GiftNoticeRepository,
 } from './application/ports.js';
 import { PriceDrops } from './application/price-drops.js';
 import { DrizzleFriendWishes } from './infrastructure/drizzle-friend-wishes.js';
+import { DrizzleGiftNotes } from './infrastructure/drizzle-gift-notes.js';
 import { DrizzleGiftNotices } from './infrastructure/drizzle-gift-notices.js';
+import { GiftNotesController } from './interface/http/gift-notes.controller.js';
 import { GivingController } from './interface/http/giving.controller.js';
 
 @Module({
-  controllers: [GivingController],
+  controllers: [GivingController, GiftNotesController],
   providers: [
+    {
+      provide: GIFT_NOTES,
+      inject: [DATABASE],
+      useFactory: (db: Database): GiftNoteRepository => new DrizzleGiftNotes(db),
+    },
+    {
+      provide: GiftNotes,
+      inject: [GIFT_NOTES, CLOCK],
+      useFactory: (n: GiftNoteRepository, c: Clock) => new GiftNotes(n, c),
+    },
     {
       provide: FRIEND_WISHES,
       inject: [DATABASE],

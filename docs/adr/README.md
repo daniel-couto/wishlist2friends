@@ -53,3 +53,4 @@ Confidence tags: `[Certeza]` verified fact, `[Provável]` strong inference, `[Ch
 | [0046](0046-my-reservations.md)                      | "Minhas reservas": what a person promised to give, in one place        | Accepted (texts pending lawyer review) |
 | [0047](0047-gift-ideas-within-a-budget.md)           | "Mimos até R$ X", and the giving module                                | Accepted (texts pending lawyer review) |
 | [0048](0048-price-drops-for-friends.md)              | "Baixaram de preço" for friends, and opt-in notices                    | Accepted (texts pending lawyer review) |
+| [0049](0049-gift-notes.md)                           | The "porque sim" note, shown only after delivery                       | Accepted (texts pending lawyer review) |

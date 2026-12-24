@@ -78,6 +78,15 @@ export interface PersonalData {
   }[];
   /** E-mails about giving the user turned on (ADR-0048). */
   giftNotices: { priceDrops: boolean; priceDropSentAt: Date | null } | null;
+  /** Notes the user wrote to go with gifts (ADR-0049). */
+  giftNotesWritten: {
+    itemTitle: string;
+    message: string | null;
+    createdAt: Date;
+    deliveredAt: Date | null;
+  }[];
+  /** Only delivered ones: an undelivered note would spoil the surprise and is the giver's data. */
+  giftNotesReceived: { from: string; itemTitle: string; message: string; deliveredAt: Date }[];
   /** Pool safety briefings the user finished: which text version, and when. */
   safetyBriefingsAccepted: { role: string; version: string; acceptedAt: Date }[];
 }

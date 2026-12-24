@@ -17,6 +17,8 @@ export const RETENTION = {
   pixHistoryMs: 365 * DAY_MS,
   /** Notices that a reserved item was deleted by its owner (ADR-0046). */
   removedReservationsMs: 30 * DAY_MS,
+  /** Gift notes never delivered, or erased by the recipient (ADR-0049). */
+  idleGiftNotesMs: 365 * DAY_MS,
   /** Feedback marked done or dismissed: enough to notice a bug coming back (ADR-0037). */
   closedFeedbackMs: 180 * DAY_MS,
   /** Any feedback, even never triaged: a ceiling so the inbox cannot grow forever. */
@@ -30,6 +32,7 @@ export interface RetentionCutoffs {
   resolvedReportsBefore: Date;
   pixHistoryBefore: Date;
   removedReservationsBefore: Date;
+  idleGiftNotesBefore: Date;
   closedFeedbackBefore: Date;
   anyFeedbackBefore: Date;
 }
@@ -41,6 +44,7 @@ export function retentionCutoffs(now: Date): RetentionCutoffs {
     resolvedReportsBefore: new Date(now.getTime() - RETENTION.resolvedReportsMs),
     pixHistoryBefore: new Date(now.getTime() - RETENTION.pixHistoryMs),
     removedReservationsBefore: new Date(now.getTime() - RETENTION.removedReservationsMs),
+    idleGiftNotesBefore: new Date(now.getTime() - RETENTION.idleGiftNotesMs),
     closedFeedbackBefore: new Date(now.getTime() - RETENTION.closedFeedbackMs),
     anyFeedbackBefore: new Date(now.getTime() - RETENTION.anyFeedbackMs),
   };

@@ -1,11 +1,18 @@
-import type { MyReservation } from '@w2f/contracts';
+import type { MyReservation, WrittenGiftNote } from '@w2f/contracts';
 import Link from 'next/link';
 import { Price } from '@/components/items/price';
 import { t } from '@/i18n';
+import { GiftNote } from './gift-note';
 import { ReservationActions } from './reservation-actions';
 
 /** One thing the viewer promised to give. */
-export function ReservationCard({ reservation: r }: { reservation: MyReservation }) {
+export function ReservationCard({
+  reservation: r,
+  note,
+}: {
+  reservation: MyReservation;
+  note: WrittenGiftNote | null;
+}) {
   const { gift } = r;
   if (!gift) {
     return (
@@ -69,6 +76,16 @@ export function ReservationCard({ reservation: r }: { reservation: MyReservation
           title={gift.title}
           purchased={r.purchasedAt !== null}
         />
+        {/* Notes are between friends; through the link there is no way to write one. */}
+        {gift.friendWishlistId || note ? (
+          <GiftNote
+            itemId={r.itemId}
+            title={gift.title}
+            toName={r.ownerName}
+            note={note}
+            canDeliver={r.purchasedAt !== null}
+          />
+        ) : null}
       </div>
     </li>
   );
