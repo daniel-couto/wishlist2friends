@@ -22,7 +22,7 @@
     "zod-openapi": "6.0.3"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@w2f/config": "workspace:*",
     "vitest": "5.1.2"
   }
